@@ -65,6 +65,10 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    ./build.sh --flavor elfaro     # or: --flavor amigos
    ```
 
+   `build.sh` installs the frontend packages itself (`npm ci` from `package-lock.json`), so new dependencies (e.g.
+   `@ng-icons/phosphor-icons`, added 2026-12-02) need no extra step for a release. For local development after
+   pulling, run `npm install` in `frontend/` once, otherwise `./run.sh` and the tests fail on the missing package.
+
    It checks that `generated.ts` is current, lints PHP with PHP 8.3 (Docker, if available), builds the Angular app
    into a version folder `app/<version>/` (`<version>` = `YYYY-MM-DD-<git hash>-<flavour>`), assembles the PHP backend with
    production-only Composer packages and a pre-built route cache, verifies the structure and prints the upload
@@ -72,6 +76,13 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
 
 2. **Database migrations**: if the release changed the schema, run the new `ALTER` statements from
    `database/init.sql` on the production database first (the old release keeps working with the added columns).
+   `init.sql` only adds what is missing, so running it whole is safe too (in phpMyAdmin without its first two
+   lines `CREATE DATABASE` / `USE`, the database is already selected).
+
+   > **Next release (changes of 2026-12-02) needs this step.** New columns: `users.comment_reader` (role
+   > "Kommentare lesen"), `events.carts` and `event_users.cart` (cart limit), `social_registrations.guestOfUserId`
+   > (members' guests, with a foreign key to `users`). Without them the new release fails on every page that loads
+   > users or tournaments. Check afterwards: `SHOW COLUMNS FROM events LIKE 'carts';` returns one row.
 
 3. **Upload step 1**: the contents of `dist/<flavour>/1-upload-first/` into the web root (merge into the existing
    files; keep `.env` and the existing `app/` folders). This is safe at any time: it adds `app/<version>/` and the
