@@ -53,4 +53,14 @@ describe('ConfirmService', () => {
     confirm.answer(null);
     await expect(cancelled).resolves.toBeNull();
   });
+
+  it('inform(): an info dialog with only the OK button; resolves when it is closed', async () => {
+    const service = TestBed.inject(ConfirmService);
+    const done = service.inform('Abmelden nicht mehr möglich', 'Du bist weiterhin angemeldet.', 'Verstanden');
+
+    expect(service.pending()).toEqual({ title: 'Abmelden nicht mehr möglich', message: 'Du bist weiterhin angemeldet.', actions: [], cancelLabel: 'Verstanden' });
+    service.answer(null);
+    await expect(done).resolves.toBeUndefined();
+    expect(service.pending()).toBeNull();
+  });
 });

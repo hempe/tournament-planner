@@ -245,6 +245,20 @@ import { tableOptionLabel } from './table-option';
                   </button>
                 </div>
               }
+              <!-- Locked: greyed out but tappable – explains that unregistering is no longer possible (B11) -->
+              @if (d.event.isLocked) {
+                <button
+                  hlmBtn
+                  variant="destructive"
+                  type="button"
+                  data-unregister-locked
+                  aria-disabled="true"
+                  class="w-full opacity-50 sm:w-auto sm:self-end"
+                  (click)="explainLocked()"
+                >
+                  {{ 'social_events.unregister' | t }}
+                </button>
+              }
             } @else if (d.event.isLocked) {
               <app-locked-notice messageKey="social_events.locked_message" />
             } @else if (d.event.available === 0 && !editing()) {
@@ -618,6 +632,14 @@ export class SocialEventDetailPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected explainLocked(): Promise<void> {
+    return this.confirm.inform(
+      this.i18n.t('social_events.unregister_not_possible'),
+      this.i18n.t('social_events.still_registered'),
+      this.i18n.t('actions.understood'),
+    );
   }
 
   protected async unregister(): Promise<void> {

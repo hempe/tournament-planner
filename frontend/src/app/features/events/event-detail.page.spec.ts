@@ -5,6 +5,7 @@ import { ApiClient, ApiError } from '../../core/api/api-client';
 import { EventDetailDto } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
+import { ConfirmService } from '../../core/feedback/confirm.service';
 import { I18n } from '../../core/i18n/i18n';
 import { EventDetailPage } from './event-detail.page';
 import { RegistrationFlow } from './registration-flow';
@@ -54,6 +55,7 @@ describe('EventDetailPage', () => {
       ],
     });
     TestBed.inject(I18n).use('de', {
+      actions: { understood: 'Verstanden' },
       nav: { back: 'Zurück' },
       events: {
         handicap_short: 'HCP',
@@ -63,7 +65,8 @@ describe('EventDetailPage', () => {
         registration_close: 'Anmeldeschluss', locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden',
         participants: 'Teilnehmer', you: 'Du', capacity_taken: ':joined von :capacity Plätzen belegt', waitlist_count: '1 auf der Warteliste|:count auf der Warteliste', your_registration: 'Deine Anmeldung', your_comment: 'Dein Kommentar', no_participants: 'Noch keine Anmeldungen.',
         status_registered: 'Du bist angemeldet', status_waitlist: 'Du stehst auf der Warteliste',
-        carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr',
+        carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr', no_cart_title: 'Kein Cart mehr frei',
+        still_registered: 'Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.', unregister_not_possible: 'Abmelden nicht mehr möglich',
         take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Du hast ein Cart reserviert.', no_cart_reserved: 'Du hast kein Cart reserviert.',
       },
       navigation: { home: 'Startseite' },
@@ -164,12 +167,18 @@ describe('EventDetailPage', () => {
       expect(el.querySelector('[data-carts]')?.textContent).toContain('4 von 4 frei');
     });
 
-    it('the checkbox is disabled when no cart is left', async () => {
+    it('no cart left: the checkbox looks unavailable, and a tap explains it instead of doing nothing', async () => {
       api.get.mockResolvedValue(detail({}, { carts: 10, cartsAvailable: 0 }));
-      const { el } = await render();
+      const inform = vi.spyOn(TestBed.inject(ConfirmService), 'inform').mockResolvedValue();
+      const { fixture, el } = await render();
+      const box = el.querySelector<HTMLInputElement>('#cart')!;
 
-      expect(el.querySelector<HTMLInputElement>('#cart')!.disabled).toBe(true);
+      expect(box.getAttribute('aria-disabled')).toBe('true');
       expect(el.textContent).toContain('Keine Carts mehr');
+      box.click();
+      await fixture.whenStable();
+      expect(box.checked).toBe(false);
+      expect(inform).toHaveBeenCalledWith('Kein Cart mehr frei', 'Keine Carts mehr', 'Verstanden');
     });
 
     it('registered: takes and gives back a cart while open', async () => {
@@ -212,11 +221,17 @@ describe('EventDetailPage', () => {
       expect(box.checked).toBe(true);
     });
 
-    it('registered without a cart: taking one is disabled when none are left, and nothing when locked', async () => {
+    it('registered without a cart: none left → greyed out, a tap explains; nothing when locked', async () => {
       const mine = { myRegistration: { state: 'registered' as const, comment: '', cart: false } };
       api.get.mockResolvedValue(detail(mine, { userState: 'registered', carts: 2, cartsAvailable: 0 }));
-      let { button } = await render();
-      expect(button('Cart reservieren')!.disabled).toBe(true);
+      const inform = vi.spyOn(TestBed.inject(ConfirmService), 'inform').mockResolvedValue();
+      const first = await render();
+      let { button } = first;
+      expect(button('Cart reservieren')!.getAttribute('aria-disabled')).toBe('true');
+      button('Cart reservieren')!.click();
+      await first.fixture.whenStable();
+      expect(inform).toHaveBeenCalledWith('Kein Cart mehr frei', 'Keine Carts mehr', 'Verstanden');
+      expect(api.put).not.toHaveBeenCalled();
 
       api.get.mockResolvedValue(detail(mine, { userState: 'registered', carts: 2, cartsAvailable: 1, isLocked: true }));
       ({ button } = await render());
@@ -270,7 +285,8 @@ describe('EventDetailPage', () => {
     const { fixture, el, button } = await render();
 
     expect(el.querySelector<HTMLInputElement>('input')!.value).toBe('alt');
-    expect(button('Kommentar speichern')!.disabled).toBe(true);
+    // "Kommentar speichern" only appears after a change
+    expect(button('Kommentar speichern')).toBeUndefined();
     // the own state heads the card (no pill under the title); the details card moves after it
     expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du bist angemeldet');
     expect(el.querySelector('[data-registration] [data-status]')?.getAttribute('data-state')).toBe('registered');
@@ -310,17 +326,33 @@ describe('EventDetailPage', () => {
     expect(button('Anmelden')).toBeUndefined();
   });
 
-  it('locked and registered: a clear notice, the comment as text – no field and no buttons that do nothing', async () => {
+  it('locked and registered: a clear notice, the comment as text – no comment field', async () => {
     api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'x', cart: false } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
     const { el, button } = await render();
 
     expect(el.querySelector('[data-locked]')?.textContent).toContain('Anmeldung geschlossen');
     expect(el.querySelector('[data-locked] ng-icon')?.getAttribute('name')).toBe('phosphorLockFill');
     expect(el.querySelector('[data-registration] input')).toBeNull();
-    expect(button('Turnier abmelden')).toBeUndefined();
     expect(button('Kommentar speichern')).toBeUndefined();
     expect(el.querySelector('[data-my-comment]')?.textContent).toContain('x');
     expect(el.querySelector('[data-status]')).not.toBeNull();
+  });
+
+  it('locked and registered: "Turnier abmelden" is greyed out, and a tap says you are still registered', async () => {
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: '', cart: false } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
+    const inform = vi.spyOn(TestBed.inject(ConfirmService), 'inform').mockResolvedValue();
+    const { fixture, button } = await render();
+
+    const unregister = button('Turnier abmelden')!;
+    expect(unregister.getAttribute('aria-disabled')).toBe('true');
+    unregister.click();
+    await fixture.whenStable();
+    expect(inform).toHaveBeenCalledWith(
+      'Abmelden nicht mehr möglich',
+      'Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet. Anmeldung geschlossen',
+      'Verstanden',
+    );
+    expect(flow.unregister).not.toHaveBeenCalled();
   });
 
   it('admins see the edit link, members do not', async () => {

@@ -35,6 +35,14 @@ export class ConfirmService {
     return answer === 'confirm';
   }
 
+  /**
+   * Information only ("why can't I?"): title, message and a single "Verstanden" button. Used where an action is
+   * greyed out but still tappable, so no tap goes unanswered (older members took a dead button for done).
+   */
+  async inform(title: string, message: string, okLabel: string): Promise<void> {
+    await this.choose({ title, message, actions: [], cancelLabel: okLabel });
+  }
+
   choose(request: ConfirmRequest): Promise<string | null> {
     this.resolve?.(null);
     return new Promise<string | null>((resolve) => {

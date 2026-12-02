@@ -171,13 +171,19 @@ Use these instead of hand-rolled markup so pages look the same:
 | `<app-hero [title] [subtitle] [tone] [overlap]>` | header band of the tournament and dinner pages (member and guest registration): date + title in white on the club colour (`tone="social"`: dinner blue), the club crest faded in the background; full width on phones, a rounded card from `sm` up; projected content (admin "Bearbeiten") on the right; `overlap` lets the own status card reach into the band |
 | `<app-avatar [name]>` | initials avatar ("HM") in front of names in participant lists, a soft colour per name; decorative (`aria-hidden`) – the name is written next to it in `[data-name]` |
 | `<app-you-chip />` | "Du" chip after the member's own name in participant lists (row also highlighted in the calendar "registered" colour) |
-| `<app-locked-notice messageKey="…">` | "Anmeldung geschlossen …" with the filled lock in a muted box. While an event is locked, member pages show this notice and the own choice/comment as plain text – no disabled field or unregister button (older members took a disabled "abmelden" for done) |
+| `<app-locked-notice messageKey="…">` | "Anmeldung geschlossen …" with the filled lock in a muted box, shown while an event is locked; the own choice/comment appear as plain text |
 | `<app-registration-status [state] [tone]>` | the member's own state as heading of the "Deine Anmeldung" card: filled icon in a round field + "Du bist angemeldet" / "Du stehst auf der Warteliste" (`tone="social"` in dinner blue). When registered, that card comes right after the title (details card `order-1`) |
 | `<app-load-error [error]="r.error()" (retry)="r.reload()" notFoundKey="…" [showHome]>` | failed data load: message + "Nochmal versuchen" (not for 404/401/403); use it for every `resource()` error state |
 | `<dl appDetailList><div><dt/><dd/></div></dl>` | label/value pairs: 10rem label column from `sm` up, stacked on phones |
 
 Hind Guntur draws its glyphs high in the line box. Buttons, inputs, selects and badges compensate with
 `pt-[0.3em]`; do the same when vertically centring text next to icons (e.g. list rows with icon buttons).
+
+No dead taps on member screens (B11): an action that is not possible right now looks greyed out but stays tappable
+(`aria-disabled`, not `disabled`) and opens `ConfirmService.inform(title, message, "Verstanden")` saying why and what
+the current state is – "Turnier/Anlass abmelden" while locked ("Du bist weiterhin angemeldet" + the club's call
+hint), "Cart reservieren" / "Ich brauche ein Cart" with no cart left. "Kommentar speichern" only appears after a
+change. Only the sub-second busy state uses real `disabled`.
 
 Sizes are for members who are mostly 60+: buttons, inputs and selects are 44 px high with 16 px text (`size="sm"`
 buttons 40 px, `icon` 44 px, `icon-sm` 40 px), the back link too. Member screens use labelled buttons, never

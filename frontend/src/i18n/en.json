@@ -172,7 +172,10 @@
         "your_comment": "Your comment",
         "you": "You",
         "capacity_taken": ":joined of :capacity places taken",
-        "waitlist_count": "1 on the waiting list|:count on the waiting list"
+        "waitlist_count": "1 on the waiting list|:count on the waiting list",
+        "still_registered": "Registration is closed. You are still registered.",
+        "unregister_not_possible": "Unregistering no longer possible",
+        "no_cart_title": "No cart left"
     },
     "users": {
         "title": "Users",
@@ -277,7 +280,8 @@
         "close": "Close",
         "yes": "Yes",
         "no": "No",
-        "please_select": "Please select"
+        "please_select": "Please select",
+        "understood": "Understood"
     },
     "calendar": {
         "previous_month": "Previous Month",
@@ -408,7 +412,9 @@
         "table_option_free": "Table :number – 1 seat free|Table :number – :count seats free",
         "table_option_full": "Table :number – full",
         "table_option_own": "Table :number – your seat",
-        "table_group": "Table :number · :taken of :capacity seats"
+        "table_group": "Table :number · :taken of :capacity seats",
+        "unregister_not_possible": "Unregistering no longer possible",
+        "still_registered": "Registration is closed. You are still registered."
     },
     "time": {
         "just_now": "Just now",

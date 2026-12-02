@@ -9,6 +9,7 @@ import { ApiClient } from '../../core/api/api-client';
 import { EventDetailDto, ParticipantDto, eventsApi } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
+import { ConfirmService } from '../../core/feedback/confirm.service';
 import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -123,9 +124,10 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                       hlmBtn
                       variant="outline"
                       type="button"
-                      class="w-full sm:w-auto"
-                      [disabled]="busy() || (!d.myRegistration?.cart && d.event.cartsAvailable === 0)"
-                      (click)="toggleCart(d)"
+                      class="w-full aria-disabled:opacity-50 sm:w-auto"
+                      [attr.aria-disabled]="noCartLeft(d) ? 'true' : null"
+                      [disabled]="busy()"
+                      (click)="noCartLeft(d) ? explainNoCart() : toggleCart(d)"
                     >
                       {{ (d.myRegistration?.cart ? 'events.return_cart' : 'events.take_cart') | t }}
                     </button>
@@ -141,8 +143,10 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                     id="cart"
                     type="checkbox"
                     [class]="checkboxClasses"
-                    [disabled]="busy() || d.event.cartsAvailable === 0"
+                    [attr.aria-disabled]="d.event.cartsAvailable === 0 ? 'true' : null"
+                    [disabled]="busy()"
                     [checked]="wantCart() && d.event.cartsAvailable !== 0"
+                    (click)="onCartBoxClick($event, d)"
                     (change)="wantCart.set($any($event.target).checked)"
                   />
                   {{ 'events.need_cart' | t }}
@@ -157,6 +161,20 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
               @if (registered() && comment()) {
                 <p data-my-comment><span class="text-muted-foreground">{{ 'events.your_comment' | t }}:</span> {{ comment() }}</p>
               }
+              <!-- Greyed out but tappable: explains that unregistering is no longer possible (B11) -->
+              @if (registered()) {
+                <button
+                  hlmBtn
+                  variant="destructive"
+                  type="button"
+                  data-unregister-locked
+                  aria-disabled="true"
+                  class="w-full opacity-50 sm:w-auto sm:self-end"
+                  (click)="explainLocked()"
+                >
+                  {{ 'events.unregister' | t }}
+                </button>
+              }
             } @else {
               <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
@@ -170,9 +188,12 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                 />
                 @if (registered()) {
                   <div class="flex flex-col gap-2 sm:flex-row">
-                    <button hlmBtn variant="outline" type="button" [disabled]="busy() || !changed()" (click)="saveComment(d)">
-                      {{ 'events.save_comment' | t }}
-                    </button>
+                    <!-- Only once the comment was changed: no greyed-out button that does nothing -->
+                    @if (changed()) {
+                      <button hlmBtn type="button" data-save-comment [disabled]="busy()" (click)="saveComment(d)">
+                        {{ 'events.save_comment' | t }}
+                      </button>
+                    }
                     <button hlmBtn variant="destructive" type="button" [disabled]="busy()" (click)="unregister(d)">
                       {{ 'events.unregister' | t }}
                     </button>
@@ -254,6 +275,7 @@ export class EventDetailPage {
   private readonly api = inject(ApiClient);
   private readonly flow = inject(RegistrationFlow);
   private readonly notify = inject(Notify);
+  private readonly confirm = inject(ConfirmService);
   private readonly i18n = inject(I18n);
 
   protected readonly detail = resource({
@@ -311,6 +333,30 @@ export class EventDetailPage {
     const cart = this.wantCart() && d.event.carts !== null && d.event.cartsAvailable !== 0;
     return this.run(() =>
       this.flow.register(d.event.id, this.comment(), { available: d.event.available, isLocked: d.event.isLocked }, cart),
+    );
+  }
+
+  protected noCartLeft(d: EventDetailDto): boolean {
+    return !d.myRegistration?.cart && d.event.cartsAvailable === 0;
+  }
+
+  protected explainNoCart(): Promise<void> {
+    return this.confirm.inform(this.i18n.t('events.no_cart_title'), this.i18n.t('events.no_cart_left'), this.i18n.t('actions.understood'));
+  }
+
+  /** With no cart left the checkbox looks unavailable but answers a tap instead of silently doing nothing. */
+  protected onCartBoxClick(event: Event, d: EventDetailDto): void {
+    if (d.event.cartsAvailable === 0) {
+      event.preventDefault();
+      void this.explainNoCart();
+    }
+  }
+
+  protected explainLocked(): Promise<void> {
+    return this.confirm.inform(
+      this.i18n.t('events.unregister_not_possible'),
+      `${this.i18n.t('events.still_registered')} ${this.i18n.t('events.locked_message')}`,
+      this.i18n.t('actions.understood'),
     );
   }
 

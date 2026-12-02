@@ -45,13 +45,13 @@ describe('SocialEventDetailPage', () => {
     patch: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
   };
-  let confirm: { ask: ReturnType<typeof vi.fn> };
+  let confirm: { ask: ReturnType<typeof vi.fn>; inform: ReturnType<typeof vi.fn> };
   let notify: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     isAdmin.set(false);
     api = { get: vi.fn().mockResolvedValue(detail()), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
-    confirm = { ask: vi.fn().mockResolvedValue(true) };
+    confirm = { ask: vi.fn().mockResolvedValue(true), inform: vi.fn().mockResolvedValue(undefined) };
     notify = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
@@ -80,10 +80,11 @@ describe('SocialEventDetailPage', () => {
         table_option_free: 'Tisch :number – 1 Platz frei|Tisch :number – :count Plätze frei', table_option_full: 'Tisch :number – voll', table_option_own: 'Tisch :number – dein Platz', save: 'Speichern', invalid_table: 'Ungültige Tischauswahl.',
         add_guest: 'Gast hinzufügen', your_guests: 'Deine Gäste', remove_guest: 'Gast abmelden', remove_guest_confirm: ':name abmelden?',
         unregister_with_guests_confirm: 'Abmelden? Gäste (:names) auch.', change_guest: 'Gast ändern',
+        unregister_not_possible: 'Abmelden nicht mehr möglich', still_registered: 'Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.',
         change_choice: 'Menü / Tisch ändern', change_menu: 'Menü ändern', change_table: 'Tisch ändern',
         no_guest_places: 'Keine Plätze mehr für Gäste.',
       },
-      actions: { cancel: 'Abbrechen' },
+      actions: { cancel: 'Abbrechen', understood: 'Verstanden' },
       guests: { first_name: 'Vorname', last_name: 'Nachname' },
       events: { you: 'Du', your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.', status_registered: 'Du bist angemeldet' },
     });
@@ -309,7 +310,8 @@ describe('SocialEventDetailPage', () => {
       api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true, isLocked: true }));
       ({ button } = await render());
       expect(button('Menü / Tisch ändern')).toBeUndefined();
-      expect(button('Anlass abmelden')).toBeUndefined();
+      // locked: greyed out, explains on tap (see the guests block)
+      expect(button('Anlass abmelden')!.getAttribute('aria-disabled')).toBe('true');
     });
 
     it('the button names what can be changed; none without menus and tables', async () => {
@@ -581,13 +583,19 @@ describe('SocialEventDetailPage', () => {
       expect(confirm.ask).toHaveBeenCalledWith('Abmelden? Gäste (Maria Muster) auch.', { danger: true });
     });
 
-    it('locked and registered: the locked notice is shown under the own choice, no buttons', async () => {
+    it('locked and registered: notice; "Anlass abmelden" greyed out and explains on tap; no change button', async () => {
       api.get.mockResolvedValue(registered({}, { isLocked: true }));
-      const { el, button } = await render();
+      const inform = confirm.inform;
+      const { fixture, el, button } = await render();
 
       expect(el.querySelector('[data-registration] [data-locked]')?.textContent).toContain('Anmeldung geschlossen.');
-      expect(button('Anlass abmelden')).toBeUndefined();
       expect(button('Menü / Tisch ändern')).toBeUndefined();
+      const unregister = button('Anlass abmelden')!;
+      expect(unregister.getAttribute('aria-disabled')).toBe('true');
+      unregister.click();
+      await fixture.whenStable();
+      expect(inform).toHaveBeenCalledWith('Abmelden nicht mehr möglich', 'Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.', 'Verstanden');
+      expect(api.delete).not.toHaveBeenCalled();
     });
 
     it('locked: guests are listed but cannot be added or removed', async () => {

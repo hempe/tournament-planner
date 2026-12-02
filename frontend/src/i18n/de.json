@@ -172,7 +172,10 @@
         "your_comment": "Dein Kommentar",
         "you": "Du",
         "capacity_taken": ":joined von :capacity Plätzen belegt",
-        "waitlist_count": "1 auf der Warteliste|:count auf der Warteliste"
+        "waitlist_count": "1 auf der Warteliste|:count auf der Warteliste",
+        "still_registered": "Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.",
+        "unregister_not_possible": "Abmelden nicht mehr möglich",
+        "no_cart_title": "Kein Cart mehr frei"
     },
     "users": {
         "title": "Benutzer",
@@ -277,7 +280,8 @@
         "close": "Schliessen",
         "yes": "Ja",
         "no": "Nein",
-        "please_select": "Bitte wählen"
+        "please_select": "Bitte wählen",
+        "understood": "Verstanden"
     },
     "calendar": {
         "previous_month": "Vorheriger Monat",
@@ -408,7 +412,9 @@
         "table_option_free": "Tisch :number – 1 Platz frei|Tisch :number – :count Plätze frei",
         "table_option_full": "Tisch :number – voll",
         "table_option_own": "Tisch :number – dein Platz",
-        "table_group": "Tisch :number · :taken von :capacity Plätzen"
+        "table_group": "Tisch :number · :taken von :capacity Plätzen",
+        "unregister_not_possible": "Abmelden nicht mehr möglich",
+        "still_registered": "Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet."
     },
     "time": {
         "just_now": "Gerade eben",

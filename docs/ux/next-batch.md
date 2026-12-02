@@ -27,7 +27,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | B8 guest form details | ✅ | "Bitte wählen", "E-Mail", handicap hint (`a2f049f`) |
 | B9 "Heute" in the calendar | ✅ | only shown away from the current month (`ec7819f`) |
 | B10 ALL CAPS texts | 🗣 | product owner talks to the admin |
-| B11 no dead taps (greyed out + explain on tap) | ⏳ | locked notice already clear (`6dcaf0c`); greyed-out "Turnier abmelden"/cart with dialog open |
+| B11 no dead taps (greyed out + explain on tap) | ✅ | "Turnier/Anlass abmelden" while locked, cart when none left → info dialog; "Kommentar speichern" only after a change |
 | C1 list shows states, lock on edit page | ⏳ | |
 | C2 registrations first on admin pages | ⏳ | |
 | C3 delete on edit page / bulk delete | ⏳ | |

@@ -172,7 +172,10 @@
         "your_comment": "Tu comentario",
         "you": "Tú",
         "capacity_taken": ":joined de :capacity plazas ocupadas",
-        "waitlist_count": "1 en la lista de espera|:count en la lista de espera"
+        "waitlist_count": "1 en la lista de espera|:count en la lista de espera",
+        "still_registered": "La inscripción está cerrada. Sigues inscrito.",
+        "unregister_not_possible": "Ya no es posible darse de baja",
+        "no_cart_title": "No quedan buggies"
     },
     "users": {
         "title": "Usuarios",
@@ -277,7 +280,8 @@
         "close": "Cerrar",
         "yes": "Sí",
         "no": "No",
-        "please_select": "Selecciona"
+        "please_select": "Selecciona",
+        "understood": "Entendido"
     },
     "calendar": {
         "previous_month": "Mes Anterior",
@@ -408,7 +412,9 @@
         "table_option_free": "Mesa :number – 1 plaza libre|Mesa :number – :count plazas libres",
         "table_option_full": "Mesa :number – completa",
         "table_option_own": "Mesa :number – tu plaza",
-        "table_group": "Mesa :number · :taken de :capacity plazas"
+        "table_group": "Mesa :number · :taken de :capacity plazas",
+        "unregister_not_possible": "Ya no es posible darse de baja",
+        "still_registered": "La inscripción está cerrada. Sigues inscrito."
     },
     "time": {
         "just_now": "Justo ahora",
