@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { HlmButtonImports } from '@ui/button';
@@ -26,6 +26,10 @@ export function safeReturnUrl(url: string | undefined): string {
           <h1 hlmCardTitle>{{ 'auth.login' | t }}</h1>
         </div>
         <form hlmCardContent class="flex flex-col gap-4" novalidate (submit)="$event.preventDefault(); login()">
+          <!-- Club text (e.g. "on your member card"); empty in the base texts = no hint -->
+          @if (credentialsHint(); as hint) {
+            <p data-credentials-hint class="text-muted-foreground">{{ hint }}</p>
+          }
           <div class="flex flex-col gap-2">
             <label hlmLabel for="username">{{ 'auth.username' | t }}</label>
             <input hlmInput id="username" autocomplete="username" [formField]="loginForm.username" />
@@ -35,7 +39,29 @@ export function safeReturnUrl(url: string | undefined): string {
           </div>
           <div class="flex flex-col gap-2">
             <label hlmLabel for="password">{{ 'auth.password' | t }}</label>
-            <input hlmInput id="password" type="password" autocomplete="current-password" [formField]="loginForm.password" />
+            <!-- Show/hide with a text label: typing errors are the most common login problem for older members -->
+            <div class="flex gap-2">
+              <input
+                hlmInput
+                id="password"
+                class="flex-1"
+                [type]="showPassword() ? 'text' : 'password'"
+                autocomplete="current-password"
+                [formField]="loginForm.password"
+              />
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                data-toggle-password
+                aria-controls="password"
+                class="shrink-0"
+                [attr.aria-pressed]="showPassword()"
+                (click)="showPassword.set(!showPassword())"
+              >
+                {{ (showPassword() ? 'auth.hide_password' : 'auth.show_password') | t }}
+              </button>
+            </div>
             @if (loginForm.password().touched() && loginForm.password().invalid()) {
               <p class="text-sm text-destructive">{{ requiredMessage('auth.password') }}</p>
             }
@@ -64,6 +90,8 @@ export class LoginPage {
   });
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
+  protected readonly showPassword = signal(false);
+  protected readonly credentialsHint = computed(() => this.i18n.t('auth.credentials_hint'));
 
   protected requiredMessage(labelKey: string): string {
     return this.i18n.t('validation.required', { field: this.i18n.t(labelKey) });

@@ -1,6 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { UserDto } from '../api/generated';
 import { SessionStore } from '../auth/session.store';
 import { Notify } from '../feedback/notify';
@@ -173,5 +173,26 @@ describe('Header', () => {
     expect(bar.classList.contains('max-sm:sticky')).toBe(true);
     expect(bar.classList.contains('max-sm:top-0')).toBe(true);
     expect(bar.classList.contains('sticky')).toBe(false);
+  });
+
+  it('the bar hides its login button on the login page itself', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'login', children: [] }, { path: '**', children: [] }]),
+        { provide: SessionStore, useValue: session },
+        { provide: Notify, useValue: { success: vi.fn(), error: vi.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(Header);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/events/3');
+    await fixture.whenStable();
+    const login = () => fixture.nativeElement.querySelector('a[data-login]') as HTMLAnchorElement;
+    expect(login().classList.contains('hidden')).toBe(false);
+
+    await router.navigateByUrl('/login?returnUrl=%2Fevents%2F3');
+    await fixture.whenStable();
+    expect(login().classList.contains('hidden')).toBe(true);
   });
 });

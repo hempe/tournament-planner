@@ -37,7 +37,10 @@
         "login_required": "Inicio de sesión requerido",
         "register_user": "¿Registrar a :username?",
         "register_user_waitlist": "¿Añadir a :username a la lista de espera?",
-        "not_registered": "No registrado"
+        "not_registered": "No registrado",
+        "credentials_hint": "",
+        "show_password": "Mostrar",
+        "hide_password": "Ocultar"
     },
     "events": {
         "title": "Eventos",

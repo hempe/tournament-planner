@@ -20,6 +20,9 @@ describe('LoginPage', () => {
         username: 'Benutzername',
         password: 'Passwort',
         login_failed: 'Anmeldung fehlgeschlagen',
+        show_password: 'Anzeigen',
+        hide_password: 'Verbergen',
+        credentials_hint: '',
       },
       validation: { required: 'Das Feld :field ist erforderlich.' },
     });
@@ -78,6 +81,31 @@ describe('LoginPage', () => {
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('Anmeldung fehlgeschlagen');
     expect(navigate).not.toHaveBeenCalled();
   });
+
+  it('password show/hide toggle with a text label', async () => {
+    const { fixture, el } = await render();
+    const input = el.querySelector<HTMLInputElement>('#password')!;
+    const toggle = el.querySelector<HTMLButtonElement>('[data-toggle-password]')!;
+
+    expect(input.type).toBe('password');
+    expect(toggle.textContent?.trim()).toBe('Anzeigen');
+    toggle.click();
+    await fixture.whenStable();
+    expect(input.type).toBe('text');
+    expect(toggle.textContent?.trim()).toBe('Verbergen');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    // a type="button": toggling never submits the form
+    expect(session.login).not.toHaveBeenCalled();
+  });
+
+  it('credentials hint: shown when the club text is set, nothing when it is empty', async () => {
+    let { el } = await render();
+    expect(el.querySelector('[data-credentials-hint]')).toBeNull();
+
+    TestBed.inject(I18n).use('de', { auth: { credentials_hint: 'Benutzername und Passwort stehen auf deiner Mitgliedskarte.' } });
+    ({ el } = await render());
+    expect(el.querySelector('[data-credentials-hint]')?.textContent).toContain('Mitgliedskarte');
+  });
 });
 
 describe('safeReturnUrl', () => {
@@ -88,4 +116,5 @@ describe('safeReturnUrl', () => {
     expect(safeReturnUrl('https://evil.example')).toBe('/');
     expect(safeReturnUrl('//evil.example')).toBe('/');
   });
+
 });
