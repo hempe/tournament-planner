@@ -124,6 +124,9 @@ stays on one line.
 The branding row below the bar (logo, club name) shows on phones only on pages without a back target (start page,
 login, admin lists) — on sub-pages the content starts right under the bar; admins keep their menu row. From `sm` up it
 is always shown.
+On phones the green bar is sticky (`max-sm:sticky top-0 z-40`, below dialogs and toasts, no hide-on-scroll), so
+"Zurück" and "Logout" stay reachable on long pages; the `app-header` host and, on phones, the `<header>` are
+`display: contents` so the bar is not limited to the header's box. Desktop scrolls it away as before.
 
 ## Rules
 

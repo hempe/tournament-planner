@@ -161,4 +161,17 @@ describe('Header', () => {
     expect(hiddenOnPhones('[data-branding]')).toBe(true);
     expect(el.querySelector('nav')).not.toBeNull();
   });
+
+  it('green bar: sticky on phones only, the header box dissolves there so the bar can stay pinned', async () => {
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const bar = el.querySelector('[data-top-bar]')!;
+
+    expect(el.className).toContain('contents');
+    expect(el.querySelector('header')?.classList.contains('max-sm:contents')).toBe(true);
+    expect(bar.classList.contains('max-sm:sticky')).toBe(true);
+    expect(bar.classList.contains('max-sm:top-0')).toBe(true);
+    expect(bar.classList.contains('sticky')).toBe(false);
+  });
 });

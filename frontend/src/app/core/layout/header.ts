@@ -13,10 +13,13 @@ import { TranslatePipe } from '../i18n/translate.pipe';
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, NgIcon, HlmButtonImports, TranslatePipe],
   providers: [provideIcons({ lucideChevronLeft, lucideLogIn, lucideLogOut })],
+  // The host and (on phones) the <header> box dissolve, so the sticky green bar is not limited to the header's height
+  host: { class: 'contents' },
   template: `
-    <header class="border-b border-border bg-background">
-      <!-- Green bar as on www.golfelfaro.es: account actions in white -->
-      <div class="bg-primary text-primary-foreground">
+    <header class="border-b border-border bg-background max-sm:contents">
+      <!-- Green bar as on www.golfelfaro.es: account actions in white. Sticky on phones: "Zurück" and "Logout" stay
+           reachable on long pages (no hide-on-scroll; below dialogs and toasts) -->
+      <div data-top-bar class="bg-primary text-primary-foreground max-sm:sticky max-sm:top-0 max-sm:z-40">
         <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->
         <div class="flex h-14 items-center justify-end gap-2 px-[10px] text-lg md:h-16">
           <!-- Phones only (app convention, an installed PWA has no browser back button); desktop keeps the page's own
@@ -64,7 +67,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
            the admin menu in this row stays. Desktop: always. -->
       <div
         data-branding-row
-        class="flex flex-wrap items-center gap-x-4 gap-y-2 p-[10px]"
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-background p-[10px] max-sm:border-b max-sm:border-border"
         [class.max-sm:hidden]="back.current() !== null && !session.isAdmin()"
       >
         <div data-branding class="flex min-w-0 gap-5" [class.max-sm:hidden]="back.current() !== null">
