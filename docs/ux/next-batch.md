@@ -25,7 +25,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | B6 no login button on /login | ✅ | `04251d2` |
 | B7 login help | ✅ | eye button, member-card hint after a failed login (El Faro) (`04251d2`, `65fa8fc`) |
 | B8 guest form details | ✅ | "Bitte wählen", "E-Mail", handicap hint (`a2f049f`) |
-| B9 "Heute" in the calendar | ✅ | only shown away from the current month (see commit "Heute") |
+| B9 "Heute" in the calendar | ✅ | only shown away from the current month (`ec7819f`) |
 | B10 ALL CAPS texts | 🗣 | product owner talks to the admin |
 | B11 no dead taps (greyed out + explain on tap) | ⏳ | locked notice already clear (`6dcaf0c`); greyed-out "Turnier abmelden"/cart with dialog open |
 | C1 list shows states, lock on edit page | ⏳ | |
@@ -40,9 +40,12 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C10 "Speichern" in the user form | ✅ | `a2f049f` |
 | C11 German date pickers | ✖ | browser language is right |
 | C12 larger checkboxes | ✅ | `a2f049f` |
-| Tournament page redesign (concept, faded crest) | ✅ | header band with faded crest (full width on phones), status card reaching into it, seats bar, initials avatars, soft Logout pill – also on the dinner page; info rows with icons and the fixed bottom action bar not done |
+| Tournament page redesign (concept, faded crest) | ✅ | `e4e8dc4`: header band with faded crest (full width on phones), status card reaching into it, seats bar, initials avatars, soft Logout pill – also on the dinner page; info rows with icons and the fixed bottom action bar not done |
 | *Extra:* "Zurück" from a dinner opened via its tournament | ✅ | back to the tournament (`06e98fd`) |
-| *Extra:* "Zurück" while editing closes the editor; "Abbrechen" with a border | ✅ | dinner page; all labelled buttons outline instead of bare text (see next commit) |
+| *Extra:* start page band and dinner-coloured bar on phones | ✅ | `a8028a5` |
+| *Extra:* guest registration pages with the header band, login as a pill | ✅ | `ff869bb` |
+| *Extra:* dinners in the calendar for visitors | ✖ | stays as in the old app: visitors see tournaments only; the dinner guest form is reached via the admin page or a link from the club |
+| *Extra:* "Zurück" while editing closes the editor; "Abbrechen" with a border | ✅ | dinner page; all labelled buttons outline instead of bare text (`47393ee`) |
 
 ## Decisions (review with the product owner, 2026-12-02)
 
