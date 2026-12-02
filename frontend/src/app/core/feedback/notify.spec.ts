@@ -29,4 +29,17 @@ describe('Notify', () => {
 
     expect(toaster.persistent).toHaveBeenCalledWith('Neue Version', { label: 'Neu laden', onClick: onAction });
   });
+
+  it('successCount() picks the plural form', () => {
+    const toaster = { success: vi.fn(), error: vi.fn(), info: vi.fn(), persistent: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: TOASTER, useValue: toaster }] });
+    TestBed.inject(I18n).use('de', { events: { done: '1 Turnier gesperrt|:count Turniere gesperrt' } });
+    const notify = TestBed.inject(Notify);
+
+    notify.successCount('events.done', 1);
+    notify.successCount('events.done', 3);
+
+    expect(toaster.success).toHaveBeenNthCalledWith(1, '1 Turnier gesperrt');
+    expect(toaster.success).toHaveBeenNthCalledWith(2, '3 Turniere gesperrt');
+  });
 });

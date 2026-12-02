@@ -16,13 +16,13 @@ function ev(id: number, name: string, over: Partial<EventSummaryDto> = {}): Even
 describe('EventListPage', () => {
   let api: { get: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn>; put: ReturnType<typeof vi.fn> };
   let confirm: { ask: ReturnType<typeof vi.fn> };
-  let notify: { success: ReturnType<typeof vi.fn> };
+  let notify: { success: ReturnType<typeof vi.fn>; successCount: ReturnType<typeof vi.fn> };
   const adminDto = (event: EventSummaryDto) => ({ event, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: null, registrations: [], guests: [], availableUsers: [], socialEvent: null });
 
   beforeEach(() => {
     api = { get: vi.fn().mockResolvedValue([ev(1, 'Frühlingscup'), ev(2, 'Herbstcup', { date: '2099-09-01', joined: 5, waitlist: 0 })]), delete: vi.fn().mockResolvedValue(undefined), put: vi.fn() };
     confirm = { ask: vi.fn().mockResolvedValue(true) };
-    notify = { success: vi.fn() };
+    notify = { success: vi.fn(), successCount: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -43,6 +43,11 @@ describe('EventListPage', () => {
         bulk_description_differs: 'Text von :name. Andere Beschreibung bei:', bulk_description_apply: 'Für :count Turniere übernehmen',
         bulk_description_confirm: '1 ersetzen?|:count ersetzen?', bulk_description_confirm_differs: 'Verloren bei: :names.',
         bulk_description_success: 'Beschreibungen aktualisiert', description: 'Beschreibung',
+        occupancy: 'Belegung', status: 'Status', status_open: 'Offen', status_almost_full: 'Fast voll · 1 frei|Fast voll · :count frei',
+        status_full: 'Voll', status_chip_waitlist: 'Warteliste :count', filter_all: 'Alle', filter_almost_full: 'Fast voll', filter_full: 'Voll',
+        filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', no_filter_match: 'Keine Turniere für diesen Filter.',
+        bulk_lock: 'Sperren', bulk_unlock: 'Entsperren', bulk_delete: 'Löschen',
+        bulk_delete_confirm: '1 Turnier löschen: :names?|:count Turniere löschen: :names?',
       },
       actions: { cancel: 'Abbrechen' },
     });
@@ -54,21 +59,53 @@ describe('EventListPage', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('lists the events with capacity, registered and waitlist counts', async () => {
+  it('lists the events with places taken and a status chip – no lock or delete icons in the rows', async () => {
     const { el } = await render();
 
     expect(api.get).toHaveBeenCalledWith('/events', expect.anything());
     const rows = Array.from(el.querySelectorAll('[data-upcoming] tbody tr'));
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('Frühlingscup');
-    expect(rows[0].textContent).toContain('20');
-    expect(rows[0].textContent).toContain('12');
-    expect(rows[0].textContent).toContain('3');
-    expect(rows[1].textContent).toContain('Herbstcup');
+    expect(rows[0].querySelector('[data-occupancy]')?.textContent?.trim()).toBe('12 / 20');
+    expect(rows[0].querySelector('[data-status-chip]')?.textContent?.trim()).toBe('Offen');
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/events/1/admin');
-    for (const header of ['Datum', 'Name', 'Max. Teilnehmer', 'Angemeldet', 'Warteliste']) {
+    expect(rows[0].querySelector('button')).toBeNull();
+    for (const header of ['Datum', 'Name', 'Belegung', 'Status']) {
       expect(el.querySelector('thead')?.textContent).toContain(header);
     }
+  });
+
+  it('status chip: open, almost full (≤ 10 %, at least 2 free), full with waiting list, locked', async () => {
+    api.get.mockResolvedValue([
+      ev(1, 'Offen', { capacity: 80, joined: 51, available: 29, waitlist: 0 }),
+      ev(2, 'Fast', { capacity: 32, joined: 30, available: 2, waitlist: 0 }),
+      ev(3, 'Voll', { capacity: 32, joined: 32, available: 0, waitlist: 8 }),
+      ev(4, 'Zu', { isLocked: true, manuallyLocked: true }),
+    ]);
+    const { el } = await render();
+    const chip = (name: string) =>
+      Array.from(el.querySelectorAll<HTMLElement>('[data-event-row]')).find((r) => r.textContent?.includes(name))!.querySelector('[data-status-chip]')!;
+
+    expect(chip('Offen').textContent?.trim()).toBe('Offen');
+    expect(chip('Fast').textContent?.trim()).toBe('Fast voll · 2 frei');
+    expect(chip('Voll').textContent?.trim()).toBe('Voll · Warteliste 8');
+    expect(chip('Zu').textContent?.trim()).toBe('Gesperrt');
+    expect(chip('Zu').getAttribute('data-status')).toBe('locked');
+  });
+
+  it('filter chips with counts; a filter without matches is not offered, an empty result says so', async () => {
+    api.get.mockResolvedValue([
+      ev(1, 'Offen', { capacity: 80, joined: 51, available: 29, waitlist: 0 }),
+      ev(2, 'Voll', { capacity: 32, joined: 32, available: 0, waitlist: 8 }),
+    ]);
+    const { fixture, el } = await render();
+    const filters = () => Array.from(el.querySelectorAll<HTMLButtonElement>('[data-filter]')).map((b) => b.textContent?.replace(/\s+/g, ' ').trim());
+
+    expect(filters()).toEqual(['Alle 2', 'Voll 1', 'Mit Warteliste 1']);
+    el.querySelector<HTMLButtonElement>('[data-filter="full"]')!.click();
+    await fixture.whenStable();
+    expect(Array.from(el.querySelectorAll('[data-upcoming] [data-event-row]')).map((r) => r.textContent?.includes('Voll'))).toEqual([true]);
+    expect(el.querySelector<HTMLButtonElement>('[data-filter="full"]')!.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('sorts upcoming events by date and puts past events newest first into a collapsed section', async () => {
@@ -112,92 +149,73 @@ describe('EventListPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/events', 2, 'admin']);
   });
 
-  it('delete confirms with the name, calls the API and reloads', async () => {
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const { fixture, el } = await render();
-
-    const remove = el.querySelectorAll<HTMLButtonElement>('tbody button[aria-label="Löschen"]')[0];
-    expect(remove.textContent?.trim()).toBe(''); // icon only
-    remove.click();
-    await fixture.whenStable();
-
-    expect(confirm.ask).toHaveBeenCalledWith('Termin Frühlingscup definitiv löschen?', { danger: true });
-    expect(api.delete).toHaveBeenCalledWith('/events/1', undefined);
-    expect(notify.success).toHaveBeenCalledWith('events.delete_success');
-    expect(api.get).toHaveBeenCalledTimes(2);
-    expect(navigate).not.toHaveBeenCalled(); // the click must not bubble to the row
-  });
-
-  it('does nothing when the confirmation is cancelled', async () => {
-    confirm.ask.mockResolvedValue(false);
-    const { fixture, el } = await render();
-
-    el.querySelectorAll<HTMLButtonElement>('tbody button[aria-label="Löschen"]')[0].click();
-    await fixture.whenStable();
-
-    expect(api.delete).not.toHaveBeenCalled();
-  });
-
-  describe('quick lock / unlock', () => {
-    const rowOf = (el: HTMLElement, name: string) =>
-      Array.from(el.querySelectorAll<HTMLElement>('[data-event-row]')).find((r) => r.textContent?.includes(name))!;
-
-    it('locks an open event without a confirmation and updates only that row', async () => {
-      api.put.mockResolvedValue(adminDto(ev(1, 'Frühlingscup', { isLocked: true, manuallyLocked: true })));
-      const fixture = TestBed.createComponent(EventListPage);
+  describe('bulk lock / delete via the selection bar', () => {
+    const select = async (fixture: { whenStable: () => Promise<unknown> }, el: HTMLElement, index: number) => {
+      const box = el.querySelectorAll<HTMLInputElement>('[data-upcoming] [data-select]')[index];
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
       await fixture.whenStable();
-      const el: HTMLElement = fixture.nativeElement;
-      const getCalls = api.get.mock.calls.length;
+    };
 
-      rowOf(el, 'Frühlingscup').querySelector<HTMLButtonElement>('button[aria-label="Sperren"]')!.click();
+    it('locks the selected tournaments one by one and replaces their rows', async () => {
+      api.put.mockImplementation((url: string) =>
+        Promise.resolve(adminDto(ev(Number(url.split('/')[2]), url.includes('/1/') ? 'Frühlingscup' : 'Herbstcup', { isLocked: true, manuallyLocked: true }))),
+      );
+      const { fixture, el } = await render();
+      await select(fixture, el, 0);
+      await select(fixture, el, 1);
+
+      el.querySelector<HTMLButtonElement>('[data-bulk-lock]')!.click();
       await fixture.whenStable();
 
-      expect(confirm.ask).not.toHaveBeenCalled();
       expect(api.put).toHaveBeenCalledWith('/events/1/lock', undefined, undefined);
-      expect(notify.success).toHaveBeenCalledWith('events.lock_success');
-      expect(api.get.mock.calls.length).toBe(getCalls); // no reload, the row is replaced
-      expect(rowOf(el, 'Frühlingscup').querySelector('button[aria-label="Entsperren"]')).not.toBeNull();
-      expect(rowOf(el, 'Frühlingscup').querySelector('[data-locked]')).not.toBeNull();
+      expect(api.put).toHaveBeenCalledWith('/events/2/lock', undefined, undefined);
+      expect(notify.successCount).toHaveBeenCalledWith('events.bulk_lock_success', 2);
+      expect(el.querySelectorAll('[data-status="locked"]')).toHaveLength(2);
+      // all selected are now locked by hand: the same button unlocks
+      expect(el.querySelector('[data-bulk-lock]')?.textContent?.trim()).toBe('Entsperren');
     });
 
-    it('unlocks a manually locked event', async () => {
+    it('unlocks when every selected tournament is locked by hand', async () => {
       api.get.mockResolvedValue([ev(1, 'Frühlingscup', { isLocked: true, manuallyLocked: true })]);
       api.delete.mockResolvedValue(adminDto(ev(1, 'Frühlingscup')));
-      const fixture = TestBed.createComponent(EventListPage);
-      await fixture.whenStable();
-      const el: HTMLElement = fixture.nativeElement;
+      const { fixture, el } = await render();
+      await select(fixture, el, 0);
 
-      rowOf(el, 'Frühlingscup').querySelector<HTMLButtonElement>('button[aria-label="Entsperren"]')!.click();
+      el.querySelector<HTMLButtonElement>('[data-bulk-lock]')!.click();
       await fixture.whenStable();
 
       expect(api.delete).toHaveBeenCalledWith('/events/1/lock', undefined);
-      expect(notify.success).toHaveBeenCalledWith('events.unlock_success');
-      expect(rowOf(el, 'Frühlingscup').querySelector('button[aria-label="Sperren"]')).not.toBeNull();
-      expect(rowOf(el, 'Frühlingscup').querySelector('[data-locked]')).toBeNull();
+      expect(notify.successCount).toHaveBeenCalledWith('events.bulk_unlock_success', 1);
     });
 
-    it('an event closed by its deadline shows the lock hint but can still be locked by hand', async () => {
-      api.get.mockResolvedValue([ev(1, 'Frühlingscup', { isLocked: true, manuallyLocked: false })]);
-      const fixture = TestBed.createComponent(EventListPage);
-      await fixture.whenStable();
-      const row = rowOf(fixture.nativeElement, 'Frühlingscup');
+    it('deletes the selected tournaments after a danger confirmation naming them, then reloads', async () => {
+      const { fixture, el } = await render();
+      await select(fixture, el, 0);
+      await select(fixture, el, 1);
 
-      expect(row.querySelector('[data-locked]')).not.toBeNull();
-      expect(row.querySelector('button[aria-label="Sperren"]')).not.toBeNull();
+      el.querySelector<HTMLButtonElement>('[data-bulk-delete]')!.click();
+      await fixture.whenStable();
+
+      expect(confirm.ask).toHaveBeenCalledWith(expect.stringMatching(/^2 Turniere löschen: .*Frühlingscup.*Herbstcup\?$/), { danger: true });
+      expect(api.delete).toHaveBeenCalledWith('/events/1', undefined);
+      expect(api.delete).toHaveBeenCalledWith('/events/2', undefined);
+      expect(notify.successCount).toHaveBeenCalledWith('events.bulk_delete_success', 2);
+      expect(el.querySelector('[data-selection-bar]')).toBeNull();
     });
 
-    it('the lock button does not open the event (row click)', async () => {
-      api.put.mockResolvedValue(adminDto(ev(1, 'Frühlingscup', { isLocked: true, manuallyLocked: true })));
-      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-      const fixture = TestBed.createComponent(EventListPage);
+    it('cancelling the delete confirmation deletes nothing', async () => {
+      confirm.ask.mockResolvedValue(false);
+      const { fixture, el } = await render();
+      await select(fixture, el, 0);
+
+      el.querySelector<HTMLButtonElement>('[data-bulk-delete]')!.click();
       await fixture.whenStable();
 
-      rowOf(fixture.nativeElement, 'Frühlingscup').querySelector<HTMLButtonElement>('button[aria-label="Sperren"]')!.click();
-      await fixture.whenStable();
-
-      expect(navigate).not.toHaveBeenCalled();
+      expect(api.delete).not.toHaveBeenCalled();
     });
   });
+
   describe('bulk description', () => {
     afterEach(() => setTestFlavor(null));
 
@@ -289,12 +307,16 @@ describe('EventListPage', () => {
       expect(Array.from(el.querySelectorAll<HTMLInputElement>('[data-select]')).some((b) => b.checked)).toBe(false);
     });
 
-    it('no checkboxes when the flavour has no descriptions', async () => {
+    it('without the description feature the rows are still selectable (lock/delete), but no "Beschreibung ändern"', async () => {
       setTestFlavor({ ...ACTIVE_FLAVOR, features: { ...ACTIVE_FLAVOR.features, description: false } });
-      const { el } = await render();
+      const { fixture, el } = await render();
 
-      expect(el.querySelector('[data-select]')).toBeNull();
-      expect(el.querySelector('[data-select-all]')).toBeNull();
+      const box = el.querySelector<HTMLInputElement>('[data-select]')!;
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(el.querySelector('[data-bulk-lock]')).not.toBeNull();
+      expect(button(el, 'Beschreibung ändern')).toBeUndefined();
     });
 
     it('clicking a checkbox does not open the tournament', async () => {

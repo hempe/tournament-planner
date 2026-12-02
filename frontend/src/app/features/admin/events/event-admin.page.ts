@@ -4,7 +4,7 @@ import { Component, computed, inject, input, resource, signal, untracked } from 
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLockFill } from '@ng-icons/phosphor-icons/fill';
-import { lucideCar, lucidePencil, lucidePlus, lucideTrash2, lucideUserMinus, lucideX } from '@ng-icons/lucide';
+import { lucideChevronRight, lucideCar, lucidePencil, lucidePlus, lucideTrash2, lucideUserMinus, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { HlmInputImports } from '@ui/input';
@@ -65,7 +65,7 @@ interface GuestGroup {
     PageHeader,
     SocialEventRow,
   ],
-  providers: [provideIcons({ phosphorLockFill, lucideCar, lucidePencil, lucidePlus, lucideTrash2, lucideUserMinus, lucideX })],
+  providers: [provideIcons({ phosphorLockFill, lucideChevronRight, lucideCar, lucidePencil, lucidePlus, lucideTrash2, lucideUserMinus, lucideX })],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
@@ -81,16 +81,7 @@ interface GuestGroup {
             {{ (d.event.isLocked ? 'events.unlock' : 'events.lock') | t }}
           </button>
           <a hlmBtn variant="outline" size="sm" [href]="exportUrl()" download>{{ 'events.export' | t }}</a>
-          <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="busy()" (click)="deleteEvent()">
-            {{ 'events.delete' | t }}
-          </button>
         </app-page-header>
-
-        <section hlmCard>
-          <div hlmCardContent>
-            <app-event-form mode="edit" [initial]="formInitial()" [error]="formError()" [busy]="busy()" (save)="saveEvent($event)" />
-          </div>
-        </section>
 
         @if (features.has('socialEvents')) {
           @if (d.socialEvent; as social) {
@@ -101,6 +92,39 @@ interface GuestGroup {
             </a>
           }
         }
+
+        <!-- Admins mostly manage registrations (C2): adding a member first, then the lists; the tournament form below -->
+        <section hlmCard data-add-member>
+          <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.add_member' | t }}</h2></div>
+          <div hlmCardContent class="flex flex-col gap-2">
+            <app-member-picker [users]="d.availableUsers" [(selected)]="selected">
+              <input
+                hlmInput
+                class="sm:flex-1"
+                [attr.aria-label]="'events.comment' | t"
+                [attr.placeholder]="'events.comment' | t"
+                [value]="addComment()"
+                (input)="addComment.set($any($event.target).value)"
+              />
+              @if (d.event.carts !== null) {
+                <label [class]="checkboxLabelClasses + ' shrink-0'" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
+                  <input
+                    type="checkbox"
+                    data-add-cart
+                    [class]="checkboxClasses"
+                    [disabled]="d.event.cartsAvailable === 0"
+                    [checked]="addCart()"
+                    (change)="addCart.set($any($event.target).checked)"
+                  />
+                  {{ 'events.cart' | t }}
+                </label>
+              }
+              <button hlmBtn type="button" [disabled]="busy()" (click)="registerUser(d, selected()!.id, selected()!.displayName)">
+                {{ (d.event.available > 0 ? 'events.register' : 'events.waitlist') | t }}
+              </button>
+            </app-member-picker>
+          </div>
+        </section>
 
         <section hlmCard data-registrations>
           <div hlmCardHeader>
@@ -206,37 +230,6 @@ interface GuestGroup {
           </div>
         </section>
 
-        <section hlmCard data-add-member>
-          <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.add_member' | t }}</h2></div>
-          <div hlmCardContent class="flex flex-col gap-2">
-            <app-member-picker [users]="d.availableUsers" [(selected)]="selected">
-              <input
-                hlmInput
-                class="sm:flex-1"
-                [attr.aria-label]="'events.comment' | t"
-                [attr.placeholder]="'events.comment' | t"
-                [value]="addComment()"
-                (input)="addComment.set($any($event.target).value)"
-              />
-              @if (d.event.carts !== null) {
-                <label [class]="checkboxLabelClasses + ' shrink-0'" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
-                  <input
-                    type="checkbox"
-                    data-add-cart
-                    [class]="checkboxClasses"
-                    [disabled]="d.event.cartsAvailable === 0"
-                    [checked]="addCart()"
-                    (change)="addCart.set($any($event.target).checked)"
-                  />
-                  {{ 'events.cart' | t }}
-                </label>
-              }
-              <button hlmBtn type="button" [disabled]="busy()" (click)="registerUser(d, selected()!.id, selected()!.displayName)">
-                {{ (d.event.available > 0 ? 'events.register' : 'events.waitlist') | t }}
-              </button>
-            </app-member-picker>
-          </div>
-        </section>
 
         @if (features.has('guests')) {
           <section hlmCard data-guests>
@@ -302,6 +295,27 @@ interface GuestGroup {
             </div>
           </section>
         }
+
+        <details data-edit-event class="group rounded-xl bg-card shadow-xs ring-1 ring-foreground/10" [open]="formError() !== null">
+          <summary class="flex cursor-pointer list-none items-center gap-2 p-4 text-lg font-semibold select-none [&::-webkit-details-marker]:hidden">
+            <ng-icon name="lucideChevronRight" class="transition-transform group-open:rotate-90" aria-hidden="true" />
+            <span class="pt-[0.3em]">{{ 'events.edit_event' | t }}</span>
+          </summary>
+          <div class="px-4 pb-4">
+            <app-event-form mode="edit" [initial]="formInitial()" [error]="formError()" [busy]="busy()" (save)="saveEvent($event)" />
+          </div>
+        </details>
+
+        <!-- Deleting lives here, far from "Sperren" (C3) -->
+        <section data-danger-zone class="flex flex-col gap-3 rounded-xl border border-destructive/30 p-4 sm:flex-row sm:items-center">
+          <div class="flex-1">
+            <h2 class="text-lg font-semibold">{{ 'events.delete_event' | t }}</h2>
+            <p class="text-muted-foreground">{{ 'events.delete_event_hint' | t }}</p>
+          </div>
+          <button hlmBtn variant="destructive" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="deleteEvent()">
+            {{ 'events.delete' | t }}
+          </button>
+        </section>
       </div>
     } @else if (detail.error()) {
       <div appPage>

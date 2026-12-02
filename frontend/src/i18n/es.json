@@ -175,7 +175,29 @@
         "waitlist_count": "1 en la lista de espera|:count en la lista de espera",
         "still_registered": "La inscripción está cerrada. Sigues inscrito.",
         "unregister_not_possible": "Ya no es posible darse de baja",
-        "no_cart_title": "No quedan buggies"
+        "no_cart_title": "No quedan buggies",
+        "occupancy": "Plazas",
+        "status": "Estado",
+        "status_open": "Abierto",
+        "status_almost_full": "Casi completo · 1 libre|Casi completo · :count libres",
+        "status_full": "Completo",
+        "filter_all": "Todos",
+        "filter_almost_full": "Casi completos",
+        "filter_full": "Completos",
+        "filter_waitlist": "Con lista de espera",
+        "filter_locked": "Cerrados",
+        "bulk_lock": "Cerrar",
+        "bulk_unlock": "Abrir",
+        "bulk_delete": "Eliminar",
+        "bulk_delete_confirm": "¿Eliminar definitivamente 1 torneo: :names?|¿Eliminar definitivamente :count torneos: :names?",
+        "bulk_lock_success": "1 torneo cerrado|:count torneos cerrados",
+        "bulk_unlock_success": "1 torneo abierto|:count torneos abiertos",
+        "bulk_delete_success": "1 torneo eliminado|:count torneos eliminados",
+        "no_filter_match": "No hay torneos para este filtro.",
+        "status_chip_waitlist": "Lista de espera :count",
+        "edit_event": "Editar torneo",
+        "delete_event": "Eliminar torneo",
+        "delete_event_hint": "Elimina el torneo con todas las inscripciones e invitados. No se puede deshacer."
     },
     "users": {
         "title": "Usuarios",
@@ -414,7 +436,10 @@
         "table_option_own": "Mesa :number – tu plaza",
         "table_group": "Mesa :number · :taken de :capacity plazas",
         "unregister_not_possible": "Ya no es posible darse de baja",
-        "still_registered": "La inscripción está cerrada. Sigues inscrito."
+        "still_registered": "La inscripción está cerrada. Sigues inscrito.",
+        "edit_event": "Editar evento",
+        "delete_event": "Eliminar evento",
+        "delete_event_hint": "Elimina el evento con todas las inscripciones. No se puede deshacer."
     },
     "time": {
         "just_now": "Justo ahora",

@@ -28,11 +28,11 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | B9 "Heute" in the calendar | ✅ | only shown away from the current month (`ec7819f`) |
 | B10 ALL CAPS texts | 🗣 | product owner talks to the admin |
 | B11 no dead taps (greyed out + explain on tap) | ✅ | "Turnier/Anlass abmelden" while locked, cart when none left → info dialog; "Kommentar speichern" only after a change |
-| C1 list shows states, lock on edit page | ⏳ | |
-| C2 registrations first on admin pages | ⏳ | |
-| C3 delete on edit page / bulk delete | ⏳ | |
+| C1 list shows states, lock on edit page | ✅ | status chips, no row icons; lock/unlock in the selection bar or on the tournament page |
+| C2 registrations first on admin pages | ✅ | "Mitglied hinzufügen" first, registrations, form collapsed (tournament and dinner) |
+| C3 delete on edit page / bulk delete | ✅ | own section at the end of the admin pages; bulk "Löschen" in the selection bar |
 | C4 bulk description panel | ⏳ | |
-| C5 admin list status chips + filters (variant B) | ⏳ | |
+| C5 admin list status chips + filters (variant B) | ✅ | chips + "51 / 80", filter chips with counts, selection bar at the bottom on phones |
 | C6 registrations list (variant B) | ⏳ | |
 | C7 dinner reachable from the admin list | ⏳ | |
 | C8 menu/table repeater | ✖ | no seating order, no complaints |

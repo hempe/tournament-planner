@@ -3,7 +3,7 @@ import { Component, ErrorHandler, computed, inject, input, resource, signal, unt
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLockFill } from '@ng-icons/phosphor-icons/fill';
-import { lucidePlus, lucideUserMinus } from '@ng-icons/lucide';
+import { lucideChevronRight, lucidePlus, lucideUserMinus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { HlmSpinner } from '@ui/spinner';
@@ -46,7 +46,7 @@ import { SocialEventForm } from './social-event-form';
     Page,
     PageHeader,
   ],
-  providers: [provideIcons({ phosphorLockFill, lucidePlus, lucideUserMinus })],
+  providers: [provideIcons({ lucideChevronRight, phosphorLockFill, lucidePlus, lucideUserMinus })],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
@@ -61,20 +61,25 @@ import { SocialEventForm } from './social-event-form';
           <button hlmBtn variant="outline" size="sm" type="button" [disabled]="busy()" (click)="toggleLock(d)">
             {{ (d.event.isLocked ? 'social_events.unlock' : 'social_events.lock') | t }}
           </button>
-          <button hlmBtn variant="destructive" size="sm" type="button" [disabled]="busy()" (click)="deleteEvent(d)">
-            {{ 'social_events.delete' | t }}
-          </button>
         </app-page-header>
 
-        <section hlmCard>
+
+        <!-- Registrations first (C2): adding a member on top; the dinner form collapsed below -->
+        <section hlmCard data-add-member>
+          <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.add_member' | t }}</h2></div>
           <div hlmCardContent>
-            <app-social-event-form
-              [initial]="formInitial()"
-              [tournamentId]="d.event.tournamentId"
-              [error]="formError()"
-              [busy]="busy()"
-              (save)="saveEvent($event)"
-            />
+            <app-member-picker [users]="d.availableUsers" [(selected)]="selected">
+              <app-social-choice-fields
+                idPrefix="add"
+                [menus]="d.menuOptions"
+                [tables]="d.tableOptions"
+                [(menuId)]="addMenuId"
+                [(tableId)]="addTableId"
+              />
+              <button hlmBtn type="button" [disabled]="busy() || !choiceComplete(d, addMenuId())" (click)="registerMember(d, selected()!)">
+                {{ 'social_events.register' | t }}
+              </button>
+            </app-member-picker>
           </div>
         </section>
 
@@ -154,22 +159,32 @@ import { SocialEventForm } from './social-event-form';
           </div>
         </section>
 
-        <section hlmCard data-add-member>
-          <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.add_member' | t }}</h2></div>
-          <div hlmCardContent>
-            <app-member-picker [users]="d.availableUsers" [(selected)]="selected">
-              <app-social-choice-fields
-                idPrefix="add"
-                [menus]="d.menuOptions"
-                [tables]="d.tableOptions"
-                [(menuId)]="addMenuId"
-                [(tableId)]="addTableId"
+
+        <details data-edit-event class="group rounded-xl bg-card shadow-xs ring-1 ring-foreground/10" [open]="formError() !== null">
+          <summary class="flex cursor-pointer list-none items-center gap-2 p-4 text-lg font-semibold select-none [&::-webkit-details-marker]:hidden">
+            <ng-icon name="lucideChevronRight" class="transition-transform group-open:rotate-90" aria-hidden="true" />
+            <span class="pt-[0.3em]">{{ 'social_events.edit_event' | t }}</span>
+          </summary>
+          <div class="px-4 pb-4">
+            <app-social-event-form
+                [initial]="formInitial()"
+                [tournamentId]="d.event.tournamentId"
+                [error]="formError()"
+                [busy]="busy()"
+                (save)="saveEvent($event)"
               />
-              <button hlmBtn type="button" [disabled]="busy() || !choiceComplete(d, addMenuId())" (click)="registerMember(d, selected()!)">
-                {{ 'social_events.register' | t }}
-              </button>
-            </app-member-picker>
           </div>
+        </details>
+
+        <!-- Deleting lives here, far from "Sperren" (C3) -->
+        <section data-danger-zone class="flex flex-col gap-3 rounded-xl border border-destructive/30 p-4 sm:flex-row sm:items-center">
+          <div class="flex-1">
+            <h2 class="text-lg font-semibold">{{ 'social_events.delete_event' | t }}</h2>
+            <p class="text-muted-foreground">{{ 'social_events.delete_event_hint' | t }}</p>
+          </div>
+          <button hlmBtn variant="destructive" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="deleteEvent(d)">
+            {{ 'social_events.delete' | t }}
+          </button>
         </section>
       </div>
     } @else if (detail.error()) {

@@ -45,11 +45,14 @@ test('bulk create with preview', async ({ page }) => {
 
 test('limit the carts of a tournament in the form', async ({ page }) => {
   await page.goto('/events/5/admin');
+  // the tournament form is collapsed below the registrations
+  await page.getByText('Turnier bearbeiten').click();
   await page.getByLabel('Carts').fill('8');
   await page.getByRole('button', { name: 'Speichern' }).first().click();
   await expect(toast(page, 'Anlass erfolgreich aktualisiert')).toBeVisible();
   await expect(page.locator('[data-carts]')).toContainText('8 von 8 frei');
   await page.reload();
+  await page.getByText('Turnier bearbeiten').click();
   await expect(page.getByLabel('Carts')).toHaveValue('8');
 });
 

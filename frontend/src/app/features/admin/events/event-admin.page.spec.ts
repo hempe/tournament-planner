@@ -117,6 +117,18 @@ describe('EventAdminPage', () => {
     return { fixture, el, group, row, buttonIn, iconIn, addMember, click, type, pick };
   }
 
+  it('layout: adding a member before the registrations, the form collapsed, deleting only in its own section at the end', async () => {
+    const { el } = await render();
+    const order = Array.from(el.querySelectorAll('[data-add-member], [data-registrations], [data-edit-event], [data-danger-zone]')).map(
+      (n) => ['data-add-member', 'data-registrations', 'data-edit-event', 'data-danger-zone'].find((a) => n.hasAttribute(a)),
+    );
+
+    expect(order).toEqual(['data-add-member', 'data-registrations', 'data-edit-event', 'data-danger-zone']);
+    expect((el.querySelector('[data-edit-event]') as HTMLDetailsElement).open).toBe(false);
+    expect(el.querySelector('app-page-header')?.textContent).not.toContain('Löschen');
+    expect(el.querySelector('[data-danger-zone] button')?.textContent?.trim()).toBe('Löschen');
+  });
+
   it('separate genders: four groups with the right members, registered-at and the event data', async () => {
     const { el, group, row } = await render();
 

@@ -35,6 +35,11 @@ export class Notify {
     this.toaster.success(this.i18n.t(key, params));
   }
 
+  /** Plural texts ("1 Turnier gesperrt|:count Turniere gesperrt"). */
+  successCount(key: string, count: number): void {
+    this.toaster.success(this.i18n.choice(key, count));
+  }
+
   error(key: string, params?: Params): void {
     this.toaster.error(this.i18n.t(key, params));
   }

@@ -175,7 +175,29 @@
         "waitlist_count": "1 auf der Warteliste|:count auf der Warteliste",
         "still_registered": "Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.",
         "unregister_not_possible": "Abmelden nicht mehr möglich",
-        "no_cart_title": "Kein Cart mehr frei"
+        "no_cart_title": "Kein Cart mehr frei",
+        "occupancy": "Belegung",
+        "status": "Status",
+        "status_open": "Offen",
+        "status_almost_full": "Fast voll · 1 frei|Fast voll · :count frei",
+        "status_full": "Voll",
+        "filter_all": "Alle",
+        "filter_almost_full": "Fast voll",
+        "filter_full": "Voll",
+        "filter_waitlist": "Mit Warteliste",
+        "filter_locked": "Gesperrt",
+        "bulk_lock": "Sperren",
+        "bulk_unlock": "Entsperren",
+        "bulk_delete": "Löschen",
+        "bulk_delete_confirm": "1 Turnier definitiv löschen: :names?|:count Turniere definitiv löschen: :names?",
+        "bulk_lock_success": "1 Turnier gesperrt|:count Turniere gesperrt",
+        "bulk_unlock_success": "1 Turnier entsperrt|:count Turniere entsperrt",
+        "bulk_delete_success": "1 Turnier gelöscht|:count Turniere gelöscht",
+        "no_filter_match": "Keine Turniere für diesen Filter.",
+        "status_chip_waitlist": "Warteliste :count",
+        "edit_event": "Turnier bearbeiten",
+        "delete_event": "Turnier löschen",
+        "delete_event_hint": "Löscht das Turnier mit allen Anmeldungen und Gästen. Das lässt sich nicht rückgängig machen."
     },
     "users": {
         "title": "Benutzer",
@@ -414,7 +436,10 @@
         "table_option_own": "Tisch :number – dein Platz",
         "table_group": "Tisch :number · :taken von :capacity Plätzen",
         "unregister_not_possible": "Abmelden nicht mehr möglich",
-        "still_registered": "Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet."
+        "still_registered": "Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.",
+        "edit_event": "Anlass bearbeiten",
+        "delete_event": "Anlass löschen",
+        "delete_event_hint": "Löscht den Anlass mit allen Anmeldungen. Das lässt sich nicht rückgängig machen."
     },
     "time": {
         "just_now": "Gerade eben",

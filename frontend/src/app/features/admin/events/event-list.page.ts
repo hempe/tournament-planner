@@ -4,7 +4,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLockFill } from '@ng-icons/phosphor-icons/fill';
-import { lucideChevronRight, lucideLock, lucideLockOpen, lucidePlus, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmInputImports } from '@ui/input';
 import { HlmSpinner } from '@ui/spinner';
@@ -20,10 +20,13 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Page, PageHeader } from '../../../shared/ui/page';
 import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
 
+type StatusKind = 'open' | 'almost' | 'full' | 'locked';
+type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
+
 @Component({
   selector: 'app-event-list-page',
   imports: [LoadError, NgTemplateOutlet, RouterLink, NgIcon, HlmButtonImports, HlmInputImports, HlmSpinner, TranslatePipe, ChoicePipe, Page, PageHeader],
-  providers: [provideIcons({ lucideChevronRight, lucidePlus, lucideTrash2, lucideLock, lucideLockOpen, phosphorLockFill })],
+  providers: [provideIcons({ lucideChevronRight, lucidePlus, phosphorLockFill })],
   template: `
     <div appPage width="wide">
       <app-page-header [title]="'events.title' | t">
@@ -33,98 +36,62 @@ import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
 
       @if (events.hasValue()) {
         <ng-template #list let-rows>
-          <!-- below sm every row is a compact stacked card -->
-          <!-- sm and up: same white panel as the user list and the calendar -->
+          <!-- below sm every row is a compact stacked card; sm and up: a white table panel. Rows show states only
+               (C1/C5) – locking and deleting happen via the selection bar or on the tournament's admin page -->
           <div class="sm:overflow-hidden sm:rounded-lg sm:border sm:border-border sm:bg-background sm:shadow-xs">
           <table class="block w-full text-sm sm:table">
             <thead class="hidden sm:table-header-group">
               <tr class="border-b border-border bg-muted/60 text-left text-xs text-muted-foreground">
-                @if (selectable()) {
-                  <th class="w-10 pt-3.5 pb-2 pl-4">
-                    <input
-                      type="checkbox"
-                      data-select-all
-                      [class]="rowCheckboxClasses"
-                      [attr.aria-label]="'events.select_all' | t"
-                      [checked]="allSelected(rows)"
-                      (change)="selectAll(rows, $any($event.target).checked)"
-                    />
-                  </th>
-                }
+                <th class="w-10 pt-3.5 pb-2 pl-4">
+                  <input
+                    type="checkbox"
+                    data-select-all
+                    [class]="rowCheckboxClasses"
+                    [attr.aria-label]="'events.select_all' | t"
+                    [checked]="allSelected(rows)"
+                    (change)="selectAll(rows, $any($event.target).checked)"
+                  />
+                </th>
                 <th class="pt-3.5 pb-2 pr-2 pl-4 font-medium">{{ 'events.date' | t }}</th>
                 <th class="px-2 pt-3.5 pb-2 font-medium">{{ 'events.name' | t }}</th>
-                <th class="px-2 pt-3.5 pb-2 text-right font-medium">{{ 'events.max_participants' | t }}</th>
-                <th class="px-2 pt-3.5 pb-2 text-right font-medium">{{ 'events.registered' | t }}</th>
-                <th class="px-2 pt-3.5 pb-2 text-right font-medium">{{ 'events.waitlist' | t }}</th>
-                <th class="w-20 pt-3.5 pb-2 pr-3 pl-2"><span class="sr-only">{{ 'events.delete' | t }}</span></th>
+                <th class="px-2 pt-3.5 pb-2 text-right font-medium">{{ 'events.occupancy' | t }}</th>
+                <th class="pt-3.5 pr-4 pb-2 pl-2 font-medium">{{ 'events.status' | t }}</th>
               </tr>
             </thead>
             <tbody class="flex flex-col gap-2 sm:table-row-group">
               @for (e of rows; track e.id) {
+                @let st = status(e);
                 <tr
                   data-event-row
-                  class="relative block cursor-pointer rounded-lg border bg-card py-2 pr-20 pl-3 hover:bg-muted/50 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0 sm:last:border-b-0"
-                  [class.pl-11]="selectable()"
+                  class="relative block cursor-pointer rounded-lg border bg-card py-2 pr-3 pl-11 hover:bg-muted/50 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0 sm:last:border-b-0"
                   [class.bg-primary/5]="isSelected(e)"
                   (click)="open(e)"
                 >
-                  @if (selectable()) {
-                    <!-- phones: checkbox on the left of the card; sm and up: its own column -->
-                    <td class="absolute top-1/2 left-3 -translate-y-1/2 sm:static sm:table-cell sm:w-10 sm:translate-y-0 sm:py-2.5 sm:pl-4" (click)="$event.stopPropagation()">
-                      <input
-                        type="checkbox"
-                        data-select
-                        [class]="rowCheckboxClasses"
-                        [attr.aria-label]="e.name"
-                        [checked]="isSelected(e)"
-                        (change)="toggleSelected(e, $any($event.target).checked)"
-                      />
-                    </td>
-                  }
+                  <!-- phones: checkbox on the left of the card; sm and up: its own column -->
+                  <td class="absolute top-1/2 left-3 -translate-y-1/2 sm:static sm:table-cell sm:w-10 sm:translate-y-0 sm:py-2.5 sm:pl-4" (click)="$event.stopPropagation()">
+                    <input
+                      type="checkbox"
+                      data-select
+                      [class]="rowCheckboxClasses"
+                      [attr.aria-label]="e.name"
+                      [checked]="isSelected(e)"
+                      (change)="toggleSelected(e, $any($event.target).checked)"
+                    />
+                  </td>
                   <td class="block text-xs text-muted-foreground sm:table-cell sm:py-2.5 sm:pr-2 sm:pl-4 sm:text-sm sm:whitespace-nowrap">{{ formatDate(e.date) }}</td>
                   <td class="block font-medium sm:table-cell sm:px-2 sm:py-2.5">
                     <a class="hover:underline" [routerLink]="['/events', e.id, 'admin']" (click)="$event.stopPropagation()">{{ e.name }}</a>
-                    @if (e.isLocked) {
-                      <!-- locked by hand, or registration deadline / date passed -->
-                      <ng-icon data-locked name="phosphorLockFill" size="14" class="ml-1.5 align-[-2px] text-muted-foreground" [attr.aria-label]="'events.locked' | t" [attr.title]="'events.locked' | t" />
-                    }
                   </td>
-                  <td class="inline text-xs text-muted-foreground tabular-nums sm:table-cell sm:px-2 sm:py-2.5 sm:text-right sm:text-sm sm:text-foreground">
-                    <span class="sm:hidden">{{ 'events.max_participants' | t }}: </span>{{ e.capacity }}
+                  <td data-occupancy class="inline text-sm tabular-nums sm:table-cell sm:px-2 sm:py-2.5 sm:text-right sm:whitespace-nowrap">
+                    {{ e.joined }} / {{ e.capacity }}
                   </td>
-                  <td class="inline text-xs text-muted-foreground tabular-nums sm:table-cell sm:px-2 sm:py-2.5 sm:text-right sm:text-sm sm:text-foreground">
-                    <span class="sm:hidden"> · {{ 'events.registered' | t }}: </span>{{ e.joined }}
-                  </td>
-                  <td class="inline text-xs text-muted-foreground tabular-nums sm:table-cell sm:px-2 sm:py-2.5 sm:text-right sm:text-sm sm:text-foreground">
-                    <span class="sm:hidden"> · {{ 'events.waitlist' | t }}: </span>{{ e.waitlist }}
-                  </td>
-                  <td class="absolute top-1/2 right-1.5 -translate-y-1/2 flex gap-0.5 sm:static sm:table-cell sm:translate-y-0 sm:py-1 sm:pr-3 sm:pl-2 sm:text-right sm:whitespace-nowrap">
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="icon-sm"
-                      type="button"
-                      data-lock-toggle
-                      [class]="e.manuallyLocked ? 'text-destructive' : 'text-muted-foreground hover:text-foreground'"
-                      [attr.aria-label]="(e.manuallyLocked ? 'events.unlock' : 'events.lock') | t"
-                      [attr.title]="(e.manuallyLocked ? 'events.unlock' : 'events.lock') | t"
-                      [disabled]="busy() === e.id"
-                      (click)="toggleLock($event, e)"
-                    >
-                      <ng-icon [name]="e.manuallyLocked ? 'lucideLock' : 'lucideLockOpen'" />
-                    </button>
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="icon-sm"
-                      type="button"
-                      class="text-muted-foreground hover:text-destructive"
-                      [attr.aria-label]="'events.delete' | t"
-                      [attr.title]="'events.delete' | t"
-                      (click)="remove($event, e)"
-                    >
-                      <ng-icon name="lucideTrash2" />
-                    </button>
+                  <td class="ml-2 inline sm:ml-0 sm:table-cell sm:py-2 sm:pr-4 sm:pl-2">
+                    <span data-status-chip [attr.data-status]="st.kind" class="inline-flex h-6 items-center gap-1 rounded-full px-2.5 pt-[0.3em] text-xs leading-none font-semibold whitespace-nowrap" [class]="chipClasses[st.kind]">
+                      @if (st.kind === 'locked') {
+                        <ng-icon name="phosphorLockFill" size="12" class="-mt-[0.3em]" aria-hidden="true" />
+                      }
+                      {{ st.label }}
+                    </span>
                   </td>
                 </tr>
               }
@@ -134,10 +101,22 @@ import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
         </ng-template>
 
         @if (selectedEvents().length > 0) {
-          <div data-selection-bar class="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-background p-2 pl-3 shadow-sm">
+          <!-- Desktop: sticky above the list; phones: fixed at the bottom (the green bar is sticky at the top) -->
+          <div
+            data-selection-bar
+            class="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-background p-2 pl-3 shadow-sm max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:z-30 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))] max-sm:shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+          >
             <span class="pt-[0.3em] text-sm font-medium sm:flex-1">{{ 'events.selected_count' | tc: selectedEvents().length }}</span>
             @if (!editingDescription()) {
-              <button hlmBtn size="sm" type="button" (click)="startDescription()">{{ 'events.bulk_description' | t }}</button>
+              @if (selectable()) {
+                <button hlmBtn size="sm" type="button" (click)="startDescription()">{{ 'events.bulk_description' | t }}</button>
+              }
+              <button hlmBtn variant="outline" size="sm" type="button" data-bulk-lock [disabled]="bulkBusy()" (click)="bulkLock()">
+                {{ (allSelectedLocked() ? 'events.bulk_unlock' : 'events.bulk_lock') | t }}
+              </button>
+              <button hlmBtn variant="destructive" size="sm" type="button" data-bulk-delete [disabled]="bulkBusy()" (click)="bulkDelete()">
+                {{ 'events.bulk_delete' | t }}
+              </button>
             }
             <button hlmBtn variant="outline" size="sm" type="button" (click)="clearSelection()">{{ 'events.clear_selection' | t }}</button>
           </div>
@@ -181,7 +160,26 @@ import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
         @if (upcoming().length > 0) {
           <section data-upcoming class="flex flex-col gap-2">
             <h2 class="text-sm font-medium text-muted-foreground">{{ 'events.upcoming_events' | t }} ({{ upcoming().length }})</h2>
-            <ng-container *ngTemplateOutlet="list; context: { $implicit: upcoming() }" />
+            <!-- Filters with counts (C5): where are full tournaments, waiting lists, locked ones -->
+            <div data-filters class="flex flex-wrap gap-2" role="group">
+              @for (f of filters(); track f.key) {
+                <button
+                  type="button"
+                  [attr.data-filter]="f.key"
+                  class="inline-flex h-9 items-center gap-1.5 rounded-full border px-3 pt-[0.3em] text-sm font-medium"
+                  [class]="filter() === f.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:bg-muted'"
+                  [attr.aria-pressed]="filter() === f.key"
+                  (click)="filter.set(f.key)"
+                >
+                  {{ f.label | t }} <span class="tabular-nums opacity-80">{{ f.count }}</span>
+                </button>
+              }
+            </div>
+            @if (filteredUpcoming().length > 0) {
+              <ng-container *ngTemplateOutlet="list; context: { $implicit: filteredUpcoming() }" />
+            } @else {
+              <p class="text-muted-foreground">{{ 'events.no_filter_match' | t }}</p>
+            }
           </section>
         } @else {
           <p class="text-muted-foreground">{{ 'events.no_events' | t }}</p>
@@ -235,20 +233,101 @@ export class EventListPage {
     void this.router.navigate(['/events', event.id, 'admin']);
   }
 
-  /** Event id whose lock is being toggled (disables its button). */
-  protected readonly busy = signal<number | null>(null);
+  /** State of a tournament as one chip (C5): locked, full (+ waiting list), almost full (≤ 10 %, at least 2 free), open. */
+  protected status(e: EventSummaryDto): { kind: StatusKind; label: string } {
+    if (e.isLocked) {
+      return { kind: 'locked', label: this.i18n.t('events.locked') };
+    }
+    if (e.available <= 0) {
+      const full = this.i18n.t('events.status_full');
+      return { kind: 'full', label: e.waitlist > 0 ? `${full} · ${this.i18n.t('events.status_chip_waitlist', { count: e.waitlist })}` : full };
+    }
+    if (e.available <= Math.max(2, Math.floor(e.capacity * 0.1))) {
+      return { kind: 'almost', label: this.i18n.choice('events.status_almost_full', e.available) };
+    }
+    return { kind: 'open', label: this.i18n.t('events.status_open') };
+  }
 
-  /** Quick lock/unlock: no confirmation (easy to undo); only the affected row is replaced. */
-  protected async toggleLock(click: Event, event: EventSummaryDto): Promise<void> {
-    click.stopPropagation();
-    this.busy.set(event.id);
+  protected readonly chipClasses: Record<StatusKind, string> = {
+    open: 'bg-[var(--primary-light)] text-primary',
+    almost: 'bg-amber-100 text-amber-900',
+    full: 'bg-destructive/10 text-destructive',
+    locked: 'bg-muted text-muted-foreground',
+  };
+
+  /** Filter chips over the upcoming tournaments. */
+  protected readonly filter = signal<FilterKey>('all');
+  private matches(e: EventSummaryDto, key: FilterKey): boolean {
+    const kind = this.status(e).kind;
+    switch (key) {
+      case 'almost':
+        return kind === 'almost';
+      case 'full':
+        return kind === 'full';
+      case 'waitlist':
+        return e.waitlist > 0;
+      case 'locked':
+        return kind === 'locked';
+      default:
+        return true;
+    }
+  }
+  protected readonly filters = computed(() =>
+    (
+      [
+        ['all', 'events.filter_all'],
+        ['almost', 'events.filter_almost_full'],
+        ['full', 'events.filter_full'],
+        ['waitlist', 'events.filter_waitlist'],
+        ['locked', 'events.filter_locked'],
+      ] as const
+    )
+      .map(([key, label]) => ({ key, label, count: this.upcoming().filter((e) => this.matches(e, key)).length }))
+      .filter((f) => f.key === 'all' || f.count > 0),
+  );
+  protected readonly filteredUpcoming = computed(() => this.upcoming().filter((e) => this.matches(e, this.filter())));
+
+  /** Bulk lock/unlock and delete for the selection (C1/C3): no per-row icons any more. */
+  protected readonly bulkBusy = signal(false);
+  protected readonly allSelectedLocked = computed(() => {
+    const selected = this.selectedEvents();
+    return selected.length > 0 && selected.every((e) => e.manuallyLocked);
+  });
+
+  protected async bulkLock(): Promise<void> {
+    const unlock = this.allSelectedLocked();
+    const targets = this.selectedEvents().filter((e) => e.manuallyLocked === unlock);
+    this.bulkBusy.set(true);
     try {
       const admin = eventAdminApi(this.api);
-      const result = event.manuallyLocked ? await admin.unlock(event.id) : await admin.lock(event.id);
-      this.events.update((list) => list?.map((e) => (e.id === event.id ? result.event : e)));
-      this.notify.success(event.manuallyLocked ? 'events.unlock_success' : 'events.lock_success');
+      for (const e of targets) {
+        const result = unlock ? await admin.unlock(e.id) : await admin.lock(e.id);
+        this.events.update((list) => list?.map((x) => (x.id === e.id ? result.event : x)));
+      }
+      this.notify.successCount(unlock ? 'events.bulk_unlock_success' : 'events.bulk_lock_success', targets.length);
     } finally {
-      this.busy.set(null);
+      this.bulkBusy.set(false);
+    }
+  }
+
+  protected async bulkDelete(): Promise<void> {
+    const selected = this.selectedEvents();
+    const message = this.i18n.choice('events.bulk_delete_confirm', selected.length, {
+      names: selected.map((e) => `${this.formatDate(e.date)} ${e.name}`).join(', '),
+    });
+    if (!(await this.confirm.ask(message, { danger: true }))) {
+      return;
+    }
+    this.bulkBusy.set(true);
+    try {
+      for (const e of selected) {
+        await eventAdminApi(this.api).delete(e.id);
+      }
+      this.notify.successCount('events.bulk_delete_success', selected.length);
+      this.clearSelection();
+      this.events.reload();
+    } finally {
+      this.bulkBusy.set(false);
     }
   }
 
@@ -339,13 +418,4 @@ export class EventListPage {
     }
   }
 
-  protected async remove(click: Event, event: EventSummaryDto): Promise<void> {
-    click.stopPropagation();
-    if (!(await this.confirm.ask(this.i18n.t('events.delete_confirm', { name: event.name }), { danger: true }))) {
-      return;
-    }
-    await eventAdminApi(this.api).delete(event.id);
-    this.notify.success('events.delete_success');
-    this.events.reload();
-  }
 }

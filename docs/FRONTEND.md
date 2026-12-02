@@ -116,8 +116,11 @@ the lock in the admin tournament list, which use filled Phosphor icons (`@ng-ico
 register action on the cards stays outline. "Registered" is the filled user-check (`phosphorUserCheckFill`) on
 tournament and social-event cards alike — never an outline icon (members complained about the outline version).
 
-Admin tournament list (`description` feature): checkboxes per row and "select all" per list; with a selection a
-bar offers "Beschreibung ändern". The inline panel starts with the description of the first selected tournament (by
+Admin tournament list: columns Datum · Name · Belegung ("51 / 80") · Status chip (Offen / Fast voll · n frei (≤ 10 %,
+at least 2) / Voll · Warteliste n / Gesperrt); filter chips with counts above the upcoming list. Rows have no lock or
+delete icons: checkboxes per row and "select all" per list; with a selection a bar (desktop: sticky above the list,
+phones: fixed at the bottom) offers "Beschreibung ändern" (`description` feature), "Sperren"/"Entsperren" and "Löschen"
+(danger confirmation naming the tournaments). The inline panel starts with the description of the first selected tournament (by
 date); tournaments whose current description differs are listed as a warning and named again in the confirmation.
 
 Header: the green top bar is deliberately large (56/64 px, 18 px text) because most members are 60+; logged out it
@@ -230,3 +233,8 @@ again. When a new release is ready it shows a persistent toast ("Neue Version ve
 calls `activateUpdate()` and reloads. Without a service worker, the toast is offered when the `X-App-Version` header of
 an API response differs from the version compiled into the app (`APP_BUILD_VERSION`, `core/version.ts`). The version is
 also shown in the footer.
+
+Admin tournament and dinner pages: "Mitglied hinzufügen" first, then the registrations (and guests); the edit form is
+collapsed under "Turnier/Anlass bearbeiten" (opens itself on a validation error); deleting lives in its own section at
+the end, away from "Sperren" and "Exportieren" in the header.
+

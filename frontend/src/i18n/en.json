@@ -175,7 +175,29 @@
         "waitlist_count": "1 on the waiting list|:count on the waiting list",
         "still_registered": "Registration is closed. You are still registered.",
         "unregister_not_possible": "Unregistering no longer possible",
-        "no_cart_title": "No cart left"
+        "no_cart_title": "No cart left",
+        "occupancy": "Places",
+        "status": "Status",
+        "status_open": "Open",
+        "status_almost_full": "Almost full · 1 free|Almost full · :count free",
+        "status_full": "Full",
+        "filter_all": "All",
+        "filter_almost_full": "Almost full",
+        "filter_full": "Full",
+        "filter_waitlist": "With waiting list",
+        "filter_locked": "Locked",
+        "bulk_lock": "Lock",
+        "bulk_unlock": "Unlock",
+        "bulk_delete": "Delete",
+        "bulk_delete_confirm": "Delete 1 tournament for good: :names?|Delete :count tournaments for good: :names?",
+        "bulk_lock_success": "1 tournament locked|:count tournaments locked",
+        "bulk_unlock_success": "1 tournament unlocked|:count tournaments unlocked",
+        "bulk_delete_success": "1 tournament deleted|:count tournaments deleted",
+        "no_filter_match": "No tournaments for this filter.",
+        "status_chip_waitlist": "Waiting list :count",
+        "edit_event": "Edit tournament",
+        "delete_event": "Delete tournament",
+        "delete_event_hint": "Deletes the tournament with all registrations and guests. This cannot be undone."
     },
     "users": {
         "title": "Users",
@@ -414,7 +436,10 @@
         "table_option_own": "Table :number – your seat",
         "table_group": "Table :number · :taken of :capacity seats",
         "unregister_not_possible": "Unregistering no longer possible",
-        "still_registered": "Registration is closed. You are still registered."
+        "still_registered": "Registration is closed. You are still registered.",
+        "edit_event": "Edit event",
+        "delete_event": "Delete event",
+        "delete_event_hint": "Deletes the event with all registrations. This cannot be undone."
     },
     "time": {
         "just_now": "Just now",
