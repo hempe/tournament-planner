@@ -18,7 +18,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { SELECT_CLASSES } from '../../shared/forms/select';
 import { BackLink } from '../../shared/ui/back-link';
-import { Badge } from '../../shared/ui/badge';
+import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { DetailList } from '../../shared/ui/detail-list';
 import { Page, PageHeader } from '../../shared/ui/page';
 import { SocialChoiceFields } from './social-choice-fields';
@@ -36,7 +36,7 @@ import { SocialChoiceFields } from './social-choice-fields';
     HlmSpinner,
     TranslatePipe,
     BackLink,
-    Badge,
+    RegistrationStatus,
     DetailList,
     Page,
     PageHeader,
@@ -47,18 +47,14 @@ import { SocialChoiceFields } from './social-choice-fields';
       <div appPage>
         <app-back-link [link]="backLink(d)" [queryParams]="backQueryParams(d)" />
         <app-page-header [title]="d.event.name" [subtitle]="formatDate(d.event.date)">
-          <div meta class="flex flex-wrap gap-2 empty:hidden">
-            @if (d.event.userRegistered) {
-              <span appBadge>{{ 'social_events.registered' | t }}</span>
-            }
-          </div>
           @if (session.isAdmin()) {
             <a hlmBtn variant="outline" size="sm" [routerLink]="['/social-events', d.event.id, 'admin']">{{ 'social_events.edit' | t }}</a>
           }
         </app-page-header>
 
         @if (d.description || d.registrationClose) {
-          <section hlmCard>
+          <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
+          <section hlmCard [class.order-1]="d.event.userRegistered">
             <dl hlmCardContent appDetailList>
               @if (d.description) {
                 <div>
@@ -79,7 +75,11 @@ import { SocialChoiceFields } from './social-choice-fields';
         <section hlmCard data-registration>
           @if (d.event.userRegistered && d.myRegistration) {
             <div hlmCardHeader>
-              <h2 hlmCardTitle>{{ (editing() ? (changeKey(d) ?? 'social_events.change') : 'events.your_registration') | t }}</h2>
+              @if (editing()) {
+                <h2 hlmCardTitle>{{ (changeKey(d) ?? 'social_events.change') | t }}</h2>
+              } @else {
+                <app-registration-status state="registered" tone="social" />
+              }
             </div>
           }
           <div hlmCardContent class="flex flex-col gap-3">
@@ -274,7 +274,7 @@ import { SocialChoiceFields } from './social-choice-fields';
           </div>
         </section>
 
-        <section hlmCard data-participants>
+        <section hlmCard data-participants [class.order-1]="d.event.userRegistered">
           <div hlmCardHeader>
             <h2 hlmCardTitle>{{ 'social_events.participants' | t }} ({{ d.participants.length }})</h2>
           </div>

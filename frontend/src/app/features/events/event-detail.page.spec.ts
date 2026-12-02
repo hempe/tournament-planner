@@ -62,6 +62,7 @@ describe('EventDetailPage', () => {
         description: 'Beschreibung', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
         registration_close: 'Anmeldeschluss', locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden',
         participants: 'Teilnehmer', your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.',
+        status_registered: 'Du bist angemeldet', status_waitlist: 'Du stehst auf der Warteliste',
         carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr',
         take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Du hast ein Cart reserviert.', no_cart_reserved: 'Du hast kein Cart reserviert.',
       },
@@ -267,7 +268,9 @@ describe('EventDetailPage', () => {
 
     expect(el.querySelector<HTMLInputElement>('input')!.value).toBe('alt');
     expect(button('Kommentar speichern')!.disabled).toBe(true);
-    expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Deine Anmeldung');
+    // the own state heads the card (no pill under the title); the details card moves after it
+    expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du bist angemeldet');
+    expect(el.querySelector('[data-registration] [data-status]')?.getAttribute('data-state')).toBe('registered');
     // ?from=event: "Zurück" on the dinner page leads back to this tournament
     const socialRow = el.querySelector('a[href="/social-events/9?from=event"]');
     expect(socialRow?.textContent).toContain('Dinner');
@@ -340,5 +343,18 @@ describe('EventDetailPage', () => {
     const names = Array.from(el.querySelectorAll('[data-participant-group] li')).map((li) => li.textContent?.trim());
     expect(names).toContain('Anna · HCP 12.4');
     expect(names).toContain('Ben');
+  });
+
+  it('waitlist: the card says so; registered members see their card before the details', async () => {
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false } }, { userState: 'waitlist' }));
+    let { el } = await render();
+    expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du stehst auf der Warteliste');
+    expect(el.querySelector('[data-registration] [data-status]')?.getAttribute('data-state')).toBe('waitlist');
+    expect(el.querySelector('section[hlmCard]:not([data-registration])')?.className).toContain('order-1');
+
+    api.get.mockResolvedValue(detail());
+    ({ el } = await render());
+    expect(el.querySelector('[data-status]')).toBeNull();
+    expect(el.querySelector('section[hlmCard]:not([data-registration])')?.className).not.toContain('order-1');
   });
 });

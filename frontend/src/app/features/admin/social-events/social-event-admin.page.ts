@@ -2,6 +2,7 @@ import { LoadError } from '../../../shared/ui/load-error';
 import { Component, ErrorHandler, computed, inject, input, resource, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorLockFill } from '@ng-icons/phosphor-icons/fill';
 import { lucidePlus, lucideUserMinus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
@@ -45,7 +46,7 @@ import { SocialEventForm } from './social-event-form';
     Page,
     PageHeader,
   ],
-  providers: [provideIcons({ lucidePlus, lucideUserMinus })],
+  providers: [provideIcons({ phosphorLockFill, lucidePlus, lucideUserMinus })],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
@@ -54,7 +55,7 @@ import { SocialEventForm } from './social-event-form';
         <app-page-header [title]="d.event.name" [subtitle]="formatDate(d.event.date)">
           <div meta class="flex flex-wrap gap-2 empty:hidden">
             @if (d.event.isLocked) {
-              <span appBadge variant="secondary">{{ 'events.locked' | t }}</span>
+              <span appBadge variant="secondary" size="lg"><ng-icon name="phosphorLockFill" size="16" aria-hidden="true" />{{ 'events.locked' | t }}</span>
             }
           </div>
           <button hlmBtn variant="outline" size="sm" type="button" [disabled]="busy()" (click)="toggleLock(d)">

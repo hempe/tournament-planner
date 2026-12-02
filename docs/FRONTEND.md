@@ -160,7 +160,8 @@ Use these instead of hand-rolled markup so pages look the same:
 | `<div appPage width="wide\|medium\|narrow">` | page column: `wide` (max-w-5xl) for the calendar and admin lists, `medium` (max-w-3xl, default) for detail pages and forms, `narrow` for the login |
 | `<app-page-header [title] [subtitle]>` | page heading: optional date line above the `h1`, badges in a `<div meta>` child, any other content becomes the right-aligned actions (use `size="sm"` buttons) |
 | `<app-back-link [link] [queryParams]>` | "‹ Zurück" above the heading, flush with the content's left edge (desktop only); on phones it sets the top bar's "‹ Zurück" instead |
-| `<span appBadge variant="primary\|secondary\|outline\|social">` | status pills ("Angemeldet", "Admin", "Gast") |
+| `<span appBadge variant="primary\|secondary\|outline\|social" size="sm\|lg">` | status pills: `lg` (28 px, filled icon) for a state under an admin page title ("Gesperrt"), default `sm` for labels in list rows ("Admin", "Gast", "Cart"); `primary` is the pale calendar green |
+| `<app-registration-status [state] [tone]>` | the member's own state as heading of the "Deine Anmeldung" card: filled icon in a round field + "Du bist angemeldet" / "Du stehst auf der Warteliste" (`tone="social"` in dinner blue). When registered, that card comes right after the title (details card `order-1`) |
 | `<app-load-error [error]="r.error()" (retry)="r.reload()" notFoundKey="…" [showHome]>` | failed data load: message + "Nochmal versuchen" (not for 404/401/403); use it for every `resource()` error state |
 | `<dl appDetailList><div><dt/><dd/></div></dl>` | label/value pairs: 10rem label column from `sm` up, stacked on phones |
 

@@ -13,7 +13,7 @@ import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
-import { Badge } from '../../shared/ui/badge';
+import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { DetailList } from '../../shared/ui/detail-list';
 import { Page, PageHeader } from '../../shared/ui/page';
 import { SocialEventRow } from '../social-events/social-event-row';
@@ -30,7 +30,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
     HlmSpinner,
     TranslatePipe,
     BackLink,
-    Badge,
+    RegistrationStatus,
     DetailList,
     Page,
     PageHeader,
@@ -42,20 +42,14 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
       <div appPage>
         <app-back-link link="/" [queryParams]="{ month: d.event.date.slice(0, 7) }" />
         <app-page-header [title]="d.event.name" [subtitle]="formatDate(d.event.date)">
-          <div meta class="flex flex-wrap gap-2 empty:hidden">
-            @if (d.event.userState === 'registered') {
-              <span appBadge>{{ 'events.registered' | t }}</span>
-            } @else if (d.event.userState === 'waitlist') {
-              <span appBadge variant="secondary">{{ 'events.on_waitlist' | t }}</span>
-            }
-          </div>
           @if (session.isAdmin()) {
             <a hlmBtn variant="outline" size="sm" [routerLink]="['/events', d.event.id, 'admin']">{{ 'events.edit' | t }}</a>
           }
         </app-page-header>
 
         @if (d.description || d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
-          <section hlmCard>
+          <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
+          <section hlmCard [class.order-1]="registered()">
             <dl hlmCardContent appDetailList>
               @if (d.description) {
                 <div>
@@ -93,7 +87,8 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
 
         <section hlmCard data-registration>
           @if (registered()) {
-            <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.your_registration' | t }}</h2></div>
+            <!-- The own state as the card heading (B2), not a small pill under the title -->
+            <div hlmCardHeader><app-registration-status [state]="d.event.userState === 'waitlist' ? 'waitlist' : 'registered'" /></div>
           }
           <div hlmCardContent class="flex flex-col gap-3">
             @if (d.event.isLocked) {
@@ -171,10 +166,10 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
         </section>
 
         @if (d.socialEvent; as social) {
-          <app-social-event-row [event]="social" [link]="['/social-events', social.id]" [queryParams]="{ from: 'event' }" />
+          <app-social-event-row [class.order-1]="registered()" [event]="social" [link]="['/social-events', social.id]" [queryParams]="{ from: 'event' }" />
         }
 
-        <section hlmCard data-participants>
+        <section hlmCard data-participants [class.order-1]="registered()">
           <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.participants' | t }}</h2></div>
           <div hlmCardContent class="flex flex-col gap-4">
             @for (g of participantGroups(); track g.key) {

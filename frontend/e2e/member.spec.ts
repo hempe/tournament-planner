@@ -12,7 +12,7 @@ test('register with a comment from the detail page', async ({ page }) => {
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);
   await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
-  await expect(page.getByText('Angemeldet', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Du bist angemeldet' })).toBeVisible();
 
   await page.reload();
   await expect(page.getByLabel('Kommentar')).toHaveValue('Bringe einen Gast mit');
@@ -32,7 +32,7 @@ test('registering for a tournament with a dinner offers the dinner and registers
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);
 
-  await expect(page.getByText('Angemeldet', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Du bist angemeldet' })).toBeVisible();
   await expect(page.getByText('Fisch')).toBeVisible();
   await expect(page.getByText('Tisch 2').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Anlass abmelden' })).toBeVisible();
@@ -149,7 +149,7 @@ test('registering for a full tournament puts the member on the waitlist', async 
   await expect(page.getByRole('alertdialog')).toContainText('Dieser Anlass ist ausgebucht');
   await confirmDialog(page);
   await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
-  await expect(page.getByText('Auf Warteliste', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Du stehst auf der Warteliste' })).toBeVisible();
 });
 
 test('quick registration from the calendar card', async ({ page }) => {

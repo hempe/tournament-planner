@@ -166,7 +166,9 @@
         "bulk_description_success": "Beschreibungen aktualisiert",
         "save_comment": "Kommentar speichern",
         "cart_taken": "Cart reserviert",
-        "cart_returned": "Cart zurückgegeben"
+        "cart_returned": "Cart zurückgegeben",
+        "status_registered": "Du bist angemeldet",
+        "status_waitlist": "Du stehst auf der Warteliste"
     },
     "users": {
         "title": "Benutzer",

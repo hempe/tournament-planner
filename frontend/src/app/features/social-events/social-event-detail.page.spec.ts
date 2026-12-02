@@ -84,7 +84,7 @@ describe('SocialEventDetailPage', () => {
       },
       actions: { cancel: 'Abbrechen' },
       guests: { first_name: 'Vorname', last_name: 'Nachname' },
-      events: { your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.' },
+      events: { your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.', status_registered: 'Du bist angemeldet' },
     });
   });
 
@@ -135,7 +135,7 @@ describe('SocialEventDetailPage', () => {
     );
     const { fixture, el, button } = await render();
 
-    expect(el.textContent).toContain('Angemeldet');
+    expect(el.querySelector('[data-registration] [data-status]')?.textContent).toContain('Du bist angemeldet');
     expect(el.textContent).toContain('Fisch');
     expect(el.textContent).toContain('Tisch 1');
     expect(el.querySelector('form')).toBeNull();
@@ -161,7 +161,7 @@ describe('SocialEventDetailPage', () => {
     expect(el.querySelector('[data-participants] tr[data-own]')?.textContent).toContain('Anna');
   });
 
-  it('registered: menu and table are label/value pairs under "Deine Anmeldung"', async () => {
+  it('registered: the status heads the card, menu and table are label/value pairs', async () => {
     api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true }));
     const { el } = await render();
     const pairs = Array.from(el.querySelectorAll('[data-registration] dl > div')).map((d) => [
@@ -169,7 +169,7 @@ describe('SocialEventDetailPage', () => {
       d.querySelector('dd')?.textContent?.trim(),
     ]);
 
-    expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Deine Anmeldung');
+    expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du bist angemeldet');
     expect(pairs).toEqual([['Menü', 'Fisch'], ['Tisch', 'Tisch 2']]);
   });
 

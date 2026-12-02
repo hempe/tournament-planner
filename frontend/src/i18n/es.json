@@ -166,7 +166,9 @@
         "bulk_description_success": "Descripciones actualizadas",
         "save_comment": "Guardar comentario",
         "cart_taken": "Buggy reservado",
-        "cart_returned": "Buggy devuelto"
+        "cart_returned": "Buggy devuelto",
+        "status_registered": "Estás inscrito",
+        "status_waitlist": "Estás en la lista de espera"
     },
     "users": {
         "title": "Usuarios",

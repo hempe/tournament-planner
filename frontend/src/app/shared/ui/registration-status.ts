@@ -1,0 +1,36 @@
+import { Component, computed, input } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorHourglassFill, phosphorUserCheckFill } from '@ng-icons/phosphor-icons/fill';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+
+/**
+ * The member's own state as the heading of the "Deine Anmeldung" card: the filled calendar icon in a round field
+ * plus "Du bist angemeldet" / "Du stehst auf der Warteliste" in large text (instead of a small pill under the title).
+ * `tone="social"` uses the dinner colours.
+ */
+@Component({
+  selector: 'app-registration-status',
+  imports: [NgIcon, TranslatePipe],
+  providers: [provideIcons({ phosphorUserCheckFill, phosphorHourglassFill })],
+  template: `
+    <div data-status [attr.data-state]="state()" class="flex items-center gap-3">
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-full" [class]="circleClasses()">
+        <ng-icon [name]="state() === 'waitlist' ? 'phosphorHourglassFill' : 'phosphorUserCheckFill'" size="24" aria-hidden="true" />
+      </span>
+      <h2 class="pt-[0.3em] text-lg leading-tight font-semibold">
+        {{ (state() === 'waitlist' ? 'events.status_waitlist' : 'events.status_registered') | t }}
+      </h2>
+    </div>
+  `,
+})
+export class RegistrationStatus {
+  readonly state = input.required<'registered' | 'waitlist'>();
+  readonly tone = input<'primary' | 'social'>('primary');
+
+  protected readonly circleClasses = computed(() => {
+    if (this.tone() === 'social') {
+      return 'bg-[var(--social-light)] text-[var(--social)]';
+    }
+    return this.state() === 'waitlist' ? 'bg-secondary text-foreground' : 'bg-[var(--primary-light)] text-primary';
+  });
+}
