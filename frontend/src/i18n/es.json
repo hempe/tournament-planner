@@ -197,7 +197,9 @@
         "status_chip_waitlist": "Lista de espera :count",
         "edit_event": "Editar torneo",
         "delete_event": "Eliminar torneo",
-        "delete_event_hint": "Elimina el torneo con todas las inscripciones e invitados. No se puede deshacer."
+        "delete_event_hint": "Elimina el torneo con todas las inscripciones e invitados. No se puede deshacer.",
+        "change": "Cambiar",
+        "remove_registration": "Quitar del torneo"
     },
     "users": {
         "title": "Usuarios",

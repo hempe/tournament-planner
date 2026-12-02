@@ -197,7 +197,9 @@
         "status_chip_waitlist": "Waiting list :count",
         "edit_event": "Edit tournament",
         "delete_event": "Delete tournament",
-        "delete_event_hint": "Deletes the tournament with all registrations and guests. This cannot be undone."
+        "delete_event_hint": "Deletes the tournament with all registrations and guests. This cannot be undone.",
+        "change": "Change",
+        "remove_registration": "Remove from the tournament"
     },
     "users": {
         "title": "Users",

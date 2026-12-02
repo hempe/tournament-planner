@@ -21,7 +21,7 @@ import {
 } from '../../../core/api/generated';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
 import { Notify } from '../../../core/feedback/notify';
-import { formatDate, formatDateTime } from '../../../core/format/dates';
+import { formatDate, formatDateTime, parseApiDate } from '../../../core/format/dates';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { BackLink } from '../../../shared/ui/back-link';
@@ -143,81 +143,70 @@ interface GuestGroup {
                     {{ g.key | t }}@if (g.waitlist) { – {{ 'events.waitlist' | t }} }<span data-count> ({{ g.rows.length }})</span>
                   </h3>
                   <ul class="divide-y">
-                    @for (r of g.rows; track r.userId) {
-                      <li data-row class="flex items-center gap-2 py-1.5">
-                        <div class="flex min-w-0 flex-1 flex-col pt-[0.3em]">
-                          <div class="flex flex-wrap items-baseline gap-x-2">
-                            <span data-name class="font-medium">{{ r.name }}</span>
-                            @if (r.cart) {
-                              <span appBadge variant="outline" data-cart-badge>{{ 'events.cart' | t }}</span>
+                    @for (r of g.rows; track r.userId; let i = $index) {
+                      <!-- Approved variant B (C6): name and comment, the time small on the right, one "Ändern" per row;
+                           comment, cart and removing in the row's edit area – no red button next to every name -->
+                      <li data-row class="flex flex-col gap-2 py-2">
+                        <div class="flex items-start gap-3">
+                          <div class="flex min-w-0 flex-1 flex-col pt-[0.3em]">
+                            <div class="flex flex-wrap items-center gap-x-2">
+                              @if (g.waitlist) {
+                                <span data-place class="inline-flex size-6 items-center justify-center rounded-full bg-amber-100 pt-[0.2em] text-xs font-semibold text-amber-900">{{ i + 1 }}</span>
+                              }
+                              <span data-name class="font-medium">{{ r.name }}</span>
+                              @if (r.cart) {
+                                <span appBadge variant="outline" data-cart-badge>{{ 'events.cart' | t }}</span>
+                              }
+                            </div>
+                            @if (r.comment && editing() !== r.userId) {
+                              <span data-comment class="break-words text-muted-foreground">» {{ r.comment }}</span>
                             }
-                            <span class="text-xs text-muted-foreground">{{ formatDateTime(r.registeredAt) }}</span>
                           </div>
-                          @if (editing() === r.userId) {
-                            <div class="mt-1 flex items-center gap-2">
-                              <input
-                                hlmInput
-                                class="h-10 flex-1"
-                                [attr.aria-label]="'events.comment' | t"
-                                [attr.placeholder]="'events.comment' | t"
-                                [value]="draft('r' + r.userId, r.comment)"
-                                (input)="setDraft('r' + r.userId, $any($event.target).value)"
-                                (keydown.enter)="saveComment(r)"
-                                (keydown.escape)="cancelEdit(r)"
-                              />
-                              <button hlmBtn size="sm" type="button" [disabled]="busy()" (click)="saveComment(r)">{{ 'events.save' | t }}</button>
-                              <button hlmBtn variant="ghost" size="icon-sm" type="button" [attr.aria-label]="'actions.cancel' | t" (click)="cancelEdit(r)">
-                                <ng-icon name="lucideX" />
+                          <span data-registered-at class="shrink-0 pt-[0.5em] text-sm text-muted-foreground tabular-nums" [attr.title]="formatDateTime(r.registeredAt)">
+                            {{ formatShort(r.registeredAt) }}
+                          </span>
+                          @if (editing() !== r.userId) {
+                            <button hlmBtn variant="outline" size="sm" type="button" class="shrink-0" [disabled]="busy()" (click)="editing.set(r.userId)">
+                              {{ 'events.change' | t }}
+                            </button>
+                          }
+                        </div>
+                        @if (editing() === r.userId) {
+                          <div data-edit-row class="flex flex-col gap-3 rounded-md border bg-muted/30 p-3">
+                            <input
+                              hlmInput
+                              [attr.aria-label]="'events.comment' | t"
+                              [attr.placeholder]="'events.comment' | t"
+                              [value]="draft('r' + r.userId, r.comment)"
+                              (input)="setDraft('r' + r.userId, $any($event.target).value)"
+                              (keydown.enter)="saveComment(r)"
+                              (keydown.escape)="cancelEdit(r)"
+                            />
+                            @if (d.event.carts !== null) {
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="flex-1">{{ (r.cart ? 'events.has_cart' : 'events.no_cart_reserved') | t }}</span>
+                                <button
+                                  hlmBtn
+                                  variant="outline"
+                                  size="sm"
+                                  type="button"
+                                  data-cart-toggle
+                                  [disabled]="busy() || (!r.cart && d.event.cartsAvailable === 0)"
+                                  (click)="toggleCart(r)"
+                                >
+                                  {{ (r.cart ? 'events.return_cart' : 'events.take_cart') | t }}
+                                </button>
+                              </div>
+                            }
+                            <div class="flex flex-col gap-2 sm:flex-row-reverse sm:items-center">
+                              <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="saveComment(r)">{{ 'events.save' | t }}</button>
+                              <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" (click)="cancelEdit(r)">{{ 'actions.cancel' | t }}</button>
+                              <button hlmBtn variant="destructive" type="button" class="w-full sm:mr-auto sm:w-auto" data-remove [disabled]="busy()" (click)="unregister(r)">
+                                {{ 'events.remove_registration' | t }}
                               </button>
                             </div>
-                          } @else if (r.comment) {
-                            <span data-comment class="text-sm break-words text-muted-foreground">{{ r.comment }}</span>
-                          }
-                        </div>
-                        <div class="flex shrink-0 gap-0.5">
-                          @if (d.event.carts !== null) {
-                            <button
-                              hlmBtn
-                              variant="ghost"
-                              size="icon-sm"
-                              type="button"
-                              data-cart-toggle
-                              [class.text-primary]="r.cart"
-                              [attr.aria-label]="(r.cart ? 'events.return_cart' : 'events.take_cart') | t"
-                              [attr.title]="(r.cart ? 'events.return_cart' : 'events.take_cart') | t"
-                              [disabled]="busy() || (!r.cart && d.event.cartsAvailable === 0)"
-                              (click)="toggleCart(r)"
-                            >
-                              <ng-icon name="lucideCar" />
-                            </button>
-                          }
-                          @if (editing() !== r.userId) {
-                            <button
-                              hlmBtn
-                              variant="ghost"
-                              size="icon-sm"
-                              type="button"
-                              [attr.aria-label]="'events.edit_comment' | t"
-                              [attr.title]="'events.edit_comment' | t"
-                              (click)="editing.set(r.userId)"
-                            >
-                              <ng-icon name="lucidePencil" />
-                            </button>
-                          }
-                          <button
-                            hlmBtn
-                            variant="ghost"
-                            size="icon-sm"
-                            type="button"
-                            class="text-destructive hover:text-destructive"
-                            [attr.aria-label]="'events.unregister' | t"
-                            [attr.title]="'events.unregister' | t"
-                            [disabled]="busy()"
-                            (click)="unregister(r)"
-                          >
-                            <ng-icon name="lucideUserMinus" />
-                          </button>
-                        </div>
+                          </div>
+                        }
                       </li>
                     }
                   </ul>
@@ -414,6 +403,13 @@ export class EventAdminPage {
 
   protected formatDate(value: string): string {
     return formatDate(value, this.i18n.locale());
+  }
+
+  /** "22.11. 17:07" – the full date is in the tooltip; the old app only showed a relative age. */
+  protected formatShort(value: string): string {
+    return new Intl.DateTimeFormat(this.i18n.locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .format(parseApiDate(value))
+      .replace(',', '');
   }
 
   protected formatDateTime(value: string): string {

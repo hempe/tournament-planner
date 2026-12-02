@@ -235,6 +235,8 @@ an API response differs from the version compiled into the app (`APP_BUILD_VERSI
 also shown in the footer.
 
 Admin tournament and dinner pages: "Mitglied hinzufügen" first, then the registrations (and guests); the edit form is
-collapsed under "Turnier/Anlass bearbeiten" (opens itself on a validation error); deleting lives in its own section at
+collapsed under "Turnier/Anlass bearbeiten". Tournament registration rows: name, comment, the registration time
+short on the right ("22.11. 17:07", full date as tooltip), place numbers on the waitlist, one "Ändern" opening comment,
+cart and "Aus dem Turnier entfernen" in the row. The form is (opens itself on a validation error); deleting lives in its own section at
 the end, away from "Sperren" and "Exportieren" in the header.
 

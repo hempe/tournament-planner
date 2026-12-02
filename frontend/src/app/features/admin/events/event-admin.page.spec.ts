@@ -63,7 +63,7 @@ describe('EventAdminPage', () => {
       nav: { back: 'Zurück' },
       validation: { required: 'Das Feld :field ist erforderlich.' },
       events: {
-        cart: 'Cart', carts: 'Carts', carts_available: ':available von :total frei', take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben',
+        cart: 'Cart', carts: 'Carts', carts_available: ':available von :total frei', take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', change: 'Ändern', remove_registration: 'Aus dem Turnier entfernen',
         name: 'Name', date: 'Datum', max_participants: 'Max. Teilnehmer', play_together: 'Gemischt', description: 'Beschreibung',
         price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste', registration_close: 'Anmeldeschluss', save: 'Speichern',
         lock: 'Sperren', unlock: 'Entsperren', lock_confirm: 'Termin sperren?', unlock_confirm: 'Termin entsperren?',
@@ -140,7 +140,10 @@ describe('EventAdminPage', () => {
     expect(names('Herren – Warteliste')).toEqual(['Carl']);
     expect(names('Damen – Warteliste')).toEqual(['Dora']);
     expect(group('Teilnehmer')).toBeUndefined();
-    expect(group('Herren')!.textContent).toContain(formatDateTime('2099-05-01T10:30:00', 'de'));
+    // short time on the right, the full date in the tooltip
+    expect(row('Anna').querySelector('[data-registered-at]')?.textContent?.trim()).toMatch(/^01\.05\.\s+10:30$/);
+    expect(row('Anna').querySelector('[data-registered-at]')?.getAttribute('title')).toBe(formatDateTime('2099-05-01T10:30:00', 'de'));
+    expect(row('Anna').querySelectorAll('button')).toHaveLength(1);
     expect(group('Herren')!.querySelector('h3')?.textContent).toContain('(1)');
     expect(row('Anna').querySelector('[data-comment]')?.textContent).toContain('c1');
     expect(row('Anna').querySelector('input')).toBeNull();
@@ -241,11 +244,12 @@ describe('EventAdminPage', () => {
       const anna = { ...reg(11, 'Anna', true, 'registered', 'c1'), cart: true };
       api.get.mockResolvedValue(withCarts(1, [anna, reg(12, 'Berta', false, 'registered')]));
       api.put.mockResolvedValue(withCarts(0, [anna, { ...reg(12, 'Berta', false, 'registered'), cart: true }]));
-      const { el, row, iconIn, click } = await render();
+      const { el, row, buttonIn, click } = await render();
 
       expect(el.querySelector('[data-carts]')?.textContent).toContain('1 von 2 frei');
       expect(row('Anna').querySelector('[data-cart-badge]')).not.toBeNull();
-      await click(iconIn(row('Berta'), 'Cart reservieren'));
+      await click(buttonIn(row('Berta'), 'Ändern'));
+      await click(buttonIn(row('Berta'), 'Cart reservieren'));
 
       expect(api.put).toHaveBeenCalledWith('/events/3/registrations/12/cart', { cart: true }, undefined);
       expect(row('Berta').querySelector('[data-cart-badge]')).not.toBeNull();
@@ -254,10 +258,12 @@ describe('EventAdminPage', () => {
     it('taking a cart is disabled when none are left, giving one back is not', async () => {
       const anna = { ...reg(11, 'Anna', true, 'registered', 'c1'), cart: true };
       api.get.mockResolvedValue(withCarts(0, [anna, reg(12, 'Berta', false, 'registered')]));
-      const { row, iconIn } = await render();
+      const { row, buttonIn, click } = await render();
 
-      expect((iconIn(row('Berta'), 'Cart reservieren') as HTMLButtonElement).disabled).toBe(true);
-      expect((iconIn(row('Anna'), 'Cart zurückgeben') as HTMLButtonElement).disabled).toBe(false);
+      await click(buttonIn(row('Berta'), 'Ändern'));
+      expect(buttonIn(row('Berta'), 'Cart reservieren').disabled).toBe(true);
+      await click(buttonIn(row('Anna'), 'Ändern'));
+      expect(buttonIn(row('Anna'), 'Cart zurückgeben').disabled).toBe(false);
     });
 
     it('adds a member with a cart', async () => {
@@ -278,9 +284,12 @@ describe('EventAdminPage', () => {
 
   it('unregisters after confirming with the name', async () => {
     api.delete.mockResolvedValue(dto({ registrations: [] }));
-    const { el, row, iconIn, click } = await render();
+    const { el, row, buttonIn, click } = await render();
 
-    await click(iconIn(row('Anna'), 'Abmelden'));
+    // removing sits in the row's edit area, not as a red icon next to every name
+    expect(buttonIn(row('Anna'), 'Aus dem Turnier entfernen')).toBeUndefined();
+    await click(buttonIn(row('Anna'), 'Ändern'));
+    await click(buttonIn(row('Anna'), 'Aus dem Turnier entfernen'));
 
     expect(confirm.ask).toHaveBeenCalledWith('Anna abmelden?', { danger: true });
     expect(api.delete).toHaveBeenCalledWith('/events/3/registrations/11', undefined);
@@ -289,9 +298,9 @@ describe('EventAdminPage', () => {
 
   it('saves a registration comment without confirming', async () => {
     api.patch.mockResolvedValue(dto());
-    const { row, buttonIn, iconIn, click, type } = await render();
+    const { row, buttonIn, click, type } = await render();
 
-    await click(iconIn(row('Anna'), 'Kommentar bearbeiten'));
+    await click(buttonIn(row('Anna'), 'Ändern'));
     const input = row('Anna').querySelector('input')!;
     expect(input.value).toBe('c1');
     type(input, 'neu');
@@ -304,15 +313,15 @@ describe('EventAdminPage', () => {
   });
 
   it('cancelling a comment edit discards the draft', async () => {
-    const { row, iconIn, click, type } = await render();
+    const { row, buttonIn, click, type } = await render();
 
-    await click(iconIn(row('Anna'), 'Kommentar bearbeiten'));
+    await click(buttonIn(row('Anna'), 'Ändern'));
     type(row('Anna').querySelector('input')!, 'verworfen');
-    await click(iconIn(row('Anna'), 'Abbrechen'));
+    await click(buttonIn(row('Anna'), 'Abbrechen'));
 
     expect(row('Anna').querySelector('input')).toBeNull();
     expect(row('Anna').textContent).toContain('c1');
-    await click(iconIn(row('Anna'), 'Kommentar bearbeiten'));
+    await click(buttonIn(row('Anna'), 'Ändern'));
     expect(row('Anna').querySelector('input')!.value).toBe('c1');
     expect(api.patch).not.toHaveBeenCalled();
   });

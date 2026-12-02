@@ -197,7 +197,9 @@
         "status_chip_waitlist": "Warteliste :count",
         "edit_event": "Turnier bearbeiten",
         "delete_event": "Turnier löschen",
-        "delete_event_hint": "Löscht das Turnier mit allen Anmeldungen und Gästen. Das lässt sich nicht rückgängig machen."
+        "delete_event_hint": "Löscht das Turnier mit allen Anmeldungen und Gästen. Das lässt sich nicht rückgängig machen.",
+        "change": "Ändern",
+        "remove_registration": "Aus dem Turnier entfernen"
     },
     "users": {
         "title": "Benutzer",
