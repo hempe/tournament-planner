@@ -38,8 +38,9 @@ describe('GuestRegistrationPage', () => {
       validation: { required: 'Das Feld :field ist erforderlich.' },
       events: { locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden', description: 'Beschreibung', price_members: 'Preis Mitglieder', price_guests: 'Preis Gäste', registration_close: 'Anmeldeschluss' },
       users: { salutation: 'Anrede', mr: 'Herr', mrs: 'Frau' },
+      actions: { please_select: 'Bitte wählen' },
       guests: {
-        first_name: 'Vorname', last_name: 'Nachname', email: 'eMail', handicap: 'Handicap', comment: 'Kommentar',
+        first_name: 'Vorname', last_name: 'Nachname', email: 'E-Mail', handicap: 'Handicap', comment: 'Kommentar', handicap_hint: 'z. B. 24,5',
         register: 'Als Gast anmelden', register_success: 'Erfolgreich', website: 'Website',
       },
       invalid: { email: 'Ungültige eMail' },
@@ -78,12 +79,20 @@ describe('GuestRegistrationPage', () => {
     expect(api.get).toHaveBeenCalledWith('/events/3/guest-info', expect.anything());
     expect(el.textContent).toContain('Frühlingscup');
     expect(el.textContent).toContain('CHF 80');
-    for (const label of ['Anrede', 'Vorname', 'Nachname', 'eMail', 'Handicap']) {
+    for (const label of ['Anrede', 'Vorname', 'Nachname', 'E-Mail', 'Handicap']) {
       const text = Array.from(el.querySelectorAll('label')).find((l) => l.textContent?.includes(label))?.textContent;
       expect(text, label).toContain('*');
     }
     const comment = Array.from(el.querySelectorAll('label')).find((l) => l.textContent?.includes('Kommentar'));
     expect(comment?.textContent).not.toContain('*');
+  });
+
+  it('salutation starts with "Bitte wählen"; the handicap field explains the format', async () => {
+    const { el } = await render();
+
+    expect(el.querySelector<HTMLSelectElement>('#male')!.options[0].textContent?.trim()).toBe('Bitte wählen');
+    expect(el.querySelector('#handicap')?.getAttribute('aria-describedby')).toBe('handicap-hint');
+    expect(el.querySelector('#handicap-hint')?.textContent).toContain('z. B. 24,5');
   });
 
   it('has a honeypot field hidden from assistive tech and from the keyboard, sent empty', async () => {
@@ -107,7 +116,7 @@ describe('GuestRegistrationPage', () => {
     await submit();
 
     expect(api.post).not.toHaveBeenCalled();
-    for (const label of ['Anrede', 'Vorname', 'Nachname', 'eMail', 'Handicap']) {
+    for (const label of ['Anrede', 'Vorname', 'Nachname', 'E-Mail', 'Handicap']) {
       expect(el.textContent).toContain(`Das Feld ${label} ist erforderlich.`);
     }
   });
@@ -152,7 +161,7 @@ describe('GuestRegistrationPage', () => {
     const { el, type, submit } = await render();
 
     expect(el.querySelector('form')).not.toBeNull();
-    const email = Array.from(el.querySelectorAll('label')).find((l) => l.textContent?.includes('eMail'));
+    const email = Array.from(el.querySelectorAll('label')).find((l) => l.textContent?.includes('E-Mail'));
     expect(email?.textContent).not.toContain('*');
 
     type('male', 'false');

@@ -31,7 +31,7 @@ import { Page, PageHeader } from '../../../shared/ui/page';
             <div class="flex flex-col gap-2">
               <label hlmLabel for="male">{{ 'users.salutation' | t }} *</label>
               <select id="male" [class]="selectClasses" [formField]="guestForm.male">
-                <option value=""></option>
+                <option value="">{{ 'actions.please_select' | t }}</option>
                 <option value="true">{{ 'users.mr' | t }}</option>
                 <option value="false">{{ 'users.mrs' | t }}</option>
               </select>
@@ -57,7 +57,8 @@ import { Page, PageHeader } from '../../../shared/ui/page';
               </div>
               <div class="flex flex-col gap-2">
                 <label hlmLabel for="handicap">{{ 'guests.handicap' | t }}</label>
-                <input hlmInput id="handicap" inputmode="decimal" [formField]="guestForm.handicap" />
+                <input hlmInput id="handicap" inputmode="decimal" aria-describedby="handicap-hint" [formField]="guestForm.handicap" />
+                <p id="handicap-hint" class="text-sm text-muted-foreground">{{ 'guests.handicap_hint' | t }}</p>
                 <app-field-error field="handicap" label="guests.handicap" [error]="error()" />
               </div>
             </div>

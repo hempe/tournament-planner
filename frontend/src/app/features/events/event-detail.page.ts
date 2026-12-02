@@ -18,6 +18,7 @@ import { DetailList } from '../../shared/ui/detail-list';
 import { Page, PageHeader } from '../../shared/ui/page';
 import { SocialEventRow } from '../social-events/social-event-row';
 import { RegistrationFlow } from './registration-flow';
+import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/checkbox';
 
 @Component({
   selector: 'app-event-detail-page',
@@ -123,11 +124,11 @@ import { RegistrationFlow } from './registration-flow';
                 }
               } @else {
                 <!-- Large checkbox and a 44 px tall row: the whole line is the tap target -->
-                <label class="flex min-h-11 cursor-pointer items-center gap-3" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
+                <label [class]="checkboxLabelClasses" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
                   <input
                     id="cart"
                     type="checkbox"
-                    class="size-6 shrink-0 accent-primary"
+                    [class]="checkboxClasses"
                     [disabled]="busy() || d.event.cartsAvailable === 0"
                     [checked]="wantCart() && d.event.cartsAvailable !== 0"
                     (change)="wantCart.set($any($event.target).checked)"
@@ -212,6 +213,8 @@ import { RegistrationFlow } from './registration-flow';
   `,
 })
 export class EventDetailPage {
+  protected readonly checkboxClasses = CHECKBOX_CLASSES;
+  protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
   /** From the route (withComponentInputBinding). */
   readonly id = input.required<string>();
 

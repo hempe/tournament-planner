@@ -35,7 +35,7 @@ interface FormModel {
         <div class="flex flex-col gap-2">
           <label hlmLabel for="male">{{ 'users.salutation' | t }} *</label>
           <select id="male" [class]="selectClasses" [formField]="userForm.male">
-            <option value=""></option>
+            <option value="">{{ 'actions.please_select' | t }}</option>
             <option value="true">{{ 'users.mr' | t }}</option>
             <option value="false">{{ 'users.mrs' | t }}</option>
           </select>

@@ -184,7 +184,7 @@
         "admin": "Administrador",
         "create": "Crear",
         "register": "Registrar",
-        "update": "Actualizar",
+        "update": "Guardar",
         "delete": "Eliminar",
         "delete_confirm": "¿Eliminar permanentemente a :username?",
         "is_admin": "Es Administrador",
@@ -270,7 +270,8 @@
         "confirm": "Confirmar",
         "close": "Cerrar",
         "yes": "Sí",
-        "no": "No"
+        "no": "No",
+        "please_select": "Selecciona"
     },
     "calendar": {
         "previous_month": "Mes Anterior",
@@ -329,7 +330,8 @@
         "update_success": "Invitado actualizado correctamente",
         "delete_success": "Invitado eliminado correctamente",
         "delete_confirm": "¿Eliminar invitado permanentemente?",
-        "not_found": "Invitado no encontrado"
+        "not_found": "Invitado no encontrado",
+        "handicap_hint": "p. ej. 24,5"
     },
     "social_events": {
         "title": "Eventos Sociales",

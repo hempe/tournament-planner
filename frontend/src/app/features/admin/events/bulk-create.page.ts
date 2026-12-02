@@ -16,6 +16,7 @@ import { FieldError } from '../../../shared/forms/field-error';
 import { SELECT_CLASSES } from '../../../shared/forms/select';
 import { BackLink } from '../../../shared/ui/back-link';
 import { Page, PageHeader } from '../../../shared/ui/page';
+import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../../shared/forms/checkbox';
 
 /** Monday to Sunday, as `dayOfWeek` values (0 = Sunday). */
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -103,8 +104,8 @@ interface FormModel {
               <app-field-error field="capacity" label="events.max_participants" [error]="error()" [control]="bulkForm.capacity()" />
             </div>
             @if (features.has('genderSplit')) {
-              <label class="flex items-center gap-2 text-sm">
-                <input id="mixed" type="checkbox" class="size-4 accent-primary" [formField]="bulkForm.mixed" />
+              <label [class]="checkboxLabelClasses">
+                <input id="mixed" type="checkbox" [class]="checkboxClasses" [formField]="bulkForm.mixed" />
                 {{ 'events.play_together' | t }}
               </label>
             }
@@ -151,6 +152,8 @@ interface FormModel {
   `,
 })
 export class BulkCreatePage {
+  protected readonly checkboxClasses = CHECKBOX_CLASSES;
+  protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
   protected readonly features = inject(Features);
   private readonly api = inject(ApiClient);
   private readonly router = inject(Router);

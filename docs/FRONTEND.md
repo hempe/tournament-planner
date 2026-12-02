@@ -167,6 +167,9 @@ Button placement: on phones action buttons are full width and stacked (main acti
 on the right — row actions on the same line as the row's text, form buttons bottom-right with the main action last
 (`sm:flex-row-reverse`), card action rows `sm:justify-end`.
 Icon-only ghost buttons (`size="icon-sm"` with `aria-label`/`title`) are acceptable only in admin lists.
+Checkboxes use the shared classes in `shared/forms/checkbox.ts` (`CHECKBOX_CLASSES` 24 px in a
+`CHECKBOX_LABEL_CLASSES` 44 px label row; `ROW_CHECKBOX_CLASSES` 20 px for table row selection); selects start with
+"Bitte wählen" (`actions.please_select`) instead of an empty option.
 
 Plurals: `{{ 'social_events.available' | tc: count }}` (`ChoicePipe`) or `i18n.choice(key, count)` with a
 `"one|many"` translation.

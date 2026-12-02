@@ -184,7 +184,7 @@
         "admin": "Administrator",
         "create": "Create",
         "register": "Register",
-        "update": "Update",
+        "update": "Save",
         "delete": "Delete",
         "delete_confirm": "Permanently delete :username?",
         "is_admin": "Is Administrator",
@@ -270,7 +270,8 @@
         "confirm": "Confirm",
         "close": "Close",
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "please_select": "Please select"
     },
     "calendar": {
         "previous_month": "Previous Month",
@@ -329,7 +330,8 @@
         "update_success": "Guest updated successfully",
         "delete_success": "Guest deleted successfully",
         "delete_confirm": "Permanently delete guest?",
-        "not_found": "Guest not found"
+        "not_found": "Guest not found",
+        "handicap_hint": "e.g. 24.5"
     },
     "social_events": {
         "title": "Social Events",

@@ -94,6 +94,9 @@ describe('EventForm', () => {
     type('date', '2099-06-01');
     type('capacity', '12');
     const mixed = el.querySelector<HTMLInputElement>('#mixed')!;
+    // large checkbox in a 44 px label row (shared style)
+    expect(mixed.className).toContain('size-6');
+    expect(mixed.closest('label')?.className).toContain('min-h-11');
     mixed.click();
     type('description', 'Text');
     type('priceMembers', 'CHF 50');

@@ -18,6 +18,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { ChoicePipe } from '../../../core/i18n/choice.pipe';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Page, PageHeader } from '../../../shared/ui/page';
+import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
 
 @Component({
   selector: 'app-event-list-page',
@@ -43,7 +44,7 @@ import { Page, PageHeader } from '../../../shared/ui/page';
                     <input
                       type="checkbox"
                       data-select-all
-                      class="size-4 accent-primary"
+                      [class]="rowCheckboxClasses"
                       [attr.aria-label]="'events.select_all' | t"
                       [checked]="allSelected(rows)"
                       (change)="selectAll(rows, $any($event.target).checked)"
@@ -73,7 +74,7 @@ import { Page, PageHeader } from '../../../shared/ui/page';
                       <input
                         type="checkbox"
                         data-select
-                        class="size-5 accent-primary sm:size-4"
+                        [class]="rowCheckboxClasses"
                         [attr.aria-label]="e.name"
                         [checked]="isSelected(e)"
                         (change)="toggleSelected(e, $any($event.target).checked)"
@@ -206,6 +207,7 @@ import { Page, PageHeader } from '../../../shared/ui/page';
   `,
 })
 export class EventListPage {
+  protected readonly rowCheckboxClasses = ROW_CHECKBOX_CLASSES;
   private readonly api = inject(ApiClient);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);

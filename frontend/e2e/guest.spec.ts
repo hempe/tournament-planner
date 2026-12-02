@@ -11,7 +11,7 @@ test('anonymous guest registers from the calendar', async ({ page }) => {
   await page.getByLabel('Anrede').selectOption({ label: 'Herr' });
   await page.getByLabel('Vorname').fill('Gustav');
   await page.getByLabel('Nachname').fill('Gast');
-  await page.getByLabel('eMail').fill('gustav@example.com');
+  await page.getByLabel('E-Mail').fill('gustav@example.com');
   await page.getByLabel('Handicap').fill('18.5');
   await page.getByRole('button', { name: 'Als Gast anmelden' }).click();
 

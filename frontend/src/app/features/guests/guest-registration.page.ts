@@ -69,7 +69,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
               <div class="flex flex-col gap-2">
                 <label hlmLabel for="male">{{ 'users.salutation' | t }} *</label>
                 <select id="male" [class]="selectClasses" [formField]="guestForm.male">
-                  <option value=""></option>
+                  <option value="">{{ 'actions.please_select' | t }}</option>
                   <option value="true">{{ 'users.mr' | t }}</option>
                   <option value="false">{{ 'users.mrs' | t }}</option>
                 </select>
@@ -103,7 +103,8 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
                 </div>
                 <div class="flex flex-col gap-2">
                   <label hlmLabel for="handicap">{{ 'guests.handicap' | t }}@if (!session.isAdmin()) { * }</label>
-                  <input hlmInput id="handicap" inputmode="decimal" [formField]="guestForm.handicap" />
+                  <input hlmInput id="handicap" inputmode="decimal" aria-describedby="handicap-hint" [formField]="guestForm.handicap" />
+                  <p id="handicap-hint" class="text-sm text-muted-foreground">{{ 'guests.handicap_hint' | t }}</p>
                   @if (fieldError('handicap', guestForm.handicap(), 'guests.handicap'); as message) {
                     <p id="handicap-error" class="text-sm text-destructive">{{ message }}</p>
                   }

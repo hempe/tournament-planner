@@ -184,7 +184,7 @@
         "admin": "Administrator",
         "create": "Erstellen",
         "register": "Registrieren",
-        "update": "Aktualisieren",
+        "update": "Speichern",
         "delete": "Löschen",
         "delete_confirm": ":username definitiv löschen?",
         "is_admin": "Ist Administrator",
@@ -270,7 +270,8 @@
         "confirm": "Bestätigen",
         "close": "Schliessen",
         "yes": "Ja",
-        "no": "Nein"
+        "no": "Nein",
+        "please_select": "Bitte wählen"
     },
     "calendar": {
         "previous_month": "Vorheriger Monat",
@@ -321,7 +322,7 @@
         "edit": "Gast bearbeiten",
         "first_name": "Vorname",
         "last_name": "Nachname",
-        "email": "eMail",
+        "email": "E-Mail",
         "handicap": "Handicap",
         "comment": "Kommentar",
         "register": "Als Gast anmelden",
@@ -329,7 +330,8 @@
         "update_success": "Gast erfolgreich aktualisiert",
         "delete_success": "Gast erfolgreich gelöscht",
         "delete_confirm": "Gast definitiv löschen?",
-        "not_found": "Gast nicht gefunden"
+        "not_found": "Gast nicht gefunden",
+        "handicap_hint": "z. B. 24,5"
     },
     "social_events": {
         "title": "Gesellschaftliche Anlässe",

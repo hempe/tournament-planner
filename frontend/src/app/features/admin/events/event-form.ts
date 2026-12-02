@@ -8,6 +8,7 @@ import { ApiError } from '../../../core/api/api-client';
 import { EventRequest, EventUpdateRequest } from '../../../core/api/generated';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { FieldError } from '../../../shared/forms/field-error';
+import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../../shared/forms/checkbox';
 
 export interface EventFormValue {
   name: string;
@@ -65,8 +66,8 @@ interface FormModel {
         <app-field-error field="carts" label="events.carts" [error]="error()" [control]="eventForm.carts()" />
       </div>
       @if (features.has('genderSplit')) {
-        <label class="flex items-center gap-2 text-sm">
-          <input id="mixed" type="checkbox" class="size-4 accent-primary" [formField]="eventForm.mixed" />
+        <label [class]="checkboxLabelClasses">
+          <input id="mixed" type="checkbox" [class]="checkboxClasses" [formField]="eventForm.mixed" />
           {{ 'events.play_together' | t }}
         </label>
       }
@@ -105,6 +106,8 @@ interface FormModel {
   `,
 })
 export class EventForm {
+  protected readonly checkboxClasses = CHECKBOX_CLASSES;
+  protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
   protected readonly features = inject(Features);
   readonly initial = input<Partial<EventFormValue>>({});
   readonly mode = input<'create' | 'edit'>('create');

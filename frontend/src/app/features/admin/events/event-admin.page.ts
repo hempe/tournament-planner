@@ -29,6 +29,7 @@ import { Page, PageHeader } from '../../../shared/ui/page';
 import { SocialEventRow } from '../../social-events/social-event-row';
 import { EventForm } from './event-form';
 import { MemberPicker } from '../member-picker/member-picker';
+import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../../shared/forms/checkbox';
 
 /** Matches shown below the member search. */
 
@@ -217,11 +218,11 @@ interface GuestGroup {
                 (input)="addComment.set($any($event.target).value)"
               />
               @if (d.event.carts !== null) {
-                <label class="flex shrink-0 items-center gap-2 text-sm" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
+                <label [class]="checkboxLabelClasses + ' shrink-0'" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
                   <input
                     type="checkbox"
                     data-add-cart
-                    class="size-4 accent-primary"
+                    [class]="checkboxClasses"
                     [disabled]="d.event.cartsAvailable === 0"
                     [checked]="addCart()"
                     (change)="addCart.set($any($event.target).checked)"
@@ -311,6 +312,8 @@ interface GuestGroup {
   `,
 })
 export class EventAdminPage {
+  protected readonly checkboxClasses = CHECKBOX_CLASSES;
+  protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
   protected readonly features = inject(Features);
   /** From the route (withComponentInputBinding). */
   readonly id = input.required<string>();
