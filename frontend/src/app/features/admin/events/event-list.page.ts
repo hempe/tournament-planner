@@ -13,7 +13,7 @@ import { EventSummaryDto, eventAdminApi } from '../../../core/api/generated';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
 import { Features } from '../../../core/flavor/flavor';
 import { Notify } from '../../../core/feedback/notify';
-import { formatDate, toApiDate } from '../../../core/format/dates';
+import { formatDate, parseApiDate, toApiDate } from '../../../core/format/dates';
 import { I18n } from '../../../core/i18n/i18n';
 import { ChoicePipe } from '../../../core/i18n/choice.pipe';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -175,6 +175,33 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
                 </button>
               }
             </div>
+            <!-- Weekday filter: e.g. all Thursday tournaments, then "Alle auswählen" + "Beschreibung ändern" -->
+            @if (weekdays().length > 1) {
+              <div data-weekdays class="flex flex-wrap gap-2" role="group">
+                <button
+                  type="button"
+                  data-weekday="all"
+                  class="inline-flex h-9 items-center rounded-full border px-3 pt-[0.3em] text-sm font-medium"
+                  [class]="weekday() === null ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:bg-muted'"
+                  [attr.aria-pressed]="weekday() === null"
+                  (click)="weekday.set(null)"
+                >
+                  {{ 'events.filter_all_days' | t }}
+                </button>
+                @for (w of weekdays(); track w.day) {
+                  <button
+                    type="button"
+                    [attr.data-weekday]="w.day"
+                    class="inline-flex h-9 items-center gap-1.5 rounded-full border px-3 pt-[0.3em] text-sm font-medium"
+                    [class]="weekday() === w.day ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:bg-muted'"
+                    [attr.aria-pressed]="weekday() === w.day"
+                    (click)="weekday.set(w.day)"
+                  >
+                    {{ w.label }} <span class="tabular-nums opacity-80">{{ w.count }}</span>
+                  </button>
+                }
+              </div>
+            }
             @if (filteredUpcoming().length > 0) {
               <ng-container *ngTemplateOutlet="list; context: { $implicit: filteredUpcoming() }" />
             } @else {
@@ -285,7 +312,24 @@ export class EventListPage {
       .map(([key, label]) => ({ key, label, count: this.upcoming().filter((e) => this.matches(e, key)).length }))
       .filter((f) => f.key === 'all' || f.count > 0),
   );
-  protected readonly filteredUpcoming = computed(() => this.upcoming().filter((e) => this.matches(e, this.filter())));
+  /** Weekday filter (0 = Sunday … 6 = Saturday, null = all), combined with the status filter. */
+  protected readonly weekday = signal<number | null>(null);
+  private dayOf(e: EventSummaryDto): number {
+    return parseApiDate(e.date).getDay();
+  }
+  protected readonly weekdays = computed(() => {
+    const counts = new Map<number, number>();
+    for (const e of this.upcoming()) {
+      counts.set(this.dayOf(e), (counts.get(this.dayOf(e)) ?? 0) + 1);
+    }
+    const name = new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'long' });
+    return [...counts.entries()]
+      .sort(([a], [b]) => ((a + 6) % 7) - ((b + 6) % 7))
+      .map(([day, count]) => ({ day, count, label: name.format(new Date(2024, 0, 7 + day)) }));
+  });
+  protected readonly filteredUpcoming = computed(() =>
+    this.upcoming().filter((e) => this.matches(e, this.filter()) && (this.weekday() === null || this.dayOf(e) === this.weekday())),
+  );
 
   /** Bulk lock/unlock and delete for the selection (C1/C3): no per-row icons any more. */
   protected readonly bulkBusy = signal(false);

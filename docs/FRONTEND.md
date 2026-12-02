@@ -117,7 +117,8 @@ register action on the cards stays outline. "Registered" is the filled user-chec
 tournament and social-event cards alike — never an outline icon (members complained about the outline version).
 
 Admin tournament list: columns Datum · Name · Belegung ("51 / 80") · Status chip (Offen / Fast voll · n frei (≤ 10 %,
-at least 2) / Voll · Warteliste n / Gesperrt); filter chips with counts above the upcoming list. Rows have no lock or
+at least 2) / Voll · Warteliste n / Gesperrt); filter chips with counts above the upcoming list, plus weekday chips ("Donnerstag 13", only weekdays that occur) –
+both combine, and "select all" selects exactly the filtered rows. Rows have no lock or
 delete icons: checkboxes per row and "select all" per list; with a selection a bar (desktop: sticky above the list,
 phones: fixed at the bottom) offers "Beschreibung ändern" (`description` feature), "Sperren"/"Entsperren" and "Löschen"
 (danger confirmation naming the tournaments). The inline panel starts with the description of the first selected tournament (by

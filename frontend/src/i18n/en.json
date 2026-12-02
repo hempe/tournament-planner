@@ -199,7 +199,8 @@
         "delete_event": "Delete tournament",
         "delete_event_hint": "Deletes the tournament with all registrations and guests. This cannot be undone.",
         "change": "Change",
-        "remove_registration": "Remove from the tournament"
+        "remove_registration": "Remove from the tournament",
+        "filter_all_days": "All days"
     },
     "users": {
         "title": "Users",

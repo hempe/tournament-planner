@@ -45,7 +45,7 @@ describe('EventListPage', () => {
         bulk_description_success: 'Beschreibungen aktualisiert', description: 'Beschreibung',
         occupancy: 'Belegung', status: 'Status', status_open: 'Offen', status_almost_full: 'Fast voll · 1 frei|Fast voll · :count frei',
         status_full: 'Voll', status_chip_waitlist: 'Warteliste :count', filter_all: 'Alle', filter_almost_full: 'Fast voll', filter_full: 'Voll',
-        filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', no_filter_match: 'Keine Turniere für diesen Filter.',
+        filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', filter_all_days: 'Alle Tage', no_filter_match: 'Keine Turniere für diesen Filter.',
         bulk_lock: 'Sperren', bulk_unlock: 'Entsperren', bulk_delete: 'Löschen',
         bulk_delete_confirm: '1 Turnier löschen: :names?|:count Turniere löschen: :names?',
       },
@@ -91,6 +91,28 @@ describe('EventListPage', () => {
     expect(chip('Voll').textContent?.trim()).toBe('Voll · Warteliste 8');
     expect(chip('Zu').textContent?.trim()).toBe('Gesperrt');
     expect(chip('Zu').getAttribute('data-status')).toBe('locked');
+  });
+
+  it('weekday filter: e.g. only the Thursday tournaments, and "select all" then selects exactly those', async () => {
+    api.get.mockResolvedValue([
+      ev(1, 'Do 1', { date: '2099-06-04' }), // Thursday
+      ev(2, 'Sa 1', { date: '2099-06-06' }), // Saturday
+      ev(3, 'Do 2', { date: '2099-06-11' }),
+    ]);
+    const { fixture, el } = await render();
+    const chips = () => Array.from(el.querySelectorAll<HTMLButtonElement>('[data-weekday]')).map((b) => b.textContent?.replace(/\s+/g, ' ').trim());
+
+    expect(chips()).toEqual(['Alle Tage', 'Donnerstag 2', 'Samstag 1']);
+    el.querySelector<HTMLButtonElement>('[data-weekday="4"]')!.click();
+    await fixture.whenStable();
+    const names = Array.from(el.querySelectorAll('[data-upcoming] [data-event-row] a')).map((a) => a.textContent?.trim());
+    expect(names).toEqual(['Do 1', 'Do 2']);
+
+    const all = el.querySelector<HTMLInputElement>('[data-upcoming] [data-select-all]')!;
+    all.checked = true;
+    all.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(el.querySelector('[data-selection-bar]')?.textContent).toContain('2 Turniere ausgewählt');
   });
 
   it('filter chips with counts; a filter without matches is not offered, an empty result says so', async () => {
