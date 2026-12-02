@@ -134,7 +134,7 @@ describe('RegistrationFlow', () => {
         actions: [{ value: 'yes', label: 'Ja' }],
         cancelLabel: 'Nein',
       });
-      expect(navigate).toHaveBeenCalledWith(['/social-events', 9]);
+      expect(navigate).toHaveBeenCalledWith(['/social-events', 9], { queryParams: { from: 'event' } });
     });
 
     it('stays put when the dinner is declined; unlimited dinners are offered', async () => {

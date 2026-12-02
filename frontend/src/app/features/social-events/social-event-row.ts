@@ -17,6 +17,7 @@ import { socialStatus } from './social-status';
     <a
       data-social-row
       [routerLink]="link()"
+      [queryParams]="queryParams()"
       class="flex items-center gap-3 rounded-xl bg-card p-3 text-sm shadow-xs ring-1 ring-foreground/10 transition-colors hover:bg-[var(--social)]/5 sm:px-4"
     >
       <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--social)]/10 text-[var(--social)]">
@@ -43,6 +44,7 @@ import { socialStatus } from './social-status';
 export class SocialEventRow {
   readonly event = input.required<SocialEventSummaryDto>();
   readonly link = input.required<readonly (string | number)[]>();
+  readonly queryParams = input<Record<string, string> | null>(null);
   /** Translation key shown instead of the status (e.g. "Bearbeiten" on the admin page). */
   readonly note = input<string | null>(null);
 

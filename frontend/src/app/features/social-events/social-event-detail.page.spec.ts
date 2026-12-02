@@ -119,6 +119,16 @@ describe('SocialEventDetailPage', () => {
     expect(el.querySelector('a[href="/?month=2099-06"]')).not.toBeNull();
   });
 
+  it('opened from its tournament (?from=event): "Zurück" leads back to the tournament, not the calendar', async () => {
+    const fixture = TestBed.createComponent(SocialEventDetailPage);
+    fixture.componentRef.setInput('id', '9');
+    fixture.componentRef.setInput('from', 'event');
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('[data-back-link]')?.getAttribute('href')).toBe('/events/3');
+  });
+
   it('registered: shows menu and table, unregister confirms and shows the returned detail', async () => {
     api.get.mockResolvedValue(
       detail({ myRegistration: mine('Fisch', 1) }, { userRegistered: true }),

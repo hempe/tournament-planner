@@ -45,7 +45,7 @@ import { SocialChoiceFields } from './social-choice-fields';
     @if (detail.hasValue()) {
       @let d = detail.value();
       <div appPage>
-        <app-back-link link="/" [queryParams]="{ month: d.event.date.slice(0, 7) }" />
+        <app-back-link [link]="backLink(d)" [queryParams]="backQueryParams(d)" />
         <app-page-header [title]="d.event.name" [subtitle]="formatDate(d.event.date)">
           <div meta class="flex flex-wrap gap-2 empty:hidden">
             @if (d.event.userRegistered) {
@@ -316,6 +316,8 @@ import { SocialChoiceFields } from './social-choice-fields';
 export class SocialEventDetailPage {
   /** From the route (withComponentInputBinding). */
   readonly id = input.required<string>();
+  /** `?from=event`: opened from its tournament (dinner row, prompt after registering) – "Zurück" goes back there. */
+  readonly from = input<string>();
 
   protected readonly session = inject(SessionStore);
   protected readonly features = inject(Features);
@@ -399,6 +401,18 @@ export class SocialEventDetailPage {
 
   protected tableOption(table: TableDto): string {
     return this.tableLabel(table.number);
+  }
+
+  private fromTournament(d: SocialEventDetailDto): boolean {
+    return this.from() === 'event' && d.event.tournamentId !== null;
+  }
+
+  protected backLink(d: SocialEventDetailDto): string | (string | number)[] {
+    return this.fromTournament(d) ? ['/events', d.event.tournamentId!] : '/';
+  }
+
+  protected backQueryParams(d: SocialEventDetailDto): Record<string, string> | null {
+    return this.fromTournament(d) ? null : { month: d.event.date.slice(0, 7) };
   }
 
   /** "Menü / Tisch ändern", "Menü ändern" or "Tisch ändern" – null when there is nothing to choose. */

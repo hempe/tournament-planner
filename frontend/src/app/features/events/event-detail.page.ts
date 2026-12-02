@@ -171,7 +171,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
         </section>
 
         @if (d.socialEvent; as social) {
-          <app-social-event-row [event]="social" [link]="['/social-events', social.id]" />
+          <app-social-event-row [event]="social" [link]="['/social-events', social.id]" [queryParams]="{ from: 'event' }" />
         }
 
         <section hlmCard data-participants>

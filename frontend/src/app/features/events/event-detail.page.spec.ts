@@ -268,7 +268,8 @@ describe('EventDetailPage', () => {
     expect(el.querySelector<HTMLInputElement>('input')!.value).toBe('alt');
     expect(button('Kommentar speichern')!.disabled).toBe(true);
     expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Deine Anmeldung');
-    const socialRow = el.querySelector('a[href="/social-events/9"]');
+    // ?from=event: "Zurück" on the dinner page leads back to this tournament
+    const socialRow = el.querySelector('a[href="/social-events/9?from=event"]');
     expect(socialRow?.textContent).toContain('Dinner');
     expect(socialRow?.querySelector('[data-status]')?.textContent?.trim()).toBe('Angemeldet');
 

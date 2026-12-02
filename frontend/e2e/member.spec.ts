@@ -25,7 +25,7 @@ test('registering for a tournament with a dinner offers the dinner and registers
   await confirmDialog(page);
   await expect(page.getByRole('alertdialog')).toContainText("Möchtest du auch an 'E2E Abendessen' teilnehmen?");
   await confirmDialog(page, 'Ja, anmelden');
-  await expect(page).toHaveURL(/\/social-events\/1$/);
+  await expect(page).toHaveURL(/\/social-events\/1\?from=event$/);
 
   await page.getByLabel('Menü').selectOption({ label: 'Fisch' });
   await page.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Tisch 2' });
@@ -159,4 +159,19 @@ test('quick registration from the calendar card', async ({ page }) => {
   await confirmDialog(page);
   await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
   await expect(card).toContainText('Angemeldet');
+});
+
+test('"Zurück" on a dinner opened from its tournament leads back to the tournament, from the calendar to the calendar', async ({ page }) => {
+  // Only the visible back link counts: phones show it in the green bar, desktop above the title
+  const back = page.getByRole('link', { name: 'Zurück', exact: true });
+
+  await page.goto('/events/4');
+  await page.locator('a[href="/social-events/1?from=event"]').click();
+  await expect(page.getByRole('heading', { name: 'E2E Abendessen' })).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/\/events\/4$/);
+
+  await page.goto('/social-events/1');
+  await back.click();
+  await expect(page).toHaveURL(/\/\?month=2099-06$/);
 });

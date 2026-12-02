@@ -84,7 +84,8 @@ export class RegistrationFlow {
       cancelLabel: this.i18n.t('events.social_prompt_no'),
     });
     if (answer === 'yes') {
-      await this.router.navigate(['/social-events', social.id]);
+      // "Zurück" on the dinner page then leads back to this tournament
+      await this.router.navigate(['/social-events', social.id], { queryParams: { from: 'event' } });
     }
   }
 }
