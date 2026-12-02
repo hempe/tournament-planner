@@ -88,6 +88,12 @@ class TranslationValidationTest extends IntegrationTestCase
     /**
      * Test that no translation values are empty
      */
+    /**
+     * Texts that are empty in the base on purpose and only filled by a flavour override (empty = not shown),
+     * e.g. El Faro's "Benutzername und Passwort stehen auf deiner Mitgliedskarte." after a failed login.
+     */
+    private const FLAVOUR_ONLY_TEXTS = ['auth.credentials_hint'];
+
     public function testNoEmptyTranslations(): void
     {
         echo "\n=== Testing for Empty Translations ===\n";
@@ -101,7 +107,7 @@ class TranslationValidationTest extends IntegrationTestCase
 
             $emptyKeys = [];
             foreach ($keysWithValues as $key => $value) {
-                if (empty(trim($value))) {
+                if (empty(trim($value)) && !in_array($key, self::FLAVOUR_ONLY_TEXTS, true)) {
                     $emptyKeys[] = $key;
                 }
             }

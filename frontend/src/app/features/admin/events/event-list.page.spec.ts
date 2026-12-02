@@ -10,7 +10,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { EventListPage } from './event-list.page';
 
 function ev(id: number, name: string, over: Partial<EventSummaryDto> = {}): EventSummaryDto {
-  return { id, name, date: '2099-06-05', capacity: 20, joined: 12, waitlist: 3, available: 8, isLocked: false, userState: 'none', manuallyLocked: false, carts: null, cartsAvailable: null, description: null, ...over };
+  return { id, name, date: '2099-06-05', capacity: 20, joined: 12, waitlist: 3, available: 8, isLocked: false, userState: 'none', manuallyLocked: false, carts: null, cartsAvailable: null, description: null, socialEventId: null, ...over };
 }
 
 describe('EventListPage', () => {
@@ -45,7 +45,7 @@ describe('EventListPage', () => {
         bulk_description_success: 'Beschreibungen aktualisiert', description: 'Beschreibung',
         occupancy: 'Belegung', status: 'Status', status_open: 'Offen', status_almost_full: 'Fast voll · 1 frei|Fast voll · :count frei',
         status_full: 'Voll', status_chip_waitlist: 'Warteliste :count', filter_all: 'Alle', filter_almost_full: 'Fast voll', filter_full: 'Voll',
-        filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', filter_all_days: 'Alle Tage', no_filter_match: 'Keine Turniere für diesen Filter.',
+        filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', filter_all_days: 'Alle Tage', dinner: 'Gesellschaftlicher Anlass', no_filter_match: 'Keine Turniere für diesen Filter.',
         bulk_lock: 'Sperren', bulk_unlock: 'Entsperren', bulk_delete: 'Löschen',
         bulk_delete_confirm: '1 Turnier löschen: :names?|:count Turniere löschen: :names?',
       },
@@ -91,6 +91,14 @@ describe('EventListPage', () => {
     expect(chip('Voll').textContent?.trim()).toBe('Voll · Warteliste 8');
     expect(chip('Zu').textContent?.trim()).toBe('Gesperrt');
     expect(chip('Zu').getAttribute('data-status')).toBe('locked');
+  });
+
+  it('a tournament with a dinner links to the dinner administration (C7)', async () => {
+    api.get.mockResolvedValue([ev(1, 'Cup', { socialEventId: 9 }), ev(2, 'Ohne')]);
+    const { el } = await render();
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('[data-dinner-link]'));
+
+    expect(links.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([['Gesellschaftlicher Anlass', '/social-events/9/admin']]);
   });
 
   it('weekday filter: e.g. only the Thursday tournaments, and "select all" then selects exactly those', async () => {

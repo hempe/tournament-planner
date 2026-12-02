@@ -87,9 +87,13 @@ interface GuestGroup {
           @if (d.socialEvent; as social) {
             <app-social-event-row [event]="social" [link]="['/social-events', social.id, 'admin']" note="social_events.edit" />
           } @else {
-            <a hlmBtn variant="outline" size="sm" class="self-start" routerLink="/social-events/new" [queryParams]="{ tournamentId: d.event.id }">
-              {{ 'social_events.new' | t }}
-            </a>
+            <!-- No dinner yet: a clear box instead of a lone button between the cards (C7) -->
+            <div data-no-dinner class="flex flex-col gap-2 rounded-xl border border-dashed border-[var(--social)]/40 p-4 sm:flex-row sm:items-center">
+              <p class="flex-1 text-muted-foreground">{{ 'events.no_dinner' | t }}</p>
+              <a hlmBtn variant="outline" class="w-full sm:w-auto" routerLink="/social-events/new" [queryParams]="{ tournamentId: d.event.id }">
+                {{ 'social_events.new' | t }}
+              </a>
+            </div>
           }
         }
 

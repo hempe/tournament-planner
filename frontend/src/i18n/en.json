@@ -200,7 +200,9 @@
         "delete_event_hint": "Deletes the tournament with all registrations and guests. This cannot be undone.",
         "change": "Change",
         "remove_registration": "Remove from the tournament",
-        "filter_all_days": "All days"
+        "filter_all_days": "All days",
+        "dinner": "Social event",
+        "no_dinner": "No social event for this tournament."
     },
     "users": {
         "title": "Users",

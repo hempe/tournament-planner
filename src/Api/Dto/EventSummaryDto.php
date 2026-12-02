@@ -28,10 +28,12 @@ final readonly class EventSummaryDto
         public ?int $cartsAvailable,
         /** Null when the flavour has no descriptions (the admin list uses it for the bulk edit). */
         public ?string $description,
+        /** The linked dinner (admin tournament list only; null elsewhere or without one). */
+        public ?int $socialEventId = null,
     ) {
     }
 
-    public static function fromEvent(Event $event): self
+    public static function fromEvent(Event $event, ?int $socialEventId = null): self
     {
         return new self(
             $event->id,
@@ -47,6 +49,7 @@ final readonly class EventSummaryDto
             $event->carts,
             $event->cartsAvailable,
             Flavor::enabled('description') ? $event->description : null,
+            $socialEventId,
         );
     }
 }

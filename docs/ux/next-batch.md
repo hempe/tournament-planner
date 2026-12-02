@@ -34,7 +34,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C4 bulk description panel | ⏳ | |
 | C5 admin list status chips + filters (variant B) | ✅ | chips + "51 / 80", filter chips with counts, selection bar at the bottom on phones |
 | C6 registrations list (variant B) | ✅ | name + comment, short time right (full date as tooltip), waitlist place numbers, one "Ändern" → comment, cart, "Aus dem Turnier entfernen" in the row |
-| C7 dinner reachable from the admin list | ⏳ | |
+| C7 dinner reachable from the admin list | ✅ | blue "Gesellschaftlicher Anlass" chip under the tournament name (API: `socialEventId` in the admin list); "no dinner yet" box with "Neuer gesellschaftlicher Anlass" on the tournament admin page |
 | C8 menu/table repeater | ✖ | no seating order, no complaints |
 | C9 user list | ⏳ | |
 | C10 "Speichern" in the user form | ✅ | `a2f049f` |

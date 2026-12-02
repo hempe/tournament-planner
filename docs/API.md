@@ -147,7 +147,7 @@ generator skips it; the UI links to the URL directly.
 
 | Route | Body | Returns | Notes / errors |
 |---|---|---|---|
-| `GET /` | – | `EventSummaryDto[]` | all events by date |
+| `GET /` | – | `EventSummaryDto[]` | all events by date; `socialEventId` = the linked dinner (null without one or when the `socialEvents` feature is off) |
 | `POST /` | `EventRequest` | `EventAdminDto` | 422 (name, date, capacity >= 1, `carts` empty or a whole number >= 0) |
 | `PUT /description` | `BulkDescriptionRequest` | `EventSummaryDto[]` | `description` feature; sets the description of all `eventIds` in one statement (empty = remove); 422 `fields.eventIds` when empty or when one id is unknown (then nothing changes); returns the whole list |
 | `GET /{id}/admin` | – | `EventAdminDto` | 404 `events.not_found` |

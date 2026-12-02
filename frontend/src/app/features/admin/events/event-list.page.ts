@@ -81,6 +81,17 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
                   <td class="block text-xs text-muted-foreground sm:table-cell sm:py-2.5 sm:pr-2 sm:pl-4 sm:text-sm sm:whitespace-nowrap">{{ formatDate(e.date) }}</td>
                   <td class="block font-medium sm:table-cell sm:px-2 sm:py-2.5">
                     <a class="hover:underline" [routerLink]="['/events', e.id, 'admin']" (click)="$event.stopPropagation()">{{ e.name }}</a>
+                    <!-- The linked dinner, one tap away (C7) -->
+                    @if (e.socialEventId !== null) {
+                      <a
+                        data-dinner-link
+                        class="mt-1 flex w-fit items-center gap-1 rounded-full bg-[var(--social-light)] px-2.5 pt-[0.3em] pb-0.5 text-xs font-semibold text-[var(--social)] hover:underline"
+                        [routerLink]="['/social-events', e.socialEventId, 'admin']"
+                        (click)="$event.stopPropagation()"
+                      >
+                        {{ 'events.dinner' | t }}
+                      </a>
+                    }
                   </td>
                   <td data-occupancy class="inline text-sm tabular-nums sm:table-cell sm:px-2 sm:py-2.5 sm:text-right sm:whitespace-nowrap">
                     {{ e.joined }} / {{ e.capacity }}

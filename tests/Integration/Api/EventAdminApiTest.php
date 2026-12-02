@@ -94,6 +94,30 @@ class EventAdminApiTest extends IntegrationTestCase
         $this->assertSame(['Past', 'Also early', 'Early', 'Late'], array_column($list, 'name'));
     }
 
+    public function testListLinksTheDinnerOfATournament(): void
+    {
+        $withDinner = DB::$events->add('Cup', '2099-06-01', 20);
+        DB::$events->add('Plain', '2099-06-02', 20);
+        $dinner = DB::$socialEvents->add('Dinner', '2099-06-01', $withDinner);
+        $this->admin();
+
+        $list = array_column($this->json('GET', '/api/events')->json(), 'socialEventId', 'name');
+
+        $this->assertSame(['Cup' => $dinner, 'Plain' => null], $list);
+    }
+
+    public function testListHasNoDinnerLinksWhenTheFlavourHasNoSocialEvents(): void
+    {
+        $withDinner = DB::$events->add('Cup', '2099-06-01', 20);
+        DB::$socialEvents->add('Dinner', '2099-06-01', $withDinner);
+        \TP\Core\Flavor::override(['socialEvents' => false]);
+        $this->admin();
+
+        $list = $this->json('GET', '/api/events')->json();
+
+        $this->assertNull($list[0]['socialEventId']);
+    }
+
     public function testCreateWithMixedFalseAndNoOptionalFields(): void
     {
         $this->admin();

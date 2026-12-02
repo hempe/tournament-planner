@@ -200,7 +200,9 @@
         "delete_event_hint": "Elimina el torneo con todas las inscripciones e invitados. No se puede deshacer.",
         "change": "Cambiar",
         "remove_registration": "Quitar del torneo",
-        "filter_all_days": "Todos los días"
+        "filter_all_days": "Todos los días",
+        "dinner": "Evento social",
+        "no_dinner": "No hay evento social para este torneo."
     },
     "users": {
         "title": "Usuarios",

@@ -19,7 +19,7 @@ function guest(id: number, firstName: string, male: boolean): AdminGuestDto {
 
 function dto(over: Partial<EventAdminDto> = {}, eventOver: Partial<EventAdminDto['event']> = {}): EventAdminDto {
   return {
-    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, ...eventOver },
+    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, ...eventOver },
     mixed: false,
     description: 'Beschreibung X',
     priceMembers: 'CHF 50',
@@ -63,7 +63,7 @@ describe('EventAdminPage', () => {
       nav: { back: 'Zurück' },
       validation: { required: 'Das Feld :field ist erforderlich.' },
       events: {
-        cart: 'Cart', carts: 'Carts', carts_available: ':available von :total frei', take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', change: 'Ändern', remove_registration: 'Aus dem Turnier entfernen',
+        cart: 'Cart', carts: 'Carts', carts_available: ':available von :total frei', take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', no_dinner: 'Kein gesellschaftlicher Anlass zu diesem Turnier.', change: 'Ändern', remove_registration: 'Aus dem Turnier entfernen',
         name: 'Name', date: 'Datum', max_participants: 'Max. Teilnehmer', play_together: 'Gemischt', description: 'Beschreibung',
         price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste', registration_close: 'Anmeldeschluss', save: 'Speichern',
         lock: 'Sperren', unlock: 'Entsperren', lock_confirm: 'Termin sperren?', unlock_confirm: 'Termin entsperren?',
@@ -116,6 +116,13 @@ describe('EventAdminPage', () => {
     };
     return { fixture, el, group, row, buttonIn, iconIn, addMember, click, type, pick };
   }
+
+  it('without a dinner a clear box offers to create one for this tournament', async () => {
+    const { el } = await render();
+
+    expect(el.querySelector('[data-no-dinner]')?.textContent).toContain('Kein gesellschaftlicher Anlass');
+    expect(el.querySelector('[data-no-dinner] a')?.getAttribute('href')).toBe('/social-events/new?tournamentId=3');
+  });
 
   it('layout: adding a member before the registrations, the form collapsed, deleting only in its own section at the end', async () => {
     const { el } = await render();

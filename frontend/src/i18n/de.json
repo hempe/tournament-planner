@@ -200,7 +200,9 @@
         "delete_event_hint": "Löscht das Turnier mit allen Anmeldungen und Gästen. Das lässt sich nicht rückgängig machen.",
         "change": "Ändern",
         "remove_registration": "Aus dem Turnier entfernen",
-        "filter_all_days": "Alle Tage"
+        "filter_all_days": "Alle Tage",
+        "dinner": "Gesellschaftlicher Anlass",
+        "no_dinner": "Kein gesellschaftlicher Anlass zu diesem Turnier."
     },
     "users": {
         "title": "Benutzer",

@@ -40,10 +40,12 @@ use TP\Core\HttpStatus;
 use TP\Core\Request;
 use TP\Core\Response;
 use TP\Core\ValidationRule;
+use TP\Core\Flavor;
 use TP\Core\Validator;
 use TP\Middleware\AdminMiddleware;
 use TP\Middleware\CsrfMiddleware;
 use TP\Models\DB;
+use TP\Models\Event;
 use TP\Models\User;
 use TP\Services\CartRules;
 use TP\Services\EventExport;
@@ -60,7 +62,19 @@ final class EventAdminController
     #[Returns(EventSummaryDto::class, list: true)]
     public function index(Request $request): Response
     {
-        return Response::json(array_map(EventSummaryDto::fromEvent(...), DB::$events->all()));
+        // The linked dinner per tournament, so the list can link to it (C7)
+        $dinners = [];
+        if (Flavor::enabled('socialEvents')) {
+            foreach (DB::$socialEvents->all() as $social) {
+                if ($social->tournamentId !== null) {
+                    $dinners[$social->tournamentId] = $social->id;
+                }
+            }
+        }
+        return Response::json(array_map(
+            fn(Event $event) => EventSummaryDto::fromEvent($event, $dinners[$event->id] ?? null),
+            DB::$events->all(),
+        ));
     }
 
     #[Post('')]
@@ -114,7 +128,19 @@ final class EventAdminController
         $description = trim($request->getString('description'));
         DB::$events->setDescriptions($ids, $description === '' ? null : $description);
 
-        return Response::json(array_map(EventSummaryDto::fromEvent(...), DB::$events->all()));
+        // The linked dinner per tournament, so the list can link to it (C7)
+        $dinners = [];
+        if (Flavor::enabled('socialEvents')) {
+            foreach (DB::$socialEvents->all() as $social) {
+                if ($social->tournamentId !== null) {
+                    $dinners[$social->tournamentId] = $social->id;
+                }
+            }
+        }
+        return Response::json(array_map(
+            fn(Event $event) => EventSummaryDto::fromEvent($event, $dinners[$event->id] ?? null),
+            DB::$events->all(),
+        ));
     }
 
     #[Get('/{id}/admin')]

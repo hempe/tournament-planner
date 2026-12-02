@@ -169,6 +169,7 @@ export interface EventSummaryDto {
   carts: number | null;
   cartsAvailable: number | null;
   description: string | null;
+  socialEventId: number | null;
 }
 
 export interface EventUpdateRequest {
