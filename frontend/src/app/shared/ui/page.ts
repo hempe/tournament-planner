@@ -36,7 +36,7 @@ export class Page {
     <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex min-w-0 flex-col gap-1">
         @if (subtitle()) {
-          <p data-subtitle class="text-sm text-muted-foreground">{{ subtitle() }}</p>
+          <p data-subtitle class="text-base text-muted-foreground">{{ subtitle() }}</p>
         }
         <h1 class="text-2xl leading-tight font-semibold break-words">{{ title() }}</h1>
         <ng-content select="[meta]" />

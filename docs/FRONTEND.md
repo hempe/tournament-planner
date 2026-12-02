@@ -185,7 +185,8 @@ the current state is – "Turnier/Anlass abmelden" while locked ("Du bist weiter
 hint), "Cart reservieren" / "Ich brauche ein Cart" with no cart left. "Kommentar speichern" only appears after a
 change. Only the sub-second busy state uses real `disabled`.
 
-Sizes are for members who are mostly 60+: buttons, inputs and selects are 44 px high with 16 px text (`size="sm"`
+Sizes are for members who are mostly 60+: text in cards is 16 px (`hlmCard` base, card titles 18 px; 14 px only for
+secondary meta like timestamps and hints), buttons, inputs and selects are 44 px high with 16 px text (`size="sm"`
 buttons 40 px, `icon` 44 px, `icon-sm` 40 px), the back link too. Member screens use labelled buttons, never
 icon-only actions, visible labels above fields (not placeholders only), and no silently disabled submit buttons.
 Button placement: on phones action buttons are full width and stacked (main action on top); from `sm` up they sit
