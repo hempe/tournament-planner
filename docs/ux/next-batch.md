@@ -1,0 +1,97 @@
+# UX backlog – next batch
+
+Living list of UX work for the member app (most members are 60+) and the admin screens. Each item says what is
+wrong, why it matters and what to do. Screenshots of the state on 2026-12-02 (after commit `1403fab`) are in
+[`2026-12-02/`](2026-12-02/) – `anon-*` logged out, `member-*`, `admin-*`, each `-phone` (iPhone 13) and
+`-desktop` (1280 px). They were taken against an anonymised copy of the dev database (all names made up), long
+pages are cut off at the bottom.
+
+Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **P3** = polish.
+
+## A. Carried over (open points from the last round)
+
+| # | Prio | Item |
+|---|---|---|
+| A1 | P2 | **Desktop button placement on the other screens.** Only the social-event page was changed to "actions on the right" on desktop. Check and align: tournament page (`event-detail`), guest registration (tournament + social event), event form, bulk create, description panel in the event list, guest edit, social-event form, user form. Rule (docs/FRONTEND.md): row actions on the row's line, form buttons bottom-right with the main action last. |
+| A2 | P1 | **Desktop body text is ~14 px, buttons 16 px.** Labels, list rows, participant names, table cells are `text-sm` on desktop (see `member-event-registered-desktop.jpg`, `admin-event-list-desktop.jpg`). Raise the base to 16 px (also fixes buttons looking bigger than the text around them); keep 14 px only for secondary meta (timestamps). |
+
+## B. Member screens (new findings)
+
+| # | Prio | Item | Screenshot |
+|---|---|---|---|
+| B1 | P1 | **Own registrations are the least visible cards in the calendar.** "Angemeldet" cards are pale green with a small dark icon, while open tournaments are saturated green with a big "+" tile. A member scanning the month should see *their* dates first. Make registered cards strong (e.g. dark green / white text, filled user-check kept as is) and open ones calmer (white card, green accent + "Anmelden"). Keep the filled user-check icon (members complained about outline). | `member-calendar-phone.jpg` |
+| B2 | P1 | **No clear "you are registered" statement on the tournament page.** Only a small "Angemeldet" pill under the title. Add a status line at the top of "Deine Anmeldung": ✓ "Du bist angemeldet" / "Du stehst auf der Warteliste (Platz 3)". | `member-event-registered-phone.jpg` |
+| B3 | P2 | **Own name in the participant list is hard to find** (very light green row, 50+ names). Stronger highlight plus "(Du)" after the name; optionally show it first. | same |
+| B4 | P2 | **Capacity is not shown to members on the tournament page** ("Angemeldet (51)" but not "von 80"). Show "51 von 80 Plätzen belegt" near the title or in the details card. | same |
+| B5 | P2 | **Table choice without occupancy.** The table select only says "Tisch 1 … Tisch 5"; full tables are disabled without saying so. Options like "Tisch 1 – 2 Plätze frei" / "Tisch 2 – voll". The participant list could be grouped by table with "Tisch 1 (9/10)" headers instead of a two-column table with the number repeated. | `member-social-phone.jpg` |
+| B6 | P2 | **Login page shows the "Mitglieder Anmeldung" button in the green bar** although the user is already on the login page – three times the same words on one screen. Hide the bar button on `/login`. | `anon-login-phone.jpg` |
+| B7 | P2 | **Login help for forgotten passwords** is missing. A short line "Passwort vergessen? Bitte im Sekretariat melden" (flavour text) and a show/hide toggle for the password field (typing errors are a typical 60+ problem). | same |
+| B8 | P3 | **Guest form details:** "Anrede" select starts empty (no "Bitte wählen"), "eMail" should be "E-Mail", Handicap has no format hint ("z. B. 24,5"). | `anon-guest-registration-phone.jpg` |
+| B9 | P3 | **"Heute" button in the calendar** to jump back to the current month after paging. | `member-calendar-*.jpg` |
+| B10 | P3 | **ALL-CAPS tournament names and descriptions** (data from the old app) are harder to read. Option: display names in title case via CSS is not possible for German; better ask the admins to write normal case, and let the bulk description panel help (see C4). | all |
+
+## C. Admin screens
+
+| # | Prio | Item | Screenshot |
+|---|---|---|---|
+| C1 | P1 | **Lock and delete icons side by side in every row** of the event list, icon-only, 40 px. The lock shows an *open* lock even on a locked tournament (row 5 Dec), so it is unclear whether the icon is the state or the action. Replace with a labelled "Sperren"/"Entsperren" state chip in its own column and move "Löschen" to the event admin page only (it is already there). | `admin-event-list-desktop.jpg` |
+| C2 | P1 | **Event admin page: the edit form comes first, the registrations far below** (form ≈ 700 px; "Mitglied hinzufügen" after 54 rows). Admins mostly manage registrations. Put registrations (with "Mitglied hinzufügen" on top) first, the tournament form collapsed ("Turnier bearbeiten ▸") or on a second tab. Same for the social-event admin page. | `admin-event-admin-*.jpg`, `admin-social-admin-desktop.jpg` |
+| C3 | P1 | **"Löschen" next to "Sperren"/"Exportieren" in the page header.** One slip deletes a tournament (with a confirm, but still). Move "Löschen" to the end of the page in a "Gefahrenzone" section. | same |
+| C4 | P2 | **Bulk description panel:** selected tournaments are listed as grey run-on text; selected rows are not highlighted in the table; on a long list the panel is far away from the checkboxes. Highlight selected rows, list the selection as chips with an ✕ each, and make the selection bar sticky at the bottom of the screen while something is selected. | `admin-event-list-bulk-description-desktop.jpg` |
+| C5 | P2 | **Full / waitlist not visible at a glance** in the event list (32 / 32 / 8 are plain numbers). Show a small occupancy bar or a "Voll" / "Warteliste 8" chip. | `admin-event-list-desktop.jpg` |
+| C6 | P2 | **Registration timestamp on every row** ("Sonntag, 22. November 2026 um 17:07") is noise; show it only on hover/tap or as a short "22.11." Keep the comment, which matters. | `admin-event-admin-desktop.jpg` |
+| C7 | P2 | **Social events are not reachable from the admin list** – only via the tournament's admin page ("Neuer gesellschaftlicher Anlass" button floating between two cards). Show the linked dinner as a sub-row/chip in the event list and as a proper card on the event admin page. | `admin-event-admin-desktop.jpg` |
+| C8 | P2 | **Menus and tables as comma-separated text** ("10, 10, 10, 10, 8"). Error-prone; replace with a small repeater (one row per menu / per table with capacity, "+ Tisch"). Also show a seating overview: "Tisch 1 9/10, Tisch 2 7/10 …". | `admin-social-admin-desktop.jpg` |
+| C9 | P2 | **User list:** 333 rows without paging or alphabet jump, edit + trash icons per row (trash = one tap from deleting a member). Move delete into the user edit page ("Gefahrenzone"), make the whole row clickable to edit, add A–Z jump or paging. The red "!" name-conflict marker is cryptic – use a "Doppelter Name" chip. | `admin-user-list-desktop.jpg` |
+| C10 | P3 | **Inconsistent verbs:** user form "Aktualisieren", other forms "Speichern"; "Bearbeiten" as a subtitle above the name. Use "Speichern" everywhere. | `admin-user-edit-phone.jpg` |
+| C11 | P3 | **Native date/time inputs** follow the browser language (screenshots show `mm/dd/yyyy` from the test browser); on German devices they show `TT.MM.JJJJ`. Fine functionally; a German-formatted picker would look consistent. | `admin-bulk-create-desktop.jpg` |
+| C12 | P3 | **"Gemischt" checkbox** is a 16 px native checkbox with 14 px text (event form, bulk create) – same treatment as the cart checkbox (24 px box, 44 px row). | `admin-event-new-*.jpg` |
+
+## D. From "functional" to "nice app" – what makes it look cheap
+
+The UX is now solid; the *look* still reads like a website form tool. What separates it from an app people
+enjoy opening:
+
+1. **One loud colour for everything.** The lime green is the top bar, every open tournament card, every primary
+   button and the selected tab. When everything shouts, nothing stands out (B1 is a symptom). An app uses the brand
+   colour sparingly – app bar or accents – on calm neutral surfaces, plus a small palette of tints (green 50/100/700)
+   for states. The blue of social events next to lime clashes; a muted teal or the green's dark tone would fit.
+2. **Website header instead of an app shell.** Logo + two-line club name in a white band under a coloured bar is the
+   2010 club-website pattern. App pattern: one compact bar (small logo, page title, account) – and on phones a
+   bottom tab bar for the 2–3 main places ("Kalender", "Meine Anmeldungen", admins: "Verwaltung"). Thumbs reach the
+   bottom; 60+ users know this from WhatsApp and banking apps.
+3. **Card-in-card and grey borders everywhere.** Every section is a bordered card on a white page, lists inside have
+   their own borders. Apps use whitespace, a slightly tinted page background (already on desktop) with white cards
+   and *one* soft shadow level instead of outlines.
+4. **Typography without hierarchy.** Title 22 px, everything else 14–16 px, many grey labels in the same size. A
+   clear scale (e.g. 28/20/16/14), bolder titles, tabular numbers for counts, sentence case instead of ALL CAPS.
+5. **Lists are plain text.** 50 names in a column look like a printout. Initials avatars (coloured circle "HM"),
+   your own row marked, groups with sticky headers (Herren / Damen / Gäste, or per table) make it feel alive.
+6. **No imagery or personality.** A golf club has course photos. A hero photo on the start page (and per tournament
+   type), the club crest as app icon/splash, and friendly empty states ("Noch keine Anmeldungen – sei die/der
+   Erste!") with an icon instead of grey text.
+7. **No motion.** Pages swap instantly with a spinner in between. Angular view transitions (fade/slide between list
+   and detail), skeleton placeholders while loading, pressed states on cards, a small check animation after
+   "Angemeldet" – subtle motion is what makes an app feel finished.
+8. **Status as tiny pills.** Apps show the important state big: a "Deine nächsten Termine" strip at the top of the
+   start page ("Do 3.12. Damen- und Herrentag – angemeldet ✓"), a status banner on the detail page (B2).
+9. **Mixed icon sets.** Lucide outline + Phosphor fill (+ native select arrows / date pickers). Pick one family with
+   outline *and* fill variants (Phosphor has both) and keep the registered user-check filled.
+10. **Footer "GOLF EL FARO · dev"** and the empty white area at the bottom of every phone page (150 px bottom padding)
+    look unfinished; the version belongs in a small "Über" line or the account menu.
+
+Concept screenshots for D (calendar and tournament page, phone) are in `2026-12-02/concept-*.png` once made –
+they are mock-ups, not implemented.
+
+## Suggested order
+
+1. P1 quick wins: B1, B2, C1, C3, A2 (one batch, visible to everyone).
+2. Admin restructuring: C2, C4, C5, C7, C9.
+3. Visual refresh (D1–D5, D8) as its own branch with before/after screenshots for the club.
+4. Polish: the P3 items, D6, D7, D9, D10.
+
+## How the screenshots were made
+
+`frontend/scripts/ux-screenshots.mjs` logs in as a member and an admin and saves all screens for phone and
+desktop. It needs the Angular dev server on :4200 and an API on :5001 against a scratch database
+(copy of the dev DB with anonymised names; see the comment at the top of the script).
