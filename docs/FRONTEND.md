@@ -93,6 +93,8 @@ with labelled "Gast ändern" / "Gast abmelden" buttons; while a guest is edited 
 Every change on this page (register, change, guest add/change/remove, unregister) confirms with a toast.
 `app-social-choice-fields` with `[labelled]="true"` shows visible "Menü *" / "Tisch" labels and a menu error.
 
+Participant lists: the tournament page shows "x von y Plätzen belegt" (plus "n auf der Warteliste") under the heading; the dinner page groups participants by table ("Tisch 1 · 9 von 10 Plätzen", "Kein Wunsch" last). Table selects say "Tisch 1 – 2 Plätze frei" / "Tisch 2 – voll" / "Tisch 3 – dein Platz" (`social-events/table-option.ts`); E2E picks tables with `selectTable(select, number)`.
+
 On the tournament page the participant list shows each comment under the name when the API sends one (admins
 and the "Kommentare lesen" role, in normal text size). Roles are set on the user edit page in the "Berechtigungen"
 card: admin and "Kommentare lesen" each with the current state spelled out and a labelled button (no comment-role
@@ -161,6 +163,7 @@ Use these instead of hand-rolled markup so pages look the same:
 | `<app-page-header [title] [subtitle]>` | page heading: optional date line above the `h1`, badges in a `<div meta>` child, any other content becomes the right-aligned actions (use `size="sm"` buttons) |
 | `<app-back-link [link] [queryParams]>` | "‹ Zurück" above the heading, flush with the content's left edge (desktop only); on phones it sets the top bar's "‹ Zurück" instead |
 | `<span appBadge variant="primary\|secondary\|outline\|social" size="sm\|lg">` | status pills: `lg` (28 px, filled icon) for a state under an admin page title ("Gesperrt"), default `sm` for labels in list rows ("Admin", "Gast", "Cart"); `primary` is the pale calendar green |
+| `<app-you-chip />` | "Du" chip after the member's own name in participant lists (row also highlighted in the calendar "registered" colour) |
 | `<app-locked-notice messageKey="…">` | "Anmeldung geschlossen …" with the filled lock in a muted box. While an event is locked, member pages show this notice and the own choice/comment as plain text – no disabled field or unregister button (older members took a disabled "abmelden" for done) |
 | `<app-registration-status [state] [tone]>` | the member's own state as heading of the "Deine Anmeldung" card: filled icon in a round field + "Du bist angemeldet" / "Du stehst auf der Warteliste" (`tone="social"` in dinner blue). When registered, that card comes right after the title (details card `order-1`) |
 | `<app-load-error [error]="r.error()" (retry)="r.reload()" notFoundKey="…" [showHome]>` | failed data load: message + "Nochmal versuchen" (not for 404/401/403); use it for every `resource()` error state |

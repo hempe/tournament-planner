@@ -61,7 +61,7 @@ describe('EventDetailPage', () => {
         unregister: 'Turnier abmelden', save: 'Speichern', save_comment: 'Kommentar speichern', edit: 'Bearbeiten', comment: 'Kommentar',
         description: 'Beschreibung', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
         registration_close: 'Anmeldeschluss', locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden',
-        participants: 'Teilnehmer', your_registration: 'Deine Anmeldung', your_comment: 'Dein Kommentar', no_participants: 'Noch keine Anmeldungen.',
+        participants: 'Teilnehmer', you: 'Du', capacity_taken: ':joined von :capacity Plätzen belegt', waitlist_count: '1 auf der Warteliste|:count auf der Warteliste', your_registration: 'Deine Anmeldung', your_comment: 'Dein Kommentar', no_participants: 'Noch keine Anmeldungen.',
         status_registered: 'Du bist angemeldet', status_waitlist: 'Du stehst auf der Warteliste',
         carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr',
         take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Du hast ein Cart reserviert.', no_cart_reserved: 'Du hast kein Cart reserviert.',
@@ -101,7 +101,10 @@ describe('EventDetailPage', () => {
     expect(groups[0].querySelector('ul')?.textContent).toContain('Anna');
     expect(groups[1].querySelector('ul')?.textContent).toContain('Ben');
     expect(groups[2].querySelector('ul')?.textContent).toContain('Gus Guest');
-    expect(Array.from(el.querySelectorAll('[data-own]')).map((li) => li.textContent?.trim())).toEqual(['Ben']);
+    // own row: stronger highlight plus a "Du" chip
+    expect(Array.from(el.querySelectorAll('[data-own]')).map((li) => li.textContent?.trim())).toEqual(['Ben Du']);
+    expect(el.querySelector('[data-own] [data-you]')?.textContent?.trim()).toBe('Du');
+    expect(el.querySelectorAll('[data-you]')).toHaveLength(1);
   });
 
   it('shows comments under the names when the API sends them (admins and the "Kommentare lesen" role)', async () => {
@@ -120,7 +123,7 @@ describe('EventDetailPage', () => {
     expect(groups[0].querySelector('[data-comment]')?.textContent).toBe('Bringe Schläger mit');
     expect(groups[1].querySelector('[data-comment]')).toBeNull();
     expect(groups[2].querySelector('[data-comment]')?.textContent).toBe('Vegetarier');
-    expect(el.querySelector('[data-own]')?.textContent?.trim()).toBe('Ben');
+    expect(el.querySelector('[data-own]')?.textContent?.trim()).toBe('Ben Du');
   });
 
   it('without comments from the API no comment lines are shown', async () => {
@@ -345,7 +348,7 @@ describe('EventDetailPage', () => {
 
     const names = Array.from(el.querySelectorAll('[data-participant-group] li')).map((li) => li.textContent?.trim());
     expect(names).toContain('Anna · HCP 12.4');
-    expect(names).toContain('Ben');
+    expect(names).toContain('Ben Du');
   });
 
   it('waitlist: the card says so; registered members see their card before the details', async () => {
@@ -359,5 +362,15 @@ describe('EventDetailPage', () => {
     ({ el } = await render());
     expect(el.querySelector('[data-status]')).toBeNull();
     expect(el.querySelector('section[hlmCard]:not([data-registration])')?.className).not.toContain('order-1');
+  });
+
+  it('members see how full it is: "x von y Plätzen belegt", plus the waitlist when there is one', async () => {
+    api.get.mockResolvedValue(detail({}, { capacity: 80, joined: 51, waitlist: 0 }));
+    let { el } = await render();
+    expect(el.querySelector('[data-capacity]')?.textContent?.trim()).toBe('51 von 80 Plätzen belegt');
+
+    api.get.mockResolvedValue(detail({}, { capacity: 32, joined: 32, waitlist: 8 }));
+    ({ el } = await render());
+    expect(el.querySelector('[data-capacity]')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('32 von 32 Plätzen belegt · 8 auf der Warteliste');
   });
 });

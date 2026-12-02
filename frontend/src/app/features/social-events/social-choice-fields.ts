@@ -5,6 +5,7 @@ import { MenuDto, TableDto } from '../../core/api/generated';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { SELECT_CLASSES } from '../../shared/forms/select';
+import { tableOptionLabel } from './table-option';
 
 /**
  * Menu and table selects (admin registrations inline, members' guests with `labelled`).
@@ -55,7 +56,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
           <option value="">{{ 'social_events.libero' | t }}</option>
           @for (tbl of tables(); track tbl.id) {
             <option [value]="tbl.id" [selected]="String(tbl.id) === tableId()" [disabled]="tbl.available === 0 && tbl.id !== ownTableId()">
-              {{ tableLabel(tbl.number) }}
+              {{ tableOption(tbl) }}
             </option>
           }
         </select>
@@ -82,7 +83,7 @@ export class SocialChoiceFields {
   protected readonly selectClasses = computed(() => hlm(SELECT_CLASSES, this.labelled() ? '' : 'sm:w-auto sm:min-w-36'));
   protected readonly String = String;
 
-  protected tableLabel(number: number): string {
-    return this.i18n.t('social_events.table_number', { number });
+  protected tableOption(table: TableDto): string {
+    return tableOptionLabel(this.i18n, table, this.ownTableId());
   }
 }

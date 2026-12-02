@@ -169,7 +169,10 @@
         "cart_returned": "Buggy devuelto",
         "status_registered": "Estás inscrito",
         "status_waitlist": "Estás en la lista de espera",
-        "your_comment": "Tu comentario"
+        "your_comment": "Tu comentario",
+        "you": "Tú",
+        "capacity_taken": ":joined de :capacity plazas ocupadas",
+        "waitlist_count": "1 en la lista de espera|:count en la lista de espera"
     },
     "users": {
         "title": "Usuarios",
@@ -401,7 +404,11 @@
         "guest_change_saved": "Cambio para :name guardado",
         "guest_removed": ":name ha sido dado de baja",
         "register_success": "Inscripción realizada",
-        "unregister_success": "Inscripción cancelada"
+        "unregister_success": "Inscripción cancelada",
+        "table_option_free": "Mesa :number – 1 plaza libre|Mesa :number – :count plazas libres",
+        "table_option_full": "Mesa :number – completa",
+        "table_option_own": "Mesa :number – tu plaza",
+        "table_group": "Mesa :number · :taken de :capacity plazas"
     },
     "time": {
         "just_now": "Justo ahora",

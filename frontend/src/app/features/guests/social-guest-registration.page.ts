@@ -8,7 +8,8 @@ import { HlmInputImports } from '@ui/input';
 import { HlmLabelImports } from '@ui/label';
 import { HlmSpinner } from '@ui/spinner';
 import { ApiClient, ApiError } from '../../core/api/api-client';
-import { socialEventsApi } from '../../core/api/generated';
+import { TableDto, socialEventsApi } from '../../core/api/generated';
+import { tableOptionLabel } from '../social-events/table-option';
 import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
 import { formatDate } from '../../core/format/dates';
@@ -84,7 +85,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
                     <option value="">{{ 'social_events.libero' | t }}</option>
                     @for (tbl of d.tables; track tbl.id) {
                       <option [value]="tbl.id" [disabled]="tbl.available === 0">
-                        {{ 'social_events.table_number' | t: { number: tbl.number } }}
+                        {{ tableOption(tbl) }}
                       </option>
                     }
                   </select>
@@ -122,6 +123,10 @@ export class SocialGuestRegistrationPage {
   private readonly router = inject(Router);
   private readonly notify = inject(Notify);
   private readonly i18n = inject(I18n);
+
+  protected tableOption(table: TableDto): string {
+    return tableOptionLabel(this.i18n, table);
+  }
   protected readonly selectClasses = SELECT_CLASSES;
 
   protected readonly info = resource({

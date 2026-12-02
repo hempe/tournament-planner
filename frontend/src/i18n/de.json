@@ -169,7 +169,10 @@
         "cart_returned": "Cart zurückgegeben",
         "status_registered": "Du bist angemeldet",
         "status_waitlist": "Du stehst auf der Warteliste",
-        "your_comment": "Dein Kommentar"
+        "your_comment": "Dein Kommentar",
+        "you": "Du",
+        "capacity_taken": ":joined von :capacity Plätzen belegt",
+        "waitlist_count": "1 auf der Warteliste|:count auf der Warteliste"
     },
     "users": {
         "title": "Benutzer",
@@ -401,7 +404,11 @@
         "guest_change_saved": "Änderung für :name gespeichert",
         "guest_removed": ":name ist abgemeldet",
         "register_success": "Erfolgreich angemeldet",
-        "unregister_success": "Erfolgreich abgemeldet"
+        "unregister_success": "Erfolgreich abgemeldet",
+        "table_option_free": "Tisch :number – 1 Platz frei|Tisch :number – :count Plätze frei",
+        "table_option_full": "Tisch :number – voll",
+        "table_option_own": "Tisch :number – dein Platz",
+        "table_group": "Tisch :number · :taken von :capacity Plätzen"
     },
     "time": {
         "just_now": "Gerade eben",

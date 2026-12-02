@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { confirmDialog, login, resetDatabase, toast, USERS } from './support';
+import { confirmDialog, login, resetDatabase, toast, USERS, selectTable } from './support';
 
 test.beforeEach(async ({ page }) => {
   resetDatabase();
@@ -28,7 +28,7 @@ test('registering for a tournament with a dinner offers the dinner and registers
   await expect(page).toHaveURL(/\/social-events\/1\?from=event$/);
 
   await page.getByLabel('Menü').selectOption({ label: 'Fisch' });
-  await page.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Tisch 2' });
+  await selectTable(page.getByLabel('Tisch', { exact: true }), 2);
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);
 
@@ -105,7 +105,7 @@ test('a member brings a guest to the dinner, removes them, and unregistering rem
   const guest = card.locator('[data-guest]');
   await expect(guest).toContainText('Kein Wunsch');
   await guest.getByRole('button', { name: 'Gast ändern' }).click();
-  await guest.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Tisch 1' });
+  await selectTable(guest.getByLabel('Tisch', { exact: true }), 1);
   await guest.getByRole('button', { name: 'Speichern' }).click();
   await expect(toast(page, 'Änderung für Maria Muster gespeichert')).toBeVisible();
   await expect(guest).toContainText('Tisch 1');

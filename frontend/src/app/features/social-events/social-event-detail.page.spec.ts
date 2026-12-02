@@ -76,7 +76,8 @@ describe('SocialEventDetailPage', () => {
         register_confirm: 'Anmelden?', locked_message: 'Anmeldung geschlossen.', full: 'Ausgebucht',
         select_menu: 'Menü auswählen', participants: 'Teilnehmer', edit: 'Bearbeiten', description: 'Beschreibung',
         registration_close: 'Anmeldeschluss', not_found: 'Anlass nicht gefunden', invalid_menu: 'Ungültige Menüauswahl.',
-        name: 'Name', change: 'Ändern', save: 'Speichern', invalid_table: 'Ungültige Tischauswahl.',
+        name: 'Name', change: 'Ändern', table_group: 'Tisch :number · :taken von :capacity Plätzen',
+        table_option_free: 'Tisch :number – 1 Platz frei|Tisch :number – :count Plätze frei', table_option_full: 'Tisch :number – voll', table_option_own: 'Tisch :number – dein Platz', save: 'Speichern', invalid_table: 'Ungültige Tischauswahl.',
         add_guest: 'Gast hinzufügen', your_guests: 'Deine Gäste', remove_guest: 'Gast abmelden', remove_guest_confirm: ':name abmelden?',
         unregister_with_guests_confirm: 'Abmelden? Gäste (:names) auch.', change_guest: 'Gast ändern',
         change_choice: 'Menü / Tisch ändern', change_menu: 'Menü ändern', change_table: 'Tisch ändern',
@@ -84,7 +85,7 @@ describe('SocialEventDetailPage', () => {
       },
       actions: { cancel: 'Abbrechen' },
       guests: { first_name: 'Vorname', last_name: 'Nachname' },
-      events: { your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.', status_registered: 'Du bist angemeldet' },
+      events: { you: 'Du', your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.', status_registered: 'Du bist angemeldet' },
     });
   });
 
@@ -150,15 +151,29 @@ describe('SocialEventDetailPage', () => {
     expect(el.querySelector('form')).not.toBeNull();
   });
 
-  it('participants: table number or libero per row, count in the heading, own row highlighted', async () => {
+  it('participants: grouped by table with seats taken, "Kein Wunsch" last, own name with a "Du" chip', async () => {
     const { el } = await render();
-    const rows = Array.from(el.querySelectorAll('[data-participants] tbody tr')).map((tr) =>
-      Array.from(tr.querySelectorAll('td')).map((td) => td.textContent?.trim()),
-    );
+    const groups = Array.from(el.querySelectorAll('[data-participants] [data-table-group]')).map((g) => [
+      g.querySelector('h3')?.textContent?.trim(),
+      Array.from(g.querySelectorAll('li')).map((li) => li.textContent?.replace(/\s+/g, ' ').trim()),
+    ]);
 
     expect(el.querySelector('[data-participants] h2')?.textContent).toContain('Teilnehmer (2)');
-    expect(rows).toEqual([['1', 'Anna'], ['Kein Wunsch', 'Ben']]);
-    expect(el.querySelector('[data-participants] tr[data-own]')?.textContent).toContain('Anna');
+    expect(groups).toEqual([
+      ['Tisch 1 · 2 von 4 Plätzen', ['AnnaDu']],
+      ['Kein Wunsch', ['Ben']],
+    ]);
+    expect(el.querySelector('[data-participants] li[data-own] [data-you]')).not.toBeNull();
+  });
+
+  it('table options say how many seats are free, full ones say "voll", the own table "dein Platz"', async () => {
+    api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true }));
+    const { fixture, button, select } = await render();
+    const labels = () => Array.from(select('table').options).map((o) => o.textContent?.trim());
+
+    button('Menü / Tisch ändern')!.click();
+    await fixture.whenStable();
+    expect(labels()).toEqual(['Kein Wunsch', 'Tisch 1 – 2 Plätze frei', 'Tisch 2 – dein Platz']);
   });
 
   it('registered: the status heads the card, menu and table are label/value pairs', async () => {

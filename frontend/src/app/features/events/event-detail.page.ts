@@ -15,6 +15,8 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
 import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
+import { YouChip } from '../../shared/ui/you-chip';
+import { ChoicePipe } from '../../core/i18n/choice.pipe';
 import { DetailList } from '../../shared/ui/detail-list';
 import { Page, PageHeader } from '../../shared/ui/page';
 import { SocialEventRow } from '../social-events/social-event-row';
@@ -32,6 +34,8 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
     TranslatePipe,
     BackLink,
     RegistrationStatus,
+    YouChip,
+    ChoicePipe,
     LockedNotice,
     DetailList,
     Page,
@@ -177,7 +181,13 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
         }
 
         <section hlmCard data-participants [class.order-1]="registered()">
-          <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.participants' | t }}</h2></div>
+          <div hlmCardHeader>
+            <h2 hlmCardTitle>{{ 'events.participants' | t }}</h2>
+            <!-- How full it is, for members too (B4) -->
+            <p data-capacity class="text-muted-foreground">
+              {{ 'events.capacity_taken' | t: { joined: d.event.joined, capacity: d.event.capacity } }}@if (d.event.waitlist > 0) { · {{ 'events.waitlist_count' | tc: d.event.waitlist }} }
+            </p>
+          </div>
           <div hlmCardContent class="flex flex-col gap-4">
             @for (g of participantGroups(); track g.key) {
               @if (g.entries.length > 0) {
@@ -186,10 +196,13 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   <ul class="gap-x-6 sm:columns-2">
                     @for (e of g.entries; track $index) {
                       <li
-                        class="-mx-2 break-inside-avoid rounded-md px-2 py-0.5 data-own:bg-primary/10 data-own:font-medium"
+                        class="-mx-2 break-inside-avoid rounded-md px-2 py-1 data-own:bg-[var(--primary-light)] data-own:font-semibold"
                         [attr.data-own]="isOwn(e.name) ? '' : null"
                       >
                         {{ e.name }}
+                        @if (isOwn(e.name)) {
+                          <app-you-chip class="ml-1" />
+                        }
                         @if (e.comment) {
                           <span data-comment class="block text-sm font-normal break-words text-muted-foreground">{{ e.comment }}</span>
                         }

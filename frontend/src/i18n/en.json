@@ -169,7 +169,10 @@
         "cart_returned": "Cart given back",
         "status_registered": "You are registered",
         "status_waitlist": "You are on the waiting list",
-        "your_comment": "Your comment"
+        "your_comment": "Your comment",
+        "you": "You",
+        "capacity_taken": ":joined of :capacity places taken",
+        "waitlist_count": "1 on the waiting list|:count on the waiting list"
     },
     "users": {
         "title": "Users",
@@ -401,7 +404,11 @@
         "guest_change_saved": "Change for :name saved",
         "guest_removed": ":name has been removed",
         "register_success": "Successfully registered",
-        "unregister_success": "Successfully unregistered"
+        "unregister_success": "Successfully unregistered",
+        "table_option_free": "Table :number – 1 seat free|Table :number – :count seats free",
+        "table_option_full": "Table :number – full",
+        "table_option_own": "Table :number – your seat",
+        "table_group": "Table :number · :taken of :capacity seats"
     },
     "time": {
         "just_now": "Just now",

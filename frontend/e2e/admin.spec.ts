@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { confirmDialog, login, resetDatabase, toast, USERS } from './support';
+import { confirmDialog, login, resetDatabase, toast, USERS, selectTable } from './support';
 
 test.beforeEach(async ({ page }) => {
   resetDatabase();
@@ -127,7 +127,7 @@ test('add a member to a dinner with menu and table, then change a registration',
   await add.getByLabel('Mitglied suchen').fill('olga');
   await add.locator('[data-match]').first().click();
   await add.getByLabel('Menü').selectOption({ label: 'Fisch' });
-  await add.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Tisch 2' });
+  await selectTable(add.getByLabel('Tisch', { exact: true }), 2);
   await add.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);
   await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();

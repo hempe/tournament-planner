@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 const root = join(__dirname, '..', '..');
 
@@ -47,4 +47,10 @@ export const VERSION_2 = 'e2e-2';
 /** Merges a build's dist/ into the running site, like uploading it to the server. */
 export function deploy(distDir: '.dist-v1' | '.dist-v2'): void {
   execSync(`bash e2e/stack.sh deploy e2e/${distDir}`, { cwd: root, stdio: 'pipe' });
+}
+
+/** Picks "Tisch <number>" in a table select – the options also say how many seats are free ("Tisch 2 – 4 Plätze frei"). */
+export async function selectTable(select: Locator, number: number): Promise<void> {
+  const value = await select.locator('option', { hasText: new RegExp(`^\\s*Tisch ${number}\\b`) }).getAttribute('value');
+  await select.selectOption(value!);
 }

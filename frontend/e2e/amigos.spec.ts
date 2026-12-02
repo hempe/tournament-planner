@@ -31,7 +31,8 @@ test('login with "Lastname Firstname"; handicap shown in the participant list', 
   await login(page, MEMBER_BY_NAME);
   await joinWaitlist(page);
 
-  await expect(waitlist(page)).toHaveText(['Max Muster · HCP 12.4']);
+  // own row: name (with handicap) followed by the "Du" chip
+  await expect(waitlist(page)).toHaveText([/^\s*Max Muster · HCP 12\.4\s*Du\s*$/]);
 });
 
 test('the waitlist is ordered by priority, not by registration time', async ({ page }) => {
@@ -42,7 +43,7 @@ test('the waitlist is ordered by priority, not by registration time', async ({ p
   await login(page, USERS.other); // priority 1000, registers later
   await joinWaitlist(page);
 
-  await expect(waitlist(page)).toHaveText(['Olga Other', 'Max Muster · HCP 12.4']);
+  await expect(waitlist(page)).toHaveText([/^\s*Olga Other\s*Du\s*$/, 'Max Muster · HCP 12.4']);
 });
 
 test('locked tournament shows the Amigos text', async ({ page }) => {

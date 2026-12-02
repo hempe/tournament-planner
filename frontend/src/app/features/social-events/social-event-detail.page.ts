@@ -20,9 +20,11 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 import { BackLink } from '../../shared/ui/back-link';
 import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
+import { YouChip } from '../../shared/ui/you-chip';
 import { DetailList } from '../../shared/ui/detail-list';
 import { Page, PageHeader } from '../../shared/ui/page';
 import { SocialChoiceFields } from './social-choice-fields';
+import { tableOptionLabel } from './table-option';
 
 @Component({
   selector: 'app-social-event-detail-page',
@@ -38,6 +40,7 @@ import { SocialChoiceFields } from './social-choice-fields';
     TranslatePipe,
     BackLink,
     RegistrationStatus,
+    YouChip,
     LockedNotice,
     DetailList,
     Page,
@@ -287,24 +290,27 @@ import { SocialChoiceFields } from './social-choice-fields';
             @if (d.participants.length === 0) {
               <p class="text-muted-foreground">{{ 'events.no_participants' | t }}</p>
             } @else {
-              <table class="-mx-2 w-[calc(100%+1rem)] text-left">
-                <thead>
-                  <tr class="border-b text-xs text-muted-foreground">
-                    <th class="w-28 px-2 pb-1.5 font-medium sm:w-40">{{ 'social_events.table' | t }}</th>
-                    <th class="px-2 pb-1.5 font-medium">{{ 'social_events.name' | t }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (p of d.participants; track $index) {
-                    <tr class="border-b last:border-b-0 data-own:bg-primary/10 data-own:font-medium" [attr.data-own]="p.name === ownName() ? '' : null">
-                      <td class="px-2 py-1.5 align-top" [class.text-muted-foreground]="p.tableNumber === null">
-                        {{ p.tableNumber ?? ('social_events.libero' | t) }}
-                      </td>
-                      <td class="px-2 py-1.5 align-top">{{ p.name }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              <!-- Grouped by table ("Tisch 1 · 9 von 10 Plätzen"), "Kein Wunsch" last; the own row marked with "Du" -->
+              <div class="flex flex-col gap-4">
+                @for (g of tableGroups(); track g.key) {
+                  <div data-table-group>
+                    <h3 class="mb-1 text-sm font-medium text-muted-foreground">{{ g.label }}</h3>
+                    <ul>
+                      @for (name of g.names; track $index) {
+                        <li
+                          class="-mx-2 flex items-center gap-2 rounded-md px-2 py-1 data-own:bg-[var(--social-light)] data-own:font-semibold"
+                          [attr.data-own]="name === ownName() ? '' : null"
+                        >
+                          <span class="pt-[0.2em]">{{ name }}</span>
+                          @if (name === ownName()) {
+                            <app-you-chip />
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </div>
             }
           </div>
         </section>
@@ -339,6 +345,27 @@ export class SocialEventDetailPage {
 
   /** The logged-in member's own row is highlighted in the participant list. */
   protected readonly ownName = computed(() => this.session.user()?.displayName ?? null);
+  /** Participants per table (by number, with seats taken / capacity), then "Kein Wunsch". */
+  protected readonly tableGroups = computed(() => {
+    const d = this.current();
+    if (!d) {
+      return [];
+    }
+    const groups: { key: string; label: string; names: string[] }[] = [];
+    for (const table of [...d.tables].sort((x, y) => x.number - y.number)) {
+      const names = d.participants.filter((p) => p.tableNumber === table.number).map((p) => p.name);
+      if (names.length > 0) {
+        const label = this.i18n.t('social_events.table_group', { number: table.number, taken: table.capacity - table.available, capacity: table.capacity });
+        groups.push({ key: `t${table.id}`, label, names });
+      }
+    }
+    const known = new Set(d.tables.map((t) => t.number));
+    const rest = d.participants.filter((p) => p.tableNumber === null || !known.has(p.tableNumber)).map((p) => p.name);
+    if (rest.length > 0) {
+      groups.push({ key: 'libero', label: this.i18n.t('social_events.libero'), names: rest });
+    }
+    return groups;
+  });
   private readonly current = computed(() => (this.detail.hasValue() ? this.detail.value() : undefined));
   protected readonly busy = signal(false);
   /** The member is changing their existing registration (same form, PATCH instead of POST). */
@@ -405,7 +432,7 @@ export class SocialEventDetailPage {
   }
 
   protected tableOption(table: TableDto): string {
-    return this.tableLabel(table.number);
+    return tableOptionLabel(this.i18n, table, this.ownTableId());
   }
 
   private fromTournament(d: SocialEventDetailDto): boolean {
