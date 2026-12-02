@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: #fff; padding: 24px; width: 860px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  p.lead { color: var(--ink2); font-size: 15px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .col h2 { font-size: 17px; margin-bottom: 4px; }
+  .col .ratio { font-size: 14px; color: var(--ink2); margin-bottom: 10px; }
+  .phone { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; }
+  .bar { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; color: #fff; font-size: 18px; font-weight: 600; border-radius: 0; background: none; overflow: visible; }
+  .bar .lo { border: 2px solid rgba(255,255,255,.8); border-radius: 8px; padding: 6px 12px 3px; }
+  .inner { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .btn { height: 44px; border-radius: 8px; font-size: 16px; }
+  .tabs { display: flex; gap: 18px; justify-content: center; font-size: 16px; padding: 4px 0 0; }
+  .tabs span { padding-bottom: 6px; border-bottom: 2px solid transparent; }
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+  .c { border-radius: 8px; padding: 9px 10px 7px; font-size: 15px; position: relative; }
+  .c b { display: block; font-weight: 500; }
+  .c small { font-size: 13px; }
+  .c.open { background: #87b723; color: #fff; }
+  .c.reg { background: #d4e1af; color: #1d2418; }
+  .keep { font-size: 13px; color: var(--ink2); font-style: italic; }
+  .sim { filter: blur(1.1px) contrast(.62) brightness(1.08); }
+  .rowlabel { grid-column: 1 / -1; font-size: 16px; font-weight: 600; margin-top: 18px; }
+  /* current */
+  .now .bar { background: #87b723; } .now .btn { background: #87b723; color: #fff; }
+  .now .tabs .on { color: #87b723; border-color: #87b723; }
+  /* proposal */
+  .new .bar { background: #4f7410; } .new .btn { background: #4f7410; color: #fff; }
+  .new .tabs .on { color: #4f7410; border-color: #4f7410; }
+</style></head><body>
+<h1 class="t">A3 – Kontrast der Club-Farbe</h1>
+<p class="lead t">Links heute, rechts der Vorschlag: gleiche Grünfamilie, nur dunkler für alles mit Schrift. Die Kalender-Karten bleiben in beiden Varianten unverändert.</p>
+<div class="grid">
+  <div class="rowlabel t">Normal gesehen</div>
+  <div class="col now"><h2 class="t">Heute: #87b723</h2><div class="ratio t">Weiss auf Grün 2,4 : 1 (nötig 4,5 : 1)</div>
+    <div class="phone"><div class="bar"><span class="t">‹ Zurück</span><span class="lo t">Logout</span></div>
+      <div class="inner"><div class="tabs"><span class="t">Startseite</span><span class="on t">Anlässe</span><span class="t">Benutzer</span></div>
+        <button class="btn t">Anmelden</button>
+        <div class="cards"><div class="c reg t"><b>DAMEN UND HERRENTAG</b><small>Angemeldet</small></div><div class="c open t"><b>GEMISCHTES TURNIER</b><small>18 Plätze frei</small></div></div>
+        <div class="keep t">Kalender-Karten: bleiben</div></div></div></div>
+  <div class="col new"><h2 class="t">Vorschlag: #4f7410</h2><div class="ratio t">Weiss auf Grün 5,5 : 1</div>
+    <div class="phone"><div class="bar"><span class="t">‹ Zurück</span><span class="lo t">Logout</span></div>
+      <div class="inner"><div class="tabs"><span class="t">Startseite</span><span class="on t">Anlässe</span><span class="t">Benutzer</span></div>
+        <button class="btn t">Anmelden</button>
+        <div class="cards"><div class="c reg t"><b>DAMEN UND HERRENTAG</b><small>Angemeldet</small></div><div class="c open t"><b>GEMISCHTES TURNIER</b><small>18 Plätze frei</small></div></div>
+        <div class="keep t">Kalender-Karten: bleiben</div></div></div></div>
+
+  <div class="rowlabel t">Ungefähr so mit nachlassender Sehkraft (leicht unscharf, weniger Kontrast)</div>
+  <div class="col now sim"><div class="phone"><div class="bar"><span class="t">‹ Zurück</span><span class="lo t">Logout</span></div>
+      <div class="inner"><div class="tabs"><span class="t">Startseite</span><span class="on t">Anlässe</span><span class="t">Benutzer</span></div>
+        <button class="btn t">Anmelden</button>
+        <div class="cards"><div class="c reg t"><b>DAMEN UND HERRENTAG</b><small>Angemeldet</small></div><div class="c open t"><b>GEMISCHTES TURNIER</b><small>18 Plätze frei</small></div></div></div></div></div>
+  <div class="col new sim"><div class="phone"><div class="bar"><span class="t">‹ Zurück</span><span class="lo t">Logout</span></div>
+      <div class="inner"><div class="tabs"><span class="t">Startseite</span><span class="on t">Anlässe</span><span class="t">Benutzer</span></div>
+        <button class="btn t">Anmelden</button>
+        <div class="cards"><div class="c reg t"><b>DAMEN UND HERRENTAG</b><small>Angemeldet</small></div><div class="c open t"><b>GEMISCHTES TURNIER</b><small>18 Plätze frei</small></div></div></div></div></div>
+</div>
+</body></html>

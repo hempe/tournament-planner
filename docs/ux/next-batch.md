@@ -8,6 +8,31 @@ pages are cut off at the bottom.
 
 Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **P3** = polish.
 
+## Decisions (review with the product owner, 2026-12-02)
+
+| Item | Decision |
+|---|---|
+| A1, A2 | **Do.** |
+| A3 | **Example made** – [`concept-a3-contrast.jpg`](2026-12-02/concept-a3-contrast.jpg) (today vs darker green, normal and with simulated age-related vision). Decide after looking at it. The calendar cards are excluded either way. |
+| B1 | **No.** Members are used to the calendar colours (pale green = registered, strong green = open) and complained when only the registered icon changed. Calendar card colours and the filled registered icons stay. |
+| B2 | **Do, as part of a new design** (status card on the tournament page); colours may follow later. |
+| B3, B4, B5, B6, B8, B9 | **Do.** |
+| B7 | **Do, simplified:** members cannot change their password – username and password are printed on their member card (like Swiss golf apps). The login page gets a short hint "Benutzername und Passwort stehen auf deiner Mitgliedskarte" (flavour text) plus a show/hide toggle; no "forgot password" flow. |
+| B10 | **Organisational:** the product owner asks the admin to stop writing in ALL CAPS. |
+| C1 | **Do, variant:** the list shows states only (chip "Gesperrt"/"Offen"); locking/unlocking happens on the event admin (edit) page. |
+| C2 | **Do.** |
+| C3 | **Do, like C1:** no delete in the header next to "Sperren". Delete on the edit page in a separate section, and/or as a bulk action: select with the existing checkboxes, "Löschen" in the selection bar on top of the list (next to "Beschreibung ändern"). |
+| C4 | **Do.** |
+| C5 | **Needs mock-ups** (ideas for showing full / waitlist in the admin list). |
+| C6 | **Needs mock-ups and discussion:** compare the old app with the new one (e.g. timestamp as a column). |
+| C7 | **Do.** |
+| C8 | **No.** There is no seating order, and admins have not complained about the comma lists. |
+| C9, C10, C12 | **Do.** |
+| C11 | **No.** Native date pickers follow the browser language, which is right for a multilingual site (the `mm/dd/yyyy` in the screenshots came from the English test browser). |
+| D2 (tabs) | "Kalender" and "Meine Termine" are right (admins: plus "Verwaltung"); **no "Profil" tab** – members cannot edit their profile or password. |
+| Concept start page | **Not as drawn:** keep the calendar colours and icons. "Deine nächsten Termine", date tiles, "Heute" and the tab bar can still be proposed on top of today's card colours. |
+| Concept tournament page | **Agreed** as direction. |
+
 ## A. Carried over (open points from the last round)
 
 | # | Prio | Item | Screenshot |
@@ -94,7 +119,7 @@ Compare with `member-calendar-phone.jpg` and `member-event-registered-phone.jpg`
 
 - **Darker club green for everything with text** (A3), lime only for progress bars and accents.
 - **Compact app bar** with crest and initials avatar (account menu: name, Logout); **bottom tab bar** "Kalender /
-  Meine Termine / Profil" (admins get "Verwaltung").
+  Meine Termine" (admins get "Verwaltung"). The "Profil" tab in the drawing is dropped (see decisions).
 - **"Deine nächsten Termine"** strip at the top – own registrations and dinner seat at a glance (B1).
 - **Calendar rows:** big day number + weekday, white cards with an occupancy bar, own registration with a green
   edge and "Du bist angemeldet" (filled user-check kept), one clear "+ Anmelden" per open tournament, full ones
@@ -106,9 +131,10 @@ Compare with `member-calendar-phone.jpg` and `member-event-registered-phone.jpg`
 
 ## Suggested order
 
-1. P1 quick wins: A3 (contrast), A2, B1, B2, C1, C3 (one batch, visible to everyone).
-2. Admin restructuring: C2, C4, C5, C7, C9.
-3. Visual refresh (D1–D5, D8) as its own branch with before/after screenshots for the club.
+1. Quick wins: A1, A2, B3–B9, C1, C3, C10, C12 (A3 once decided).
+2. Admin restructuring: C2, C4, C7, C9; C5 and C6 after their mock-ups.
+3. Visual refresh (tournament page as in the concept incl. B2, D3–D5, D8) as its own branch with before/after
+   screenshots for the club – calendar card colours and icons unchanged.
 4. Polish: the P3 items, D6, D7, D9, D10.
 
 ## How the screenshots were made
