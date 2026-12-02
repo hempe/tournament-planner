@@ -215,7 +215,7 @@ describe('CalendarPage', () => {
     // colours of the previous site: light = registered, dark = open, grey = not open
     expect(card('Registriert').getAttribute('data-state')).toBe('registered');
     expect(card('Offen').getAttribute('data-state')).toBe('open');
-    expect(card('Offen').className).toContain('bg-primary');
+    expect(card('Offen').className).toContain('bg-[var(--calendar-open)]');
     expect(card('Gesperrt').getAttribute('data-state')).toBe('closed');
     expect(card('Gesperrt').className).toContain('bg-muted');
   });

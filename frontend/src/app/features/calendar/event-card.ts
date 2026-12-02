@@ -130,7 +130,7 @@ export class EventCard {
       case 'waitlist':
         return 'bg-[var(--primary-light)] text-foreground';
       case 'open':
-        return 'bg-primary text-primary-foreground';
+        return 'bg-[var(--calendar-open)] text-primary-foreground';
       default:
         return 'bg-muted text-muted-foreground';
     }

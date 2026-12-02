@@ -7,7 +7,9 @@
 :root {
   --font-sans: 'Hind Guntur', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --foreground: #333333;
-  --primary: #87b723;
+  /* Darker club green for everything that carries text (bar, buttons, tabs, links): white on it is 5.5:1.
+     The website lime #87b723 (white on it only 2.4:1) stays for the calendar cards and the focus ring. */
+  --primary: #4f7410;
   --primary-foreground: #ffffff;
   --ring: #87b723;
   --destructive: #b6334d;
@@ -20,8 +22,10 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Calendar state colours of the previous site: light = registered, dark = open for registration */
+/* Calendar state colours of the previous site: light = registered, strong lime = open for registration.
+   Members are used to them – they do not follow --primary. */
 :root {
+  --calendar-open: #87b723;
   --primary-light: #d4e1af;
   --social-light: #cce0f5;
   --social-foreground: #ffffff;

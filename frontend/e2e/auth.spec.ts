@@ -63,5 +63,11 @@ test('branding header: green account bar above the logo and club name', async ({
   expect(loginBox.y + loginBox.height).toBeLessThanOrEqual(logoBox.y);
   expect(loginBox.x + loginBox.width).toBeGreaterThan(viewport.width - 40);
   const barColour = await login.evaluate((el) => getComputedStyle(el.closest('.bg-primary')!).backgroundColor);
-  expect(barColour).toBe('rgb(135, 183, 35)');
+  // Darker club green for the bar (white text 5.5:1) ...
+  expect(barColour).toBe('rgb(79, 116, 16)');
+  // ... while open tournaments in the calendar keep the website lime members are used to
+  await page.goto('/?month=2099-06');
+  const openCard = page.locator('[data-card][data-state="open"]:visible').first();
+  await expect(openCard).toBeVisible();
+  expect(await openCard.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(135, 183, 35)');
 });

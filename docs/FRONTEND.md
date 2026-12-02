@@ -104,6 +104,10 @@ Anmeldung", a boxed "Du hast (k)ein Cart reserviert." line with a reserve/return
 while open — separate from the comment's "Kommentar speichern"; the admin page has a cart toggle per registration and a cart checkbox for "Mitglied
 hinzufügen". The tournament form has the optional "Carts" field (empty = none offered).
 
+Colours: El Faro's `--primary` is the darker club green `#4f7410` (white text 5.5:1; the website lime `#87b723`
+gives only 2.4:1). Open tournaments in the calendar (cards, legend, month dots) use `--calendar-open`, pinned to the
+lime in the El Faro theme because members are used to it; other flavours default it to `--primary`.
+
 Icons: Lucide (outline) everywhere, except the status icons on the calendar cards (registered, waitlist, locked) and
 the lock in the admin tournament list, which use filled Phosphor icons (`@ng-icons/phosphor-icons/fill`); the
 register action on the cards stays outline. "Registered" is the filled user-check (`phosphorUserCheckFill`) on

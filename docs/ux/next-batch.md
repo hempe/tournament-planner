@@ -13,7 +13,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | Item | Decision |
 |---|---|
 | A1, A2 | **Do.** |
-| A3 | **Do (decided after the example):** darker green for everything that carries text – neither white nor black reads well on the lime. Calendar cards excluded. Previously: **Example made** – [`concept-a3-contrast.jpg`](2026-12-02/concept-a3-contrast.jpg) (today vs darker green, normal and with simulated age-related vision). Decide after looking at it. The calendar cards are excluded either way. |
+| A3 | **Done for El Faro** (`--primary` #4f7410, calendar cards pinned to the lime via `--calendar-open`); Amigos' #029062 is 4.06 : 1 – optional, their brand. **Decided after the example:** darker green for everything that carries text – neither white nor black reads well on the lime. Calendar cards excluded. Previously: **Example made** – [`concept-a3-contrast.jpg`](2026-12-02/concept-a3-contrast.jpg) (today vs darker green, normal and with simulated age-related vision). Decide after looking at it. The calendar cards are excluded either way. |
 | B1 | **No.** Members are used to the calendar colours (pale green = registered, strong green = open) and complained when only the registered icon changed. Calendar card colours and the filled registered icons stay. |
 | B2 | **Do, as part of a new design** (status card on the tournament page); colours may follow later. |
 | B3, B4, B5, B6, B8, B9 | **Do.** |
@@ -31,7 +31,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C11 | **No.** Native date pickers follow the browser language, which is right for a multilingual site (the `mm/dd/yyyy` in the screenshots came from the English test browser). |
 | D2 (tabs) | "Kalender" and "Meine Termine" are right (admins: plus "Verwaltung"); **no "Profil" tab** – members cannot edit their profile or password. |
 | Concept start page | **Not as drawn:** keep the calendar colours and icons. "Deine nächsten Termine", date tiles, "Heute" and the tab bar can still be proposed on top of today's card colours. |
-| Concept tournament page | **Agreed** as direction. |
+| Concept tournament page | **Agreed** as direction – keep the header band with the **faded club crest** behind the title (product owner liked it). |
 
 ## A. Carried over (open points from the last round)
 

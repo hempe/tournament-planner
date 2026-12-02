@@ -199,7 +199,7 @@ function isoToday(): string {
                     <!-- guests can't be registered (they use the guest form), so no "registered" hint for them -->
                     <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-[var(--primary-light)]"></span>{{ 'calendar.legend_registered' | t }}</li>
                   }
-                  <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-primary"></span>{{ 'calendar.legend_open' | t }}</li>
+                  <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-[var(--calendar-open)]"></span>{{ 'calendar.legend_open' | t }}</li>
                   <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-muted-foreground/30"></span>{{ 'calendar.legend_closed' | t }}</li>
                   @if (session.loggedIn()) {
                     <li class="flex items-center gap-2"><span class="size-3 rounded-sm bg-[var(--social)]"></span>{{ 'calendar.legend_social' | t }}</li>
@@ -326,7 +326,7 @@ export class CalendarPage {
             name: e.name,
             link: ['/events', String(e.id)],
             statusKey: e.userState === 'waitlist' ? 'events.on_waitlist' : 'events.registered',
-            dot: 'bg-primary',
+            dot: 'bg-[var(--calendar-open)]',
           });
         }
       }
@@ -351,9 +351,9 @@ export class CalendarPage {
       }
       const e = item.event;
       if (e.userState !== 'none') {
-        return 'bg-[var(--primary-light)] ring-1 ring-primary';
+        return 'bg-[var(--primary-light)] ring-1 ring-[var(--calendar-open)]';
       }
-      return e.isLocked || day < this.today ? 'bg-muted-foreground/40' : 'bg-primary';
+      return e.isLocked || day < this.today ? 'bg-muted-foreground/40' : 'bg-[var(--calendar-open)]';
     });
   }
 
