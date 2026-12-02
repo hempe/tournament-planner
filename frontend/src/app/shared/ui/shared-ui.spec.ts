@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
+import { BackTarget } from '../../core/layout/back-target';
 import { BackLink } from './back-link';
 import { Badge } from './badge';
 import { DetailList } from './detail-list';
@@ -42,6 +43,26 @@ describe('shared UI', () => {
     expect(link.textContent?.trim()).toBe('Zurück');
     expect(link.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideChevronLeft');
     expect(link.className).toContain('-ml-1');
+  });
+
+  it('back link: registers its target for the top bar and clears it when the page goes away', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const back = TestBed.inject(BackTarget);
+    const first = TestBed.createComponent(BackLink);
+    first.componentRef.setInput('link', ['/events', 3]);
+    first.componentRef.setInput('queryParams', { month: '2099-06' });
+    await first.whenStable();
+    expect(back.current()).toEqual({ link: ['/events', 3], queryParams: { month: '2099-06' } });
+
+    // navigating: the next page's link registers before the old one is destroyed
+    const next = TestBed.createComponent(BackLink);
+    next.componentRef.setInput('link', '/users');
+    await next.whenStable();
+    first.destroy();
+    expect(back.current()).toEqual({ link: '/users', queryParams: null });
+
+    next.destroy();
+    expect(back.current()).toBeNull();
   });
 
   it('page header: subtitle above the h1, meta content and actions', async () => {

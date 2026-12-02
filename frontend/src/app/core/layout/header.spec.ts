@@ -5,6 +5,7 @@ import { UserDto } from '../api/generated';
 import { SessionStore } from '../auth/session.store';
 import { Notify } from '../feedback/notify';
 import { I18n } from '../i18n/i18n';
+import { BackTarget } from './back-target';
 import { Header } from './header';
 
 describe('Header', () => {
@@ -27,7 +28,7 @@ describe('Header', () => {
     });
     TestBed.inject(I18n).use('de', {
       app: { name: 'GOLF EL FARO', club_name_line1: 'CLUB DEPORTIVO DE GOLF', club_name_line2: 'EL FARO DE MASPALOMAS' },
-      nav: { home: 'Startseite', events: 'Anlässe', users: 'Benutzer', logout: 'Logout' },
+      nav: { home: 'Startseite', events: 'Anlässe', users: 'Benutzer', logout: 'Logout', back: 'Zurück' },
       auth: { login: 'Mitglieder Anmeldung', logout_success: 'Erfolgreich ausgeloggt' },
     });
   });
@@ -99,5 +100,39 @@ describe('Header', () => {
     await fixture.whenStable();
 
     expect(session.logout).toHaveBeenCalled();
+  });
+
+  it('top bar: "‹ Zurück" with the back target of the page; on sub-pages the member name gives way on phones', async () => {
+    user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
+    const back = TestBed.inject(BackTarget);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+
+    // start page: no back link, name always visible
+    expect(el.querySelector('[data-top-back]')).toBeNull();
+    expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(false);
+
+    const target = { link: '/', queryParams: { month: '2099-06' } };
+    back.set(target);
+    await fixture.whenStable();
+    const link = el.querySelector<HTMLAnchorElement>('[data-top-back]')!;
+    expect(link.textContent?.trim()).toBe('Zurück');
+    expect(link.getAttribute('href')).toBe('/?month=2099-06');
+    expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(true);
+
+    back.clear(target);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-top-back]')).toBeNull();
+  });
+
+  it('top bar: "Zurück" also for visitors, next to the login', async () => {
+    TestBed.inject(BackTarget).set({ link: ['/events', 3], queryParams: null });
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('[data-top-back]')?.getAttribute('href')).toBe('/events/3');
+    expect(el.querySelector('[data-login]')).not.toBeNull();
   });
 });

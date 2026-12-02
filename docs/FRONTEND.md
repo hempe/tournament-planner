@@ -115,7 +115,10 @@ date); tournaments whose current description differs are listed as a warning and
 
 Header: the green top bar is deliberately large (56/64 px, 18 px text) because most members are 60+; logged out it
 shows "Mitglieder Anmeldung" as a solid button in the inverse theme colours (`bg-primary-foreground text-primary`),
-logged in the name and an outlined logout button.
+logged in the name and an outlined logout button. On sub-pages the bar starts with "‹ Zurück" (an installed PWA has
+no browser back button); it leads to the same target as the page's `app-back-link`, which registers it with
+`BackTarget` (`core/layout/back-target.ts`) — the logical parent, not browser history. Next to it the member name is
+hidden on phones (below `sm`); below 360 px the login button uses 16 px text so it stays on one line.
 
 ## Rules
 
@@ -138,7 +141,7 @@ Use these instead of hand-rolled markup so pages look the same:
 |---|---|
 | `<div appPage width="wide\|medium\|narrow">` | page column: `wide` (max-w-5xl) for the calendar and admin lists, `medium` (max-w-3xl, default) for detail pages and forms, `narrow` for the login |
 | `<app-page-header [title] [subtitle]>` | page heading: optional date line above the `h1`, badges in a `<div meta>` child, any other content becomes the right-aligned actions (use `size="sm"` buttons) |
-| `<app-back-link [link] [queryParams]>` | "‹ Zurück" above the heading, flush with the content's left edge |
+| `<app-back-link [link] [queryParams]>` | "‹ Zurück" above the heading, flush with the content's left edge; also sets the top bar's "‹ Zurück" |
 | `<span appBadge variant="primary\|secondary\|outline\|social">` | status pills ("Angemeldet", "Admin", "Gast") |
 | `<app-load-error [error]="r.error()" (retry)="r.reload()" notFoundKey="…" [showHome]>` | failed data load: message + "Nochmal versuchen" (not for 404/401/403); use it for every `resource()` error state |
 | `<dl appDetailList><div><dt/><dd/></div></dl>` | label/value pairs: 10rem label column from `sm` up, stacked on phones |

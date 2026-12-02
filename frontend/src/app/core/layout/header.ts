@@ -1,25 +1,43 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideLogIn, lucideLogOut } from '@ng-icons/lucide';
+import { lucideChevronLeft, lucideLogIn, lucideLogOut } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { SessionStore } from '../auth/session.store';
 import { FLAVOR } from '../flavor/flavor';
 import { Notify } from '../feedback/notify';
+import { BackTarget } from './back-target';
 import { TranslatePipe } from '../i18n/translate.pipe';
 
 @Component({
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, NgIcon, HlmButtonImports, TranslatePipe],
-  providers: [provideIcons({ lucideLogIn, lucideLogOut })],
+  providers: [provideIcons({ lucideChevronLeft, lucideLogIn, lucideLogOut })],
   template: `
     <header class="border-b border-border bg-background">
       <!-- Green bar as on www.golfelfaro.es: account actions in white -->
       <div class="bg-primary text-primary-foreground">
         <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->
         <div class="flex h-14 items-center justify-end gap-2 px-[10px] text-lg md:h-16">
+          <!-- Same target as the page's "‹ Zurück" link; an installed PWA has no browser back button -->
+          @if (back.current(); as target) {
+            <a
+              data-top-back
+              [routerLink]="target.link"
+              [queryParams]="target.queryParams"
+              class="mr-auto -ml-1 flex shrink-0 items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
+            >
+              <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
+            </a>
+          }
           @if (session.loggedIn()) {
-            <span data-user-name class="max-w-[50vw] truncate pt-[0.3em] font-medium md:max-w-[20rem]">{{ session.user()?.displayName }}</span>
+            <!-- Next to "Zurück" there is no room for the name on phones: it gives way -->
+            <span
+              data-user-name
+              class="max-w-[50vw] truncate pt-[0.3em] font-medium md:max-w-[20rem]"
+              [class.max-sm:hidden]="back.current() !== null"
+              >{{ session.user()?.displayName }}</span
+            >
             <button
               type="button"
               data-logout
@@ -32,8 +50,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
             <a
               routerLink="/login"
               data-login
-              class="flex items-center gap-2 rounded-md bg-primary-foreground px-4 py-2 font-semibold text-primary shadow-sm hover:bg-primary-foreground/90 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
+              class="flex items-center gap-2 rounded-md bg-primary-foreground px-4 py-2 font-semibold whitespace-nowrap text-primary shadow-sm hover:bg-primary-foreground/90 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none max-[359px]:px-3 max-[359px]:text-base"
             >
+              <!-- Very narrow phones (320 px) with "Zurück" beside it: slightly smaller, so the label stays on one line -->
               <ng-icon name="lucideLogIn" size="22" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'auth.login' | t }}</span>
             </a>
           }
@@ -81,6 +100,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 export class Header {
   protected readonly session = inject(SessionStore);
   protected readonly flavor = inject(FLAVOR);
+  protected readonly back = inject(BackTarget);
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
 
