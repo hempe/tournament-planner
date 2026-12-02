@@ -102,7 +102,7 @@ describe('EventDetailPage', () => {
     expect(groups[1].querySelector('ul')?.textContent).toContain('Ben');
     expect(groups[2].querySelector('ul')?.textContent).toContain('Gus Guest');
     // own row: stronger highlight plus a "Du" chip
-    expect(Array.from(el.querySelectorAll('[data-own]')).map((li) => li.textContent?.trim())).toEqual(['Ben Du']);
+    expect(Array.from(el.querySelectorAll('[data-own] [data-name]')).map((n) => n.textContent?.trim())).toEqual(['Ben']);
     expect(el.querySelector('[data-own] [data-you]')?.textContent?.trim()).toBe('Du');
     expect(el.querySelectorAll('[data-you]')).toHaveLength(1);
   });
@@ -123,7 +123,7 @@ describe('EventDetailPage', () => {
     expect(groups[0].querySelector('[data-comment]')?.textContent).toBe('Bringe Schläger mit');
     expect(groups[1].querySelector('[data-comment]')).toBeNull();
     expect(groups[2].querySelector('[data-comment]')?.textContent).toBe('Vegetarier');
-    expect(el.querySelector('[data-own]')?.textContent?.trim()).toBe('Ben Du');
+    expect(el.querySelector('[data-own] [data-name]')?.textContent?.trim()).toBe('Ben');
   });
 
   it('without comments from the API no comment lines are shown', async () => {
@@ -346,9 +346,12 @@ describe('EventDetailPage', () => {
     );
     const { el } = await render();
 
-    const names = Array.from(el.querySelectorAll('[data-participant-group] li')).map((li) => li.textContent?.trim());
+    const names = Array.from(el.querySelectorAll('[data-participant-group] li [data-name]')).map((n) => n.textContent?.trim());
     expect(names).toContain('Anna · HCP 12.4');
-    expect(names).toContain('Ben Du');
+    expect(names).toContain('Ben');
+    // initials avatar in front of every name (decorative, hidden from screen readers)
+    expect(el.querySelector('[data-participant-group] li app-avatar')?.textContent?.trim()).toBe('A');
+    expect(el.querySelector('app-avatar')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('waitlist: the card says so; registered members see their card before the details', async () => {

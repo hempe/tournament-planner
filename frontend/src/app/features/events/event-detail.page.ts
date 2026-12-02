@@ -16,9 +16,11 @@ import { BackLink } from '../../shared/ui/back-link';
 import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
+import { Avatar } from '../../shared/ui/avatar';
 import { ChoicePipe } from '../../core/i18n/choice.pipe';
 import { DetailList } from '../../shared/ui/detail-list';
-import { Page, PageHeader } from '../../shared/ui/page';
+import { Page } from '../../shared/ui/page';
+import { Hero } from '../../shared/ui/hero';
 import { SocialEventRow } from '../social-events/social-event-row';
 import { RegistrationFlow } from './registration-flow';
 import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/checkbox';
@@ -35,11 +37,12 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
     BackLink,
     RegistrationStatus,
     YouChip,
+    Avatar,
     ChoicePipe,
     LockedNotice,
     DetailList,
     Page,
-    PageHeader,
+    Hero,
     SocialEventRow,
   ],
   template: `
@@ -47,11 +50,11 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
       @let d = detail.value();
       <div appPage>
         <app-back-link link="/" [queryParams]="{ month: d.event.date.slice(0, 7) }" />
-        <app-page-header [title]="d.event.name" [subtitle]="formatDate(d.event.date)">
+        <app-hero [title]="d.event.name" [subtitle]="formatDate(d.event.date)" [overlap]="registered()">
           @if (session.isAdmin()) {
-            <a hlmBtn variant="outline" size="sm" [routerLink]="['/events', d.event.id, 'admin']">{{ 'events.edit' | t }}</a>
+            <a hlmBtn variant="outline" size="sm" class="border-white/70 bg-white/10 text-white hover:bg-white/20 hover:text-white" [routerLink]="['/events', d.event.id, 'admin']">{{ 'events.edit' | t }}</a>
           }
-        </app-page-header>
+        </app-hero>
 
         @if (d.description || d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
           <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
@@ -91,7 +94,15 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
           </section>
         }
 
-        <section hlmCard data-registration>
+        <!-- Registered: the status card is pulled up into the header band (concept) -->
+        <section
+          hlmCard
+          data-registration
+          [class.relative]="registered()"
+          [class.mx-3]="registered()"
+          [class.-mt-14]="registered()"
+          [class.shadow-md]="registered()"
+        >
           @if (registered()) {
             <!-- The own state as the card heading (B2), not a small pill under the title -->
             <div hlmCardHeader><app-registration-status [state]="d.event.userState === 'waitlist' ? 'waitlist' : 'registered'" /></div>
@@ -187,6 +198,9 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
             <p data-capacity class="text-muted-foreground">
               {{ 'events.capacity_taken' | t: { joined: d.event.joined, capacity: d.event.capacity } }}@if (d.event.waitlist > 0) { · {{ 'events.waitlist_count' | tc: d.event.waitlist }} }
             </p>
+            <div data-capacity-bar class="mt-1 h-2 overflow-hidden rounded-full bg-[var(--primary-light)]" aria-hidden="true">
+              <div class="h-full rounded-full bg-primary" [style.width.%]="fill(d)"></div>
+            </div>
           </div>
           <div hlmCardContent class="flex flex-col gap-4">
             @for (g of participantGroups(); track g.key) {
@@ -196,16 +210,19 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   <ul class="gap-x-6 sm:columns-2">
                     @for (e of g.entries; track $index) {
                       <li
-                        class="-mx-2 break-inside-avoid rounded-md px-2 py-1 data-own:bg-[var(--primary-light)] data-own:font-semibold"
+                        class="-mx-2 flex break-inside-avoid items-center gap-3 rounded-md px-2 py-1.5 data-own:bg-[var(--primary-light)] data-own:font-semibold"
                         [attr.data-own]="isOwn(e.name) ? '' : null"
                       >
-                        {{ e.name }}
+                        <app-avatar [name]="e.name" />
+                        <div class="min-w-0 flex-1 pt-[0.2em]">
+                        <span data-name>{{ e.name }}</span>
                         @if (isOwn(e.name)) {
                           <app-you-chip class="ml-1" />
                         }
                         @if (e.comment) {
                           <span data-comment class="block text-sm font-normal break-words text-muted-foreground">{{ e.comment }}</span>
                         }
+                        </div>
                       </li>
                     }
                   </ul>
@@ -253,6 +270,11 @@ export class EventDetailPage {
   protected readonly changed = computed(() => this.comment() !== (this.current()?.myRegistration?.comment ?? ''));
   /** The logged-in member's own entry is highlighted in the participant list. */
   protected readonly ownName = computed(() => this.session.user()?.displayName ?? null);
+  /** Seats bar: share of the places taken (capped at 100 %). */
+  protected fill(d: EventDetailDto): number {
+    return d.event.capacity > 0 ? Math.min(100, Math.round((d.event.joined / d.event.capacity) * 100)) : 0;
+  }
+
   protected isOwn(label: string): boolean {
     const own = this.ownName();
     return own !== null && (label === own || label.startsWith(`${own} · `));

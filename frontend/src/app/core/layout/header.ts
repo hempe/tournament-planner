@@ -21,7 +21,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
            reachable on long pages (no hide-on-scroll; below dialogs and toasts) -->
       <div data-top-bar class="bg-primary text-primary-foreground max-sm:sticky max-sm:top-0 max-sm:z-40">
         <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->
-        <div class="flex h-14 items-center justify-end gap-2 px-[10px] text-lg md:h-16">
+        <div class="flex h-14 items-center justify-end gap-2 px-3 text-lg md:h-16">
           <!-- Phones only (app convention, an installed PWA has no browser back button); desktop keeps the page's own
                "‹ Zurück" next to the content. Same target as that link. -->
           @if (back.current(); as target) {
@@ -47,7 +47,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
             <button
               type="button"
               data-logout
-              class="flex items-center gap-2 rounded-md border-2 border-primary-foreground/80 px-3 py-1.5 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
+              class="flex h-10 items-center gap-2 rounded-full bg-primary-foreground/15 px-4 font-semibold hover:bg-primary-foreground/25 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
               (click)="logout()"
             >
               <ng-icon name="lucideLogOut" size="22" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.logout' | t }}</span>

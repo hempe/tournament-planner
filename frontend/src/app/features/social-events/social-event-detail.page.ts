@@ -23,7 +23,8 @@ import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
 import { DetailList } from '../../shared/ui/detail-list';
-import { Page, PageHeader } from '../../shared/ui/page';
+import { Page } from '../../shared/ui/page';
+import { Hero } from '../../shared/ui/hero';
 import { SocialChoiceFields } from './social-choice-fields';
 import { tableOptionLabel } from './table-option';
 
@@ -45,18 +46,18 @@ import { tableOptionLabel } from './table-option';
     LockedNotice,
     DetailList,
     Page,
-    PageHeader,
+    Hero,
   ],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
       <div appPage>
         <app-back-link [link]="backLink(d)" [queryParams]="backQueryParams(d)" />
-        <app-page-header [title]="d.event.name" [subtitle]="formatDate(d.event.date)">
+        <app-hero [title]="d.event.name" [subtitle]="formatDate(d.event.date)" tone="social" [overlap]="d.event.userRegistered">
           @if (session.isAdmin()) {
-            <a hlmBtn variant="outline" size="sm" [routerLink]="['/social-events', d.event.id, 'admin']">{{ 'social_events.edit' | t }}</a>
+            <a hlmBtn variant="outline" size="sm" class="border-white/70 bg-white/10 text-white hover:bg-white/20 hover:text-white" [routerLink]="['/social-events', d.event.id, 'admin']">{{ 'social_events.edit' | t }}</a>
           }
-        </app-page-header>
+        </app-hero>
 
         @if (d.description || d.registrationClose) {
           <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
@@ -78,7 +79,15 @@ import { tableOptionLabel } from './table-option';
           </section>
         }
 
-        <section hlmCard data-registration>
+        <!-- Registered: the status card is pulled up into the header band (concept) -->
+        <section
+          hlmCard
+          data-registration
+          [class.relative]="d.event.userRegistered"
+          [class.mx-3]="d.event.userRegistered"
+          [class.-mt-14]="d.event.userRegistered"
+          [class.shadow-md]="d.event.userRegistered"
+        >
           @if (d.event.userRegistered && d.myRegistration) {
             <div hlmCardHeader>
               @if (editing()) {

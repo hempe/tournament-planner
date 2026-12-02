@@ -40,7 +40,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C10 "Speichern" in the user form | ✅ | `a2f049f` |
 | C11 German date pickers | ✖ | browser language is right |
 | C12 larger checkboxes | ✅ | `a2f049f` |
-| Tournament page redesign (concept, faded crest) | ⏳ | after the batch |
+| Tournament page redesign (concept, faded crest) | ✅ | header band with faded crest (full width on phones), status card reaching into it, seats bar, initials avatars, soft Logout pill – also on the dinner page; info rows with icons and the fixed bottom action bar not done |
 | *Extra:* "Zurück" from a dinner opened via its tournament | ✅ | back to the tournament (`06e98fd`) |
 | *Extra:* "Zurück" while editing closes the editor; "Abbrechen" with a border | ✅ | dinner page; all labelled buttons outline instead of bare text (see next commit) |
 
