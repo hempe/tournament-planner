@@ -39,8 +39,8 @@
         "register_user_waitlist": "¿Añadir a :username a la lista de espera?",
         "not_registered": "No registrado",
         "credentials_hint": "",
-        "show_password": "Mostrar",
-        "hide_password": "Ocultar"
+        "show_password": "Mostrar contraseña",
+        "hide_password": "Ocultar contraseña"
     },
     "events": {
         "title": "Eventos",

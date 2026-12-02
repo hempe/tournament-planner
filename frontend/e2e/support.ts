@@ -24,7 +24,7 @@ export const USERS = {
 export async function login(page: Page, user: { username: string; password: string }): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Benutzername').fill(user.username);
-  await page.getByLabel('Passwort').fill(user.password);
+  await page.getByLabel('Passwort', { exact: true }).fill(user.password);
   await page.getByRole('button', { name: 'Mitglieder Anmeldung' }).click();
   await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
 }

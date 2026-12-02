@@ -20,8 +20,8 @@ describe('LoginPage', () => {
         username: 'Benutzername',
         password: 'Passwort',
         login_failed: 'Anmeldung fehlgeschlagen',
-        show_password: 'Anzeigen',
-        hide_password: 'Verbergen',
+        show_password: 'Passwort anzeigen',
+        hide_password: 'Passwort verbergen',
         credentials_hint: '',
       },
       validation: { required: 'Das Feld :field ist erforderlich.' },
@@ -82,29 +82,45 @@ describe('LoginPage', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('password show/hide toggle with a text label', async () => {
+  it('password show/hide: eye inside the field, labelled for screen readers', async () => {
     const { fixture, el } = await render();
     const input = el.querySelector<HTMLInputElement>('#password')!;
     const toggle = el.querySelector<HTMLButtonElement>('[data-toggle-password]')!;
 
     expect(input.type).toBe('password');
-    expect(toggle.textContent?.trim()).toBe('Anzeigen');
+    expect(toggle.getAttribute('aria-label')).toBe('Passwort anzeigen');
+    expect(toggle.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideEye');
     toggle.click();
     await fixture.whenStable();
     expect(input.type).toBe('text');
-    expect(toggle.textContent?.trim()).toBe('Verbergen');
+    expect(toggle.getAttribute('aria-label')).toBe('Passwort verbergen');
+    expect(toggle.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideEyeOff');
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     // a type="button": toggling never submits the form
     expect(session.login).not.toHaveBeenCalled();
   });
 
-  it('credentials hint: shown when the club text is set, nothing when it is empty', async () => {
-    let { el } = await render();
+  it('credentials hint: only after a failed login, and only when the club text is set', async () => {
+    TestBed.inject(I18n).use('de', { auth: { credentials_hint: 'Benutzername und Passwort stehen auf deiner Mitgliedskarte.' } });
+    session.login.mockRejectedValue(new ApiError(422, 'auth.login_failed'));
+    const { el, type, submit } = await render();
     expect(el.querySelector('[data-credentials-hint]')).toBeNull();
 
-    TestBed.inject(I18n).use('de', { auth: { credentials_hint: 'Benutzername und Passwort stehen auf deiner Mitgliedskarte.' } });
-    ({ el } = await render());
+    type('username', 'max');
+    type('password', 'falsch');
+    await submit();
     expect(el.querySelector('[data-credentials-hint]')?.textContent).toContain('Mitgliedskarte');
+  });
+
+  it('credentials hint: nothing after a failed login when the club has no text', async () => {
+    session.login.mockRejectedValue(new ApiError(422, 'auth.login_failed'));
+    const { el, type, submit } = await render();
+
+    type('username', 'max');
+    type('password', 'falsch');
+    await submit();
+    expect(el.querySelector('[role="alert"]')).not.toBeNull();
+    expect(el.querySelector('[data-credentials-hint]')).toBeNull();
   });
 });
 

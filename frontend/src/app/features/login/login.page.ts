@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import { Router } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideEye, lucideEyeOff } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { HlmInputImports } from '@ui/input';
@@ -18,7 +20,8 @@ export function safeReturnUrl(url: string | undefined): string {
 
 @Component({
   selector: 'app-login-page',
-  imports: [FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, TranslatePipe, Page],
+  providers: [provideIcons({ lucideEye, lucideEyeOff })],
+  imports: [FormField, NgIcon, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, TranslatePipe, Page],
   template: `
     <div appPage width="narrow" class="sm:mt-8">
       <section hlmCard>
@@ -26,10 +29,6 @@ export function safeReturnUrl(url: string | undefined): string {
           <h1 hlmCardTitle>{{ 'auth.login' | t }}</h1>
         </div>
         <form hlmCardContent class="flex flex-col gap-4" novalidate (submit)="$event.preventDefault(); login()">
-          <!-- Club text (e.g. "on your member card"); empty in the base texts = no hint -->
-          @if (credentialsHint(); as hint) {
-            <p data-credentials-hint class="text-muted-foreground">{{ hint }}</p>
-          }
           <div class="flex flex-col gap-2">
             <label hlmLabel for="username">{{ 'auth.username' | t }}</label>
             <input hlmInput id="username" autocomplete="username" [formField]="loginForm.username" />
@@ -39,27 +38,31 @@ export function safeReturnUrl(url: string | undefined): string {
           </div>
           <div class="flex flex-col gap-2">
             <label hlmLabel for="password">{{ 'auth.password' | t }}</label>
-            <!-- Show/hide with a text label: typing errors are the most common login problem for older members -->
-            <div class="flex gap-2">
+            <!-- The familiar eye inside the field (as in banking apps), 44 px tap target; crossed out while visible -->
+            <div class="relative">
               <input
                 hlmInput
                 id="password"
-                class="flex-1"
+                class="pr-12"
                 [type]="showPassword() ? 'text' : 'password'"
                 autocomplete="current-password"
                 [formField]="loginForm.password"
               />
               <button
-                hlmBtn
-                variant="outline"
                 type="button"
                 data-toggle-password
                 aria-controls="password"
-                class="shrink-0"
+                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 [attr.aria-pressed]="showPassword()"
+                [attr.aria-label]="(showPassword() ? 'auth.hide_password' : 'auth.show_password') | t"
+                [attr.title]="(showPassword() ? 'auth.hide_password' : 'auth.show_password') | t"
                 (click)="showPassword.set(!showPassword())"
               >
-                {{ (showPassword() ? 'auth.hide_password' : 'auth.show_password') | t }}
+                @if (showPassword()) {
+                  <ng-icon name="lucideEyeOff" size="22" aria-hidden="true" />
+                } @else {
+                  <ng-icon name="lucideEye" size="22" aria-hidden="true" />
+                }
               </button>
             </div>
             @if (loginForm.password().touched() && loginForm.password().invalid()) {
@@ -68,6 +71,10 @@ export function safeReturnUrl(url: string | undefined): string {
           </div>
           @if (error(); as key) {
             <p role="alert" class="text-sm text-destructive">{{ key | t }}</p>
+            <!-- Only after a failed login: the club text (e.g. "on your member card"); empty in the base texts = none -->
+            @if (credentialsHint(); as hint) {
+              <p data-credentials-hint class="text-muted-foreground">{{ hint }}</p>
+            }
           }
           <button hlmBtn type="submit" [disabled]="busy()">{{ 'auth.login' | t }}</button>
         </form>

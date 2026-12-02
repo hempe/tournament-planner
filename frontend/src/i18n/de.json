@@ -39,8 +39,8 @@
         "register_user_waitlist": ":username auf die Warteliste setzen?",
         "not_registered": "Nicht angemeldet",
         "credentials_hint": "",
-        "show_password": "Anzeigen",
-        "hide_password": "Verbergen"
+        "show_password": "Passwort anzeigen",
+        "hide_password": "Passwort verbergen"
     },
     "events": {
         "title": "Anlässe",

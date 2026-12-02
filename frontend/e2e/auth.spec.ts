@@ -12,9 +12,11 @@ test('anonymous visitors see a login link and no logout button', async ({ page }
 test('wrong credentials show an error and keep the user on the login page', async ({ page }) => {
   await page.goto('/login');
   await page.getByLabel('Benutzername').fill('member');
-  await page.getByLabel('Passwort').fill('wrong-password');
+  await page.getByLabel('Passwort', { exact: true }).fill('wrong-password');
   await page.getByRole('button', { name: 'Mitglieder Anmeldung' }).click();
   await expect(page.getByRole('alert')).toHaveText('Anmeldung fehlgeschlagen');
+  // El Faro: after a failed login, the reminder where the login data is
+  await expect(page.locator('[data-credentials-hint]')).toContainText('Mitgliedskarte');
   await expect(page).toHaveURL(/\/login$/);
 });
 
@@ -33,7 +35,7 @@ test('a protected page redirects to the login and returns after signing in', asy
   await page.goto('/events/1');
   await expect(page).toHaveURL(/\/login/);
   await page.getByLabel('Benutzername').fill('member');
-  await page.getByLabel('Passwort').fill('Member123!');
+  await page.getByLabel('Passwort', { exact: true }).fill('Member123!');
   await page.getByRole('button', { name: 'Mitglieder Anmeldung' }).click();
   await expect(page).toHaveURL(/\/events\/1$/);
   await expect(page.getByRole('heading', { name: 'E2E Turnier' })).toBeVisible();
