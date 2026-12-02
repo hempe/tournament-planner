@@ -273,6 +273,15 @@ final class SocialEventRepository extends BaseRepository
         );
     }
 
+    public function updateRegistration(int $socialEventId, int $userId, ?int $menuId, ?int $tableId): void
+    {
+        $this->executeUpdateQuery(
+            "UPDATE social_registrations SET menuId = ?, tableId = ? WHERE socialEventId = ? AND userId = ?",
+            'iiii',
+            [$menuId, $tableId, $socialEventId, $userId]
+        );
+    }
+
     public function registerGuest(int $socialEventId, string $firstName, string $lastName, string $email, ?int $menuId, ?int $tableId): void
     {
         $this->executeUpdateQuery(

@@ -19,6 +19,7 @@ use TP\Core\Attributes\Delete;
 use TP\Core\Attributes\Feature;
 use TP\Core\Attributes\Get;
 use TP\Core\Attributes\Middleware;
+use TP\Core\Attributes\Patch;
 use TP\Core\Attributes\Post;
 use TP\Core\Attributes\Returns;
 use TP\Core\Attributes\RoutePrefix;
@@ -82,6 +83,45 @@ final class SocialEventsController
         }
 
         DB::$socialEvents->register($id, $userId, $menuId, $tableId);
+
+        return Response::json($this->detail($id, $userId));
+    }
+
+    #[Patch('/{id}/registrations/me')]
+    #[Middleware(AuthMiddleware::class)]
+    #[Body(SocialRegisterRequest::class)]
+    #[Returns(SocialEventDetailDto::class)]
+    public function changeRegistration(Request $request, array $params): Response
+    {
+        $id = (int) $params['id'];
+        $userId = (int) User::id();
+
+        $socialEvent = DB::$socialEvents->get($id, $userId);
+        if ($socialEvent === null) {
+            return Response::apiError('social_events.not_found', HttpStatus::NOT_FOUND);
+        }
+        if ($socialEvent->isLocked) {
+            return Response::apiError('social_events.locked_message', HttpStatus::CONFLICT);
+        }
+        $current = DB::$socialEvents->getUserRegistration($id, $userId);
+        if ($current === null) {
+            return Response::apiError('social_events.not_registered', HttpStatus::NOT_FOUND);
+        }
+
+        $hasMenus = DB::$socialEvents->menus($id) !== [];
+        $menuId = $hasMenus ? $this->optionalInt($request, 'menuId') : null;
+        if ($hasMenus && $menuId === null) {
+            return $this->invalidField('menuId', 'social_events.invalid_menu');
+        }
+        $tableId = $this->optionalInt($request, 'tableId');
+
+        // A change adds nobody: skip the event-full check, and the own table never counts as full.
+        $error = $this->checkChoice($id, $menuId, $tableId, newPerson: false, currentTableId: $current->tableId);
+        if ($error !== null) {
+            return $error;
+        }
+
+        DB::$socialEvents->updateRegistration($id, $userId, $menuId, $tableId);
 
         return Response::json($this->detail($id, $userId));
     }
@@ -210,7 +250,13 @@ final class SocialEventsController
     /**
      * Menu/table ownership and capacity checks shared by member and guest registration.
      */
-    private function checkChoice(int $socialEventId, ?int $menuId, ?int $tableId): ?Response
+    private function checkChoice(
+        int $socialEventId,
+        ?int $menuId,
+        ?int $tableId,
+        bool $newPerson = true,
+        ?int $currentTableId = null,
+    ): ?Response
     {
         if ($menuId !== null && !DB::$socialEvents->menuBelongsToEvent($menuId, $socialEventId)) {
             return $this->invalidField('menuId', 'social_events.invalid_menu');
@@ -218,10 +264,10 @@ final class SocialEventsController
         if ($tableId !== null && !DB::$socialEvents->tableBelongsToEvent($tableId, $socialEventId)) {
             return $this->invalidField('tableId', 'social_events.invalid_table');
         }
-        if (DB::$socialEvents->isFull($socialEventId)) {
+        if ($newPerson && DB::$socialEvents->isFull($socialEventId)) {
             return Response::apiError('social_events.event_full', HttpStatus::CONFLICT);
         }
-        if ($tableId !== null && DB::$socialEvents->isTableFull($tableId)) {
+        if ($tableId !== null && $tableId !== $currentTableId && DB::$socialEvents->isTableFull($tableId)) {
             return Response::apiError('social_events.table_full', HttpStatus::CONFLICT);
         }
         return null;

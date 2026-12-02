@@ -290,7 +290,9 @@ export interface SocialRegisterRequest {
 }
 
 export interface SocialRegistrationDto {
+  menuId: number | null;
   menuName: string | null;
+  tableId: number | null;
   tableNumber: number | null;
 }
 
@@ -443,6 +445,8 @@ export function socialEventsApi(api: ApiClient) {
       api.get<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}`, options),
     register: (id: number | string, body: SocialRegisterRequest, options?: RequestOptions): Promise<SocialEventDetailDto> =>
       api.post<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations`, body, options),
+    changeRegistration: (id: number | string, body: SocialRegisterRequest, options?: RequestOptions): Promise<SocialEventDetailDto> =>
+      api.patch<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations/me`, body, options),
     unregister: (id: number | string, options?: RequestOptions): Promise<SocialEventDetailDto> =>
       api.delete<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations/me`, options),
     guestInfo: (id: number | string, options?: RequestOptions): Promise<SocialGuestInfoDto> =>

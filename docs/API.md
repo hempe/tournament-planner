@@ -117,6 +117,7 @@ rejected on locked events unless the caller is an admin; email and handicap are 
 |---|---|---|---|---|---|
 | GET | `/{id}` | user | – | `SocialEventDetailDto` | 404 `social_events.not_found` |
 | POST | `/{id}/registrations` | user | `SocialRegisterRequest` | `SocialEventDetailDto` | 404; 409 `social_events.locked_message`, `social_events.event_full`, `social_events.table_full`; 422 `validation.failed` with `fields.menuId` / `fields.tableId` = `social_events.invalid_menu` / `invalid_table` |
+| PATCH | `/{id}/registrations/me` | user | `SocialRegisterRequest` | `SocialEventDetailDto` | change own menu/table in place; 404, 404 `social_events.not_registered`; 409 `social_events.locked_message`, `social_events.table_full` (own current table never counts as full; no event-full check); 422 as for POST |
 | DELETE | `/{id}/registrations/me` | user | – | `SocialEventDetailDto` | 404; 409 `social_events.locked_message` |
 | GET | `/{id}/guest-info` | public | – | `SocialGuestInfoDto` | 404 `social_events.not_found` |
 | POST | `/{id}/guests` | public | `SocialGuestRequest` | `204` | 404; 409 locked (non-admins), full event, full table; 422 validation / invalid menu / invalid table |

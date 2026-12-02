@@ -60,6 +60,23 @@ test('unregistering from "Turnier & Abendessen" removes both registrations', asy
   await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeVisible();
 });
 
+test('changing the table of an existing dinner registration keeps the registration', async ({ page }) => {
+  await page.goto('/social-events/2');
+  const card = page.locator('[data-registration]');
+  await expect(card).toContainText('Tisch 1');
+
+  await card.getByRole('button', { name: 'Ändern' }).click();
+  await expect(card.getByLabel('Menü')).toHaveValue('3');
+  await card.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Kein Wunsch' });
+  await card.getByRole('button', { name: 'Speichern' }).click();
+
+  await expect(card.getByRole('button', { name: 'Anlass abmelden' })).toBeVisible();
+  await expect(card).toContainText('Kein Wunsch');
+  await page.reload();
+  await expect(page.locator('[data-registration]')).toContainText('Kein Wunsch');
+  await expect(page.locator('[data-registration]')).toContainText('Pasta');
+});
+
 test('registering for a full tournament puts the member on the waitlist', async ({ page }) => {
   await page.goto('/events/2');
   await page.getByRole('button', { name: 'Warteliste', exact: true }).click();

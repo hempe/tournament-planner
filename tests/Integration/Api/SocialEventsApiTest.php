@@ -245,4 +245,167 @@ class SocialEventsApiTest extends IntegrationTestCase
         $this->assertSame(404, $post->statusCode);
         $this->assertSame(['error' => 'social_events.not_found'], $post->json());
     }
+
+    public function testChangeRegistrationUpdatesMenuAndTableInPlace(): void
+    {
+        $userId = $this->member();
+        $id = $this->dinner();
+        DB::$socialEvents->register($id, $userId, $this->menuId($id, 0), $this->tableId($id, 0));
+        $before = DB::$socialEvents->getUserRegistration($id, $userId);
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", [
+            'menuId' => $this->menuId($id, 1),
+            'tableId' => $this->tableId($id, 1),
+        ]);
+
+        $this->assertSame(200, $response->statusCode);
+        $mine = $response->json()['myRegistration'];
+        $this->assertSame('Fleisch', $mine['menuName']);
+        $this->assertSame($this->menuId($id, 1), $mine['menuId']);
+        $this->assertSame(2, $mine['tableNumber']);
+        $this->assertSame($this->tableId($id, 1), $mine['tableId']);
+        $registrations = DB::$socialEvents->registrations($id);
+        $this->assertCount(1, $registrations);
+        $this->assertSame($before->id, $registrations[0]->id);
+    }
+
+    public function testChangeRegistrationToNoPreference(): void
+    {
+        $userId = $this->member();
+        $id = $this->dinner();
+        DB::$socialEvents->register($id, $userId, $this->menuId($id), $this->tableId($id));
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", ['menuId' => $this->menuId($id), 'tableId' => null]);
+
+        $this->assertSame(200, $response->statusCode);
+        $this->assertNull($response->json()['myRegistration']['tableNumber']);
+    }
+
+    public function testChangeRegistrationOnLockedEventIs409(): void
+    {
+        $userId = $this->member();
+        $id = $this->dinner();
+        DB::$socialEvents->register($id, $userId, $this->menuId($id), null);
+        DB::$socialEvents->lock($id);
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", ['menuId' => $this->menuId($id, 1), 'tableId' => null]);
+
+        $this->assertSame(409, $response->statusCode);
+        $this->assertSame(['error' => 'social_events.locked_message'], $response->json());
+        $this->assertSame('Fisch', DB::$socialEvents->getUserRegistration($id, $userId)->menuName);
+    }
+
+    public function testChangeRegistrationWhenNotRegisteredIs404(): void
+    {
+        $this->member();
+        $id = $this->dinner();
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", ['menuId' => $this->menuId($id), 'tableId' => null]);
+
+        $this->assertSame(404, $response->statusCode);
+        $this->assertSame(['error' => 'social_events.not_registered'], $response->json());
+        $this->assertSame([], DB::$socialEvents->registrations($id));
+    }
+
+    public function testChangeRegistrationOnUnknownEventIs404(): void
+    {
+        $this->member();
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', '/api/social-events/999999/registrations/me', ['menuId' => null, 'tableId' => null]);
+
+        $this->assertSame(404, $response->statusCode);
+        $this->assertSame(['error' => 'social_events.not_found'], $response->json());
+    }
+
+    public function testChangeRegistrationRequiresMenu(): void
+    {
+        $userId = $this->member();
+        $id = $this->dinner();
+        DB::$socialEvents->register($id, $userId, $this->menuId($id), null);
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", ['menuId' => null, 'tableId' => null]);
+
+        $this->assertSame(422, $response->statusCode);
+        $this->assertSame('social_events.invalid_menu', $response->json()['fields']['menuId']['key']);
+    }
+
+    public function testChangeRegistrationWithForeignTableIs422(): void
+    {
+        $userId = $this->member();
+        $id = $this->dinner();
+        $other = $this->dinner();
+        DB::$socialEvents->register($id, $userId, $this->menuId($id), null);
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", [
+            'menuId' => $this->menuId($id),
+            'tableId' => $this->tableId($other),
+        ]);
+
+        $this->assertSame(422, $response->statusCode);
+        $this->assertSame('social_events.invalid_table', $response->json()['fields']['tableId']['key']);
+    }
+
+    public function testChangeRegistrationToFullTableIs409(): void
+    {
+        $janeId = $this->member();
+        $bobId = $this->member('bob', 'Bob', 'Builder');
+        $id = $this->dinner('', '1,5');
+        DB::$socialEvents->register($id, $bobId, null, $this->tableId($id, 0));
+        DB::$socialEvents->register($id, $janeId, null, $this->tableId($id, 1));
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", ['menuId' => null, 'tableId' => $this->tableId($id, 0)]);
+
+        $this->assertSame(409, $response->statusCode);
+        $this->assertSame(['error' => 'social_events.table_full'], $response->json());
+        $this->assertSame(2, DB::$socialEvents->getUserRegistration($id, $janeId)->tableNumber);
+    }
+
+    public function testChangeRegistrationKeepsOwnFullTable(): void
+    {
+        $userId = $this->member();
+        $id = $this->dinner('Fisch,Fleisch', '1');
+        DB::$socialEvents->register($id, $userId, $this->menuId($id, 0), $this->tableId($id));
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", [
+            'menuId' => $this->menuId($id, 1),
+            'tableId' => $this->tableId($id),
+        ]);
+
+        $this->assertSame(200, $response->statusCode);
+        $this->assertSame('Fleisch', $response->json()['myRegistration']['menuName']);
+    }
+
+    public function testChangeRegistrationWhenEventIsFullIsAllowed(): void
+    {
+        $janeId = $this->member();
+        $bobId = $this->member('bob', 'Bob', 'Builder');
+        $id = $this->dinner('', '1,1');
+        DB::$socialEvents->register($id, $janeId, null, $this->tableId($id, 0));
+        DB::$socialEvents->register($id, $bobId, null, null);
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", ['menuId' => null, 'tableId' => null]);
+
+        $this->assertSame(200, $response->statusCode);
+        $this->assertNull($response->json()['myRegistration']['tableNumber']);
+    }
+
+    public function testChangeRegistrationAnonymousIs401(): void
+    {
+        $id = $this->dinner();
+        $this->json('GET', "/api/social-events/{$id}"); // issues the CSRF token
+
+        $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/me", ['menuId' => null, 'tableId' => null]);
+
+        $this->assertSame(401, $response->statusCode);
+    }
 }

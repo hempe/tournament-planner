@@ -72,7 +72,7 @@ mysql -u root -p < database/init.sql
 ## Features
 
 - Tournament management (create, edit, delete, lock/unlock, CSV export, bulk create)
-- Social events linked to tournaments (menu + table selection, no waitlist)
+- Social events linked to tournaments (menu + table selection, changeable until locked, no waitlist)
 - User authentication and admin roles; login with the username or with "first last" / "last first" name
 - Event registration with waitlist support
 - Free-text event prices and descriptions
@@ -81,7 +81,7 @@ mysql -u root -p < database/init.sql
 - German/English/Spanish
 - Responsive, installable PWA with an in-app update prompt
 - Health monitoring endpoint (`/health`)
-- Test suites: 456 PHPUnit, 304 Vitest, 70 Playwright E2E tests (60 El Faro + 10 against an Amigos build)
+- Test suites: 467 PHPUnit, 310 Vitest, 72 Playwright E2E tests (62 El Faro + 10 against an Amigos build)
 
 ## Testing
 

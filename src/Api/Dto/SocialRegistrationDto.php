@@ -9,13 +9,15 @@ use TP\Models\SocialRegistration;
 final readonly class SocialRegistrationDto
 {
     public function __construct(
+        public ?int $menuId,
         public ?string $menuName,
+        public ?int $tableId,
         public ?int $tableNumber,
     ) {
     }
 
     public static function fromRegistration(SocialRegistration $r): self
     {
-        return new self($r->menuName, $r->tableNumber);
+        return new self($r->menuId, $r->menuName, $r->tableId, $r->tableNumber);
     }
 }

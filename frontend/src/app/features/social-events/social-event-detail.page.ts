@@ -7,7 +7,7 @@ import { HlmCardImports } from '@ui/card';
 import { HlmLabelImports } from '@ui/label';
 import { HlmSpinner } from '@ui/spinner';
 import { ApiClient, ApiError } from '../../core/api/api-client';
-import { SocialEventDetailDto, TableDto, socialEventsApi } from '../../core/api/generated';
+import { SocialEventDetailDto, SocialRegistrationDto, TableDto, socialEventsApi } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
 import { ConfirmService } from '../../core/feedback/confirm.service';
 import { formatDate, formatDateTime } from '../../core/format/dates';
@@ -72,10 +72,12 @@ import { Page, PageHeader } from '../../shared/ui/page';
 
         <section hlmCard data-registration>
           @if (d.event.userRegistered && d.myRegistration) {
-            <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.your_registration' | t }}</h2></div>
+            <div hlmCardHeader>
+              <h2 hlmCardTitle>{{ (editing() ? 'social_events.change' : 'events.your_registration') | t }}</h2>
+            </div>
           }
           <div hlmCardContent class="flex flex-col gap-3">
-            @if (d.event.userRegistered && d.myRegistration; as mine) {
+            @if (d.event.userRegistered && !editing() && d.myRegistration; as mine) {
               <dl appDetailList>
                 @if (mine.menuName) {
                   <div>
@@ -89,16 +91,21 @@ import { Page, PageHeader } from '../../shared/ui/page';
                 </div>
               </dl>
               @if (!d.event.isLocked) {
-                <button hlmBtn variant="destructive" type="button" class="w-full sm:w-auto sm:self-start" [disabled]="busy()" (click)="unregister()">
-                  {{ 'social_events.unregister' | t }}
-                </button>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                  <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="startEditing(mine)">
+                    {{ 'social_events.change' | t }}
+                  </button>
+                  <button hlmBtn variant="destructive" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="unregister()">
+                    {{ 'social_events.unregister' | t }}
+                  </button>
+                </div>
               }
             } @else if (d.event.isLocked) {
               <p class="text-sm text-muted-foreground">{{ 'social_events.locked_message' | t }}</p>
-            } @else if (d.event.available === 0) {
+            } @else if (d.event.available === 0 && !editing()) {
               <p class="text-muted-foreground">{{ 'social_events.full' | t }}</p>
             } @else {
-              <form class="flex flex-col gap-3 sm:flex-row sm:items-start" novalidate (submit)="$event.preventDefault(); register()">
+              <form class="flex flex-col gap-3 sm:flex-row sm:items-start" novalidate (submit)="$event.preventDefault(); editing() ? save() : register()">
                 @if (d.menus.length > 0) {
                   <div class="flex flex-col gap-2 sm:flex-1">
                     <label hlmLabel for="menu">{{ 'social_events.menu' | t }} *</label>
@@ -119,7 +126,7 @@ import { Page, PageHeader } from '../../shared/ui/page';
                     <select id="table" [class]="selectClasses" [formField]="registerForm.tableId">
                       <option value="">{{ 'social_events.libero' | t }}</option>
                       @for (tbl of d.tables; track tbl.id) {
-                        <option [value]="tbl.id" [disabled]="tbl.available === 0">{{ tableOption(tbl) }}</option>
+                        <option [value]="tbl.id" [disabled]="tbl.available === 0 && tbl.id !== ownTableId()">{{ tableOption(tbl) }}</option>
                       }
                     </select>
                     @if (tableError(); as message) {
@@ -128,8 +135,13 @@ import { Page, PageHeader } from '../../shared/ui/page';
                   </div>
                 }
                 <button hlmBtn type="submit" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()">
-                  {{ 'social_events.register' | t }}
+                  {{ (editing() ? 'social_events.save' : 'social_events.register') | t }}
                 </button>
+                @if (editing()) {
+                  <button hlmBtn variant="ghost" type="button" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()" (click)="cancelEditing()">
+                    {{ 'actions.cancel' | t }}
+                  </button>
+                }
               </form>
             }
           </div>
@@ -193,6 +205,10 @@ export class SocialEventDetailPage {
   protected readonly ownName = computed(() => this.session.user()?.displayName ?? null);
   private readonly current = computed(() => (this.detail.hasValue() ? this.detail.value() : undefined));
   protected readonly busy = signal(false);
+  /** The member is changing their existing registration (same form, PATCH instead of POST). */
+  protected readonly editing = signal(false);
+  /** The member's current table is never "full" for them when changing. */
+  protected readonly ownTableId = computed(() => (this.editing() ? (this.current()?.myRegistration?.tableId ?? null) : null));
   private readonly serverErrors = signal<Record<string, string>>({});
 
   protected readonly model = signal({ menuId: '', tableId: '' });
@@ -226,20 +242,49 @@ export class SocialEventDetailPage {
     return this.tableLabel(table.number);
   }
 
-  protected async register(): Promise<void> {
+  protected startEditing(mine: SocialRegistrationDto): void {
+    this.serverErrors.set({});
+    this.model.set({ menuId: mine.menuId === null ? '' : String(mine.menuId), tableId: mine.tableId === null ? '' : String(mine.tableId) });
+    this.registerForm().reset();
+    this.editing.set(true);
+  }
+
+  protected cancelEditing(): void {
+    this.editing.set(false);
+    this.serverErrors.set({});
+    this.model.set({ menuId: '', tableId: '' });
+  }
+
+  protected register(): Promise<void> {
+    return this.send(async (body) => {
+      if (!(await this.confirm.ask(this.i18n.t('social_events.register_confirm')))) {
+        return null;
+      }
+      return socialEventsApi(this.api).register(this.id(), body);
+    });
+  }
+
+  protected async save(): Promise<void> {
+    await this.send((body) => socialEventsApi(this.api).changeRegistration(this.id(), body));
+  }
+
+  /** Validates, sends the menu/table choice and shows the returned detail; 422 field errors go under the selects. */
+  private async send(
+    call: (body: { menuId: number | null; tableId: number | null }) => Promise<SocialEventDetailDto | null>,
+  ): Promise<void> {
     this.serverErrors.set({});
     await submit(this.registerForm, async () => {
-      if (!(await this.confirm.ask(this.i18n.t('social_events.register_confirm')))) {
-        return undefined;
-      }
       const { menuId, tableId } = this.model();
       this.busy.set(true);
       try {
-        const fresh = await socialEventsApi(this.api).register(this.id(), {
+        const fresh = await call({
           menuId: menuId === '' ? null : Number(menuId),
           tableId: tableId === '' ? null : Number(tableId),
         });
-        this.detail.value.set(fresh);
+        if (fresh !== null) {
+          this.detail.value.set(fresh);
+          this.cancelEditing();
+        }
       } catch (error) {
         if (error instanceof ApiError && error.status === 422) {
           this.serverErrors.set(

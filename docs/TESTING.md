@@ -142,9 +142,9 @@ Three layers; run all of them for cross-cutting changes.
 
 | Layer | Command | Count |
 |---|---|---|
-| PHPUnit (API, core, models, security) | `composer test` | 456 tests |
-| Vitest (Angular unit/component tests) | `cd frontend && npm test` | 304 tests in 45 files |
-| Playwright E2E (Apache + MariaDB in Docker) | `cd frontend && npm run e2e` | 70 tests: 60 El Faro (desktop + iPhone 13) + 10 against an Amigos build (desktop + dark-mode iPhone 13) |
+| PHPUnit (API, core, models, security) | `composer test` | 467 tests |
+| Vitest (Angular unit/component tests) | `cd frontend && npm test` | 310 tests in 45 files |
+| Playwright E2E (Apache + MariaDB in Docker) | `cd frontend && npm run e2e` | 72 tests: 62 El Faro (desktop + iPhone 13) + 10 against an Amigos build (desktop + dark-mode iPhone 13) |
 
 **Flavours:** PHPUnit and Vitest always run as El Faro; each switch is tested in both states within the same run
 (`Flavor::override(['guests' => false])` in PHPUnit — reset per test by `IntegrationTestCase` — and

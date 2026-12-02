@@ -27,14 +27,25 @@ function detail(over: Partial<SocialEventDetailDto> = {}, eventOver: Partial<Soc
   };
 }
 
+/** Own registration; ids follow the fixture (Fleisch = 1, Fisch = 2, table n = 10 + n). */
+function mine(menuName: string | null, tableNumber: number | null): NonNullable<SocialEventDetailDto['myRegistration']> {
+  const menuId = menuName === null ? null : menuName === 'Fleisch' ? 1 : 2;
+  return { menuId, menuName, tableId: tableNumber === null ? null : 10 + tableNumber, tableNumber };
+}
+
 describe('SocialEventDetailPage', () => {
   const isAdmin = signal(false);
-  let api: { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
+  let api: {
+    get: ReturnType<typeof vi.fn>;
+    post: ReturnType<typeof vi.fn>;
+    patch: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+  };
   let confirm: { ask: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     isAdmin.set(false);
-    api = { get: vi.fn().mockResolvedValue(detail()), post: vi.fn(), delete: vi.fn() };
+    api = { get: vi.fn().mockResolvedValue(detail()), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
     confirm = { ask: vi.fn().mockResolvedValue(true) };
     TestBed.configureTestingModule({
       providers: [
@@ -57,8 +68,9 @@ describe('SocialEventDetailPage', () => {
         register_confirm: 'Anmelden?', locked_message: 'Anmeldung geschlossen.', full: 'Ausgebucht',
         select_menu: 'Menü auswählen', participants: 'Teilnehmer', edit: 'Bearbeiten', description: 'Beschreibung',
         registration_close: 'Anmeldeschluss', not_found: 'Anlass nicht gefunden', invalid_menu: 'Ungültige Menüauswahl.',
-        name: 'Name',
+        name: 'Name', change: 'Ändern', save: 'Speichern', invalid_table: 'Ungültige Tischauswahl.',
       },
+      actions: { cancel: 'Abbrechen' },
       events: { your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.' },
     });
   });
@@ -96,7 +108,7 @@ describe('SocialEventDetailPage', () => {
 
   it('registered: shows menu and table, unregister confirms and shows the returned detail', async () => {
     api.get.mockResolvedValue(
-      detail({ myRegistration: { menuName: 'Fisch', tableNumber: 1 } }, { userRegistered: true }),
+      detail({ myRegistration: mine('Fisch', 1) }, { userRegistered: true }),
     );
     const { fixture, el, button } = await render();
 
@@ -126,7 +138,7 @@ describe('SocialEventDetailPage', () => {
   });
 
   it('registered: menu and table are label/value pairs under "Deine Anmeldung"', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { menuName: 'Fisch', tableNumber: 2 } }, { userRegistered: true }));
+    api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true }));
     const { el } = await render();
     const pairs = Array.from(el.querySelectorAll('[data-registration] dl > div')).map((d) => [
       d.querySelector('dt')?.textContent?.trim(),
@@ -138,7 +150,7 @@ describe('SocialEventDetailPage', () => {
   });
 
   it('registered without a table shows libero', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { menuName: 'Fisch', tableNumber: null } }, { userRegistered: true }));
+    api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', null) }, { userRegistered: true }));
     const { el } = await render();
 
     expect(el.textContent).toContain('Kein Wunsch');
@@ -154,7 +166,7 @@ describe('SocialEventDetailPage', () => {
   });
 
   it('submits menuId and tableId after confirmation', async () => {
-    api.post.mockResolvedValue(detail({ myRegistration: { menuName: 'Fisch', tableNumber: 1 } }, { userRegistered: true }));
+    api.post.mockResolvedValue(detail({ myRegistration: mine('Fisch', 1) }, { userRegistered: true }));
     const { el, choose, submit } = await render();
 
     choose('menu', '2');
@@ -245,5 +257,93 @@ describe('SocialEventDetailPage', () => {
     const { el } = await render();
 
     expect(el.textContent).toContain('Anlass nicht gefunden');
+  });
+  describe('changing the own registration', () => {
+    const registered = () => detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true });
+
+    it('is offered while unlocked, not when locked', async () => {
+      api.get.mockResolvedValue(registered());
+      let { button } = await render();
+      expect(button('Ändern')).toBeDefined();
+
+      api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true, isLocked: true }));
+      ({ button } = await render());
+      expect(button('Ändern')).toBeUndefined();
+      expect(button('Anlass abmelden')).toBeUndefined();
+    });
+
+    it('opens the form prefilled; the own full table stays selectable', async () => {
+      api.get.mockResolvedValue(registered());
+      const { fixture, el, button, select } = await render();
+
+      button('Ändern')!.click();
+      await fixture.whenStable();
+
+      expect(el.querySelector('form')).not.toBeNull();
+      expect(select('menu').value).toBe('2');
+      expect(select('table').value).toBe('12');
+      expect(Array.from(select('table').options).find((o) => o.value === '12')!.disabled).toBe(false);
+      expect(button('Speichern')).toBeDefined();
+      expect(button('Anmelden')).toBeUndefined();
+    });
+
+    it('opens the form even when the event is full', async () => {
+      api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true, available: 0 }));
+      const { fixture, el, button } = await render();
+
+      button('Ändern')!.click();
+      await fixture.whenStable();
+
+      expect(el.querySelector('form')).not.toBeNull();
+      expect(el.textContent).not.toContain('Ausgebucht');
+    });
+
+    it('saves with PATCH without a confirmation and shows the read-only view again', async () => {
+      api.get.mockResolvedValue(registered());
+      api.patch.mockResolvedValue(detail({ myRegistration: mine('Fleisch', 1) }, { userRegistered: true }));
+      const { fixture, el, button, choose, submit } = await render();
+
+      button('Ändern')!.click();
+      await fixture.whenStable();
+      choose('menu', '1');
+      choose('table', '11');
+      await submit();
+
+      expect(confirm.ask).not.toHaveBeenCalled();
+      expect(api.patch).toHaveBeenCalledWith('/social-events/9/registrations/me', { menuId: 1, tableId: 11 }, undefined);
+      expect(el.querySelector('form')).toBeNull();
+      expect(el.textContent).toContain('Fleisch');
+      expect(el.textContent).toContain('Tisch 1');
+    });
+
+    it('cancel discards the changes', async () => {
+      api.get.mockResolvedValue(registered());
+      const { fixture, el, button, choose, select } = await render();
+
+      button('Ändern')!.click();
+      await fixture.whenStable();
+      choose('table', '11');
+      button('Abbrechen')!.click();
+      await fixture.whenStable();
+
+      expect(el.querySelector('form')).toBeNull();
+      expect(api.patch).not.toHaveBeenCalled();
+      button('Ändern')!.click();
+      await fixture.whenStable();
+      expect(select('table').value).toBe('12');
+    });
+
+    it('shows a 422 table error and stays in the form', async () => {
+      api.get.mockResolvedValue(registered());
+      api.patch.mockRejectedValue(new ApiError(422, 'validation.failed', { tableId: { key: 'social_events.invalid_table' } }));
+      const { fixture, el, button, submit } = await render();
+
+      button('Ändern')!.click();
+      await fixture.whenStable();
+      await submit();
+
+      expect(el.querySelector('#table-error')?.textContent).toContain('Ungültige Tischauswahl.');
+      expect(el.querySelector('form')).not.toBeNull();
+    });
   });
 });
