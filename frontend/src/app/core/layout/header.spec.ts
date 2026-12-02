@@ -135,4 +135,28 @@ describe('Header', () => {
     expect(el.querySelector('[data-top-back]')?.getAttribute('href')).toBe('/events/3');
     expect(el.querySelector('[data-login]')).not.toBeNull();
   });
+
+  it('branding row: on phones hidden on sub-pages (admins keep their menu), always shown from sm up', async () => {
+    user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
+    const back = TestBed.inject(BackTarget);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const hiddenOnPhones = (selector: string) => el.querySelector(selector)!.classList.contains('max-sm:hidden');
+
+    // start page
+    expect(hiddenOnPhones('[data-branding-row]')).toBe(false);
+    expect(hiddenOnPhones('[data-branding]')).toBe(false);
+
+    back.set({ link: '/', queryParams: null });
+    await fixture.whenStable();
+    expect(hiddenOnPhones('[data-branding-row]')).toBe(true);
+    expect(hiddenOnPhones('[data-branding]')).toBe(true);
+
+    user.set({ ...user()!, isAdmin: true });
+    await fixture.whenStable();
+    expect(hiddenOnPhones('[data-branding-row]')).toBe(false);
+    expect(hiddenOnPhones('[data-branding]')).toBe(true);
+    expect(el.querySelector('nav')).not.toBeNull();
+  });
 });

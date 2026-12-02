@@ -58,9 +58,15 @@ import { TranslatePipe } from '../i18n/translate.pipe';
           }
         </div>
       </div>
-      <!-- Branding as on the previous site: logo 100px (75px below md), club name 21px/13px Hind Guntur -->
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 p-[10px]">
-        <div class="flex min-w-0 gap-5">
+      <!-- Branding as on the previous site: logo 100px (75px below md), club name 21px/13px Hind Guntur.
+           Phones: only on pages without "Zurück" (start page, login, lists) - on sub-pages the content starts higher;
+           the admin menu in this row stays. Desktop: always. -->
+      <div
+        data-branding-row
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 p-[10px]"
+        [class.max-sm:hidden]="back.current() !== null && !session.isAdmin()"
+      >
+        <div data-branding class="flex min-w-0 gap-5" [class.max-sm:hidden]="back.current() !== null">
           <!-- Logo from flavor.json; links to the club website when the flavour has one -->
           @if (flavor.website; as website) {
             <a [href]="website" class="shrink-0"><img [src]="flavor.logo" [alt]="flavor.name" class="size-[75px] md:size-[100px]" /></a>

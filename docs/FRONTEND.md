@@ -119,6 +119,9 @@ logged in the name and an outlined logout button. On sub-pages the bar starts wi
 no browser back button); it leads to the same target as the page's `app-back-link`, which registers it with
 `BackTarget` (`core/layout/back-target.ts`) — the logical parent, not browser history. Next to it the member name is
 hidden on phones (below `sm`); below 360 px the login button uses 16 px text so it stays on one line.
+The branding row below the bar (logo, club name) shows on phones only on pages without a back target (start page,
+login, admin lists) — on sub-pages the content starts right under the bar; admins keep their menu row. From `sm` up it
+is always shown.
 
 ## Rules
 
