@@ -8,6 +8,7 @@ import { HlmSpinner } from '@ui/spinner';
 import { ApiClient } from '../../core/api/api-client';
 import { EventDetailDto, ParticipantDto, eventsApi } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
+import { Notify } from '../../core/feedback/notify';
 import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -99,8 +100,9 @@ import { RegistrationFlow } from './registration-flow';
             }
             @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
               @if (registered()) {
-                <div data-my-cart class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <span class="text-sm sm:flex-1">
+                <!-- Own box: the cart is saved at once, separate from the comment's "Kommentar speichern" -->
+                <div data-my-cart class="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center">
+                  <span class="sm:flex-1">
                     {{ (d.myRegistration?.cart ? 'events.has_cart' : 'events.no_cart_reserved') | t }}
                   </span>
                   @if (!d.event.isLocked) {
@@ -108,6 +110,7 @@ import { RegistrationFlow } from './registration-flow';
                       hlmBtn
                       variant="outline"
                       type="button"
+                      class="w-full sm:w-auto"
                       [disabled]="busy() || (!d.myRegistration?.cart && d.event.cartsAvailable === 0)"
                       (click)="toggleCart(d)"
                     >
@@ -116,21 +119,22 @@ import { RegistrationFlow } from './registration-flow';
                   }
                 </div>
                 @if (!d.myRegistration?.cart && d.event.cartsAvailable === 0 && !d.event.isLocked) {
-                  <p class="text-xs text-muted-foreground">{{ 'events.no_cart_left' | t }}</p>
+                  <p class="text-sm text-muted-foreground">{{ 'events.no_cart_left' | t }}</p>
                 }
               } @else {
-                <label class="flex items-center gap-2 text-sm" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
+                <!-- Large checkbox and a 44 px tall row: the whole line is the tap target -->
+                <label class="flex min-h-11 cursor-pointer items-center gap-3" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
                   <input
                     id="cart"
                     type="checkbox"
-                    class="size-4 accent-primary"
+                    class="size-6 shrink-0 accent-primary"
                     [disabled]="busy() || d.event.cartsAvailable === 0"
                     [checked]="wantCart() && d.event.cartsAvailable !== 0"
                     (change)="wantCart.set($any($event.target).checked)"
                   />
                   {{ 'events.need_cart' | t }}
                   @if (d.event.cartsAvailable === 0) {
-                    <span class="text-xs">({{ 'events.no_cart_left' | t }})</span>
+                    <span class="text-sm">({{ 'events.no_cart_left' | t }})</span>
                   }
                 </label>
               }
@@ -147,9 +151,9 @@ import { RegistrationFlow } from './registration-flow';
                   (input)="comment.set($any($event.target).value)"
                 />
                 @if (registered()) {
-                  <div class="grid grid-cols-2 gap-2 sm:flex">
+                  <div class="flex flex-col gap-2 sm:flex-row">
                     <button hlmBtn variant="outline" type="button" [disabled]="d.event.isLocked || busy() || !changed()" (click)="saveComment(d)">
-                      {{ 'events.save' | t }}
+                      {{ 'events.save_comment' | t }}
                     </button>
                     <button hlmBtn variant="destructive" type="button" [disabled]="d.event.isLocked || busy()" (click)="unregister(d)">
                       {{ 'events.unregister' | t }}
@@ -184,7 +188,7 @@ import { RegistrationFlow } from './registration-flow';
                       >
                         {{ e.name }}
                         @if (e.comment) {
-                          <span data-comment class="block text-xs font-normal break-words text-muted-foreground">{{ e.comment }}</span>
+                          <span data-comment class="block text-sm font-normal break-words text-muted-foreground">{{ e.comment }}</span>
                         }
                       </li>
                     }
@@ -214,6 +218,7 @@ export class EventDetailPage {
   protected readonly session = inject(SessionStore);
   private readonly api = inject(ApiClient);
   private readonly flow = inject(RegistrationFlow);
+  private readonly notify = inject(Notify);
   private readonly i18n = inject(I18n);
 
   protected readonly detail = resource({
@@ -271,7 +276,12 @@ export class EventDetailPage {
 
   /** Take or give back a cart while the tournament is open. */
   protected toggleCart(d: EventDetailDto): Promise<void> {
-    return this.run(() => eventsApi(this.api).setCart(d.event.id, { cart: !d.myRegistration?.cart }));
+    const take = !d.myRegistration?.cart;
+    return this.run(async () => {
+      const fresh = await eventsApi(this.api).setCart(d.event.id, { cart: take });
+      this.notify.success(take ? 'events.cart_taken' : 'events.cart_returned');
+      return fresh;
+    });
   }
 
   protected unregister(d: EventDetailDto): Promise<void> {

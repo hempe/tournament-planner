@@ -149,8 +149,8 @@
         "carts_below_taken": ":count people already have a cart.",
         "take_cart": "Reserve a cart",
         "return_cart": "Give back the cart",
-        "has_cart": "With cart",
-        "no_cart_reserved": "No cart reserved",
+        "has_cart": "You have reserved a cart.",
+        "no_cart_reserved": "You have not reserved a cart.",
         "select_all": "Select all",
         "selected_count": "1 tournament selected|:count tournaments selected",
         "clear_selection": "Clear selection",
@@ -160,7 +160,10 @@
         "bulk_description_apply": "Apply to 1 tournament|Apply to :count tournaments",
         "bulk_description_confirm": "Replace the description of 1 tournament?|Replace the description of :count tournaments?",
         "bulk_description_confirm_differs": "Note: a different description will be lost for: :names.",
-        "bulk_description_success": "Descriptions updated"
+        "bulk_description_success": "Descriptions updated",
+        "save_comment": "Save comment",
+        "cart_taken": "Cart reserved",
+        "cart_returned": "Cart given back"
     },
     "users": {
         "title": "Users",
@@ -212,7 +215,14 @@
         "give_comment_reader": "May read comments",
         "remove_comment_reader": "Revoke reading comments",
         "give_comment_reader_confirm": "Allow :username to read the comments of all registrations?",
-        "remove_comment_reader_confirm": "Revoke “reads comments” from :username?"
+        "remove_comment_reader_confirm": "Revoke “reads comments” from :username?",
+        "permissions": "Permissions",
+        "has_admin_rights": "Has admin rights.",
+        "no_admin_rights": "No admin rights.",
+        "has_comment_reader": "May read the comments of all registrations.",
+        "no_comment_reader": "Sees only their own comment.",
+        "comment_reader_admin": "Administrators always read the comments.",
+        "comment_reader_update_success": "Permission \"Read comments\" updated"
     },
     "validation": {
         "required": "The :field field is required.",
@@ -374,7 +384,16 @@
         "unregister_with_guests_confirm": "Really unregister? Your guests (:names) will be removed as well.",
         "remove_with_guests_confirm": "Remove :name? The guests they brought (:names) will be removed as well.",
         "guest_of": "Guest of :name",
-        "change_guest": "Change guest"
+        "change_guest": "Change guest",
+        "change_choice": "Change menu / table",
+        "change_menu": "Change menu",
+        "change_table": "Change table",
+        "no_guest_places": "There are no more free places for guests.",
+        "change_saved": "Change saved",
+        "guest_change_saved": "Change for :name saved",
+        "guest_removed": ":name has been removed",
+        "register_success": "Successfully registered",
+        "unregister_success": "Successfully unregistered"
     },
     "time": {
         "just_now": "Just now",

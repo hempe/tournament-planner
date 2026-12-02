@@ -149,8 +149,8 @@
         "carts_below_taken": "Ya hay :count personas con buggy.",
         "take_cart": "Reservar buggy",
         "return_cart": "Devolver el buggy",
-        "has_cart": "Con buggy",
-        "no_cart_reserved": "Sin buggy reservado",
+        "has_cart": "Tienes un buggy reservado.",
+        "no_cart_reserved": "No tienes ningún buggy reservado.",
         "select_all": "Seleccionar todo",
         "selected_count": "1 torneo seleccionado|:count torneos seleccionados",
         "clear_selection": "Quitar selección",
@@ -160,7 +160,10 @@
         "bulk_description_apply": "Aplicar a 1 torneo|Aplicar a :count torneos",
         "bulk_description_confirm": "¿Reemplazar la descripción de 1 torneo?|¿Reemplazar la descripción de :count torneos?",
         "bulk_description_confirm_differs": "Atención: se perderá otra descripción en: :names.",
-        "bulk_description_success": "Descripciones actualizadas"
+        "bulk_description_success": "Descripciones actualizadas",
+        "save_comment": "Guardar comentario",
+        "cart_taken": "Buggy reservado",
+        "cart_returned": "Buggy devuelto"
     },
     "users": {
         "title": "Usuarios",
@@ -212,7 +215,14 @@
         "give_comment_reader": "Puede leer comentarios",
         "remove_comment_reader": "Quitar lectura de comentarios",
         "give_comment_reader_confirm": "¿Permitir a :username leer los comentarios de todas las inscripciones?",
-        "remove_comment_reader_confirm": "¿Quitar a :username el permiso de leer comentarios?"
+        "remove_comment_reader_confirm": "¿Quitar a :username el permiso de leer comentarios?",
+        "permissions": "Permisos",
+        "has_admin_rights": "Tiene derechos de administrador.",
+        "no_admin_rights": "Sin derechos de administrador.",
+        "has_comment_reader": "Puede leer los comentarios de todas las inscripciones.",
+        "no_comment_reader": "Solo ve su propio comentario.",
+        "comment_reader_admin": "Los administradores siempre leen los comentarios.",
+        "comment_reader_update_success": "Permiso «Leer comentarios» actualizado"
     },
     "validation": {
         "required": "El campo :field es obligatorio.",
@@ -374,7 +384,16 @@
         "unregister_with_guests_confirm": "¿Seguro que quieres darte de baja? Tus invitados (:names) también se darán de baja.",
         "remove_with_guests_confirm": "¿Dar de baja a :name? Sus invitados (:names) también se darán de baja.",
         "guest_of": "Invitado de :name",
-        "change_guest": "Cambiar invitado"
+        "change_guest": "Cambiar invitado",
+        "change_choice": "Cambiar menú / mesa",
+        "change_menu": "Cambiar menú",
+        "change_table": "Cambiar mesa",
+        "no_guest_places": "Ya no quedan plazas libres para invitados.",
+        "change_saved": "Cambio guardado",
+        "guest_change_saved": "Cambio para :name guardado",
+        "guest_removed": ":name ha sido dado de baja",
+        "register_success": "Inscripción realizada",
+        "unregister_success": "Inscripción cancelada"
     },
     "time": {
         "just_now": "Justo ahora",

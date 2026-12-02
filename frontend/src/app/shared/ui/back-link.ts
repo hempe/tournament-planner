@@ -18,7 +18,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       data-back-link
       [routerLink]="link()"
       [queryParams]="queryParams()"
-      class="-ml-1 inline-flex h-8 items-center gap-0.5 rounded-md pr-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      class="-ml-1 inline-flex h-11 items-center gap-1 rounded-md pr-2 text-base text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <ng-icon name="lucideChevronLeft" class="shrink-0 text-base" aria-hidden="true" />
       <span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>

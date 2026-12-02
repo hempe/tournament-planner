@@ -2,8 +2,6 @@ import { LoadError } from '../../shared/ui/load-error';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePencil, lucideUserMinus, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { HlmInputImports } from '@ui/input';
@@ -14,6 +12,7 @@ import { SocialEventDetailDto, SocialGuestDto, SocialRegistrationDto, TableDto, 
 import { SessionStore } from '../../core/auth/session.store';
 import { Features } from '../../core/flavor/flavor';
 import { ConfirmService } from '../../core/feedback/confirm.service';
+import { Notify } from '../../core/feedback/notify';
 import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -29,7 +28,6 @@ import { SocialChoiceFields } from './social-choice-fields';
   imports: [LoadError, 
     FormField,
     RouterLink,
-    NgIcon,
     HlmButtonImports,
     HlmCardImports,
     HlmInputImports,
@@ -43,7 +41,6 @@ import { SocialChoiceFields } from './social-choice-fields';
     Page,
     PageHeader,
   ],
-  providers: [provideIcons({ lucidePencil, lucideUserMinus, lucideX })],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
@@ -82,7 +79,7 @@ import { SocialChoiceFields } from './social-choice-fields';
         <section hlmCard data-registration>
           @if (d.event.userRegistered && d.myRegistration) {
             <div hlmCardHeader>
-              <h2 hlmCardTitle>{{ (editing() ? 'social_events.change' : 'events.your_registration') | t }}</h2>
+              <h2 hlmCardTitle>{{ (editing() ? (changeKey(d) ?? 'social_events.change') : 'events.your_registration') | t }}</h2>
             </div>
           }
           <div hlmCardContent class="flex flex-col gap-3">
@@ -104,70 +101,52 @@ import { SocialChoiceFields } from './social-choice-fields';
                   <h3 class="text-sm font-medium text-muted-foreground">{{ 'social_events.your_guests' | t }}</h3>
                   <ul class="divide-y">
                     @for (g of d.myGuests; track g.id) {
-                      <li data-guest class="flex items-center gap-2 py-1.5">
-                        <div class="flex min-w-0 flex-1 flex-col pt-[0.3em]">
-                          <span class="font-medium">{{ g.name }}</span>
-                          @if (editingGuest() === g.id) {
-                            <div data-edit-guest class="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <!-- Labelled buttons, no icon-only actions: most members are 60+ -->
+                      <li data-guest class="flex flex-col gap-2 py-3">
+                        <!-- Phones: buttons below the name; desktop: on the right of the same line -->
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <div class="flex min-w-0 flex-col sm:flex-1">
+                            <span class="font-medium">{{ g.name }}</span>
+                            @if (editingGuest() !== g.id) {
+                              <span class="text-muted-foreground">
+                                {{ g.tableNumber === null ? ('social_events.libero' | t) : tableLabel(g.tableNumber) }}@if (g.menuName) { · {{ g.menuName }} }
+                              </span>
+                            }
+                          </div>
+                          @if (!d.event.isLocked && editingGuest() === null) {
+                            <div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+                              <button hlmBtn variant="outline" type="button" [disabled]="busy()" (click)="startEditingGuest(g)">
+                                {{ 'social_events.change_guest' | t }}
+                              </button>
+                              <button hlmBtn variant="destructive" type="button" [disabled]="busy()" (click)="removeGuest(g)">
+                                {{ 'social_events.remove_guest' | t }}
+                              </button>
+                            </div>
+                          }
+                        </div>
+                        @if (editingGuest() === g.id) {
+                          <div data-edit-guest class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-3 sm:flex-row">
                               <app-social-choice-fields
                                 idPrefix="edit-guest"
+                                [labelled]="true"
                                 [menus]="d.menus"
                                 [tables]="d.tables"
                                 [ownTableId]="g.tableId"
+                                [menuError]="editGuestMenuError()"
                                 [(menuId)]="editGuestMenuId"
                                 [(tableId)]="editGuestTableId"
                               />
-                              <div class="flex items-center gap-1">
-                                <button
-                                  hlmBtn
-                                  size="sm"
-                                  type="button"
-                                  class="flex-1 sm:min-w-28 sm:flex-none"
-                                  [disabled]="busy() || (d.menus.length > 0 && editGuestMenuId() === '')"
-                                  (click)="saveGuest(g)"
-                                >
-                                  {{ 'social_events.save' | t }}
-                                </button>
-                                <button hlmBtn variant="ghost" size="icon-sm" type="button" [attr.aria-label]="'actions.cancel' | t" (click)="editingGuest.set(null)">
-                                  <ng-icon name="lucideX" />
-                                </button>
-                              </div>
                             </div>
-                          } @else {
-                            <span class="text-sm text-muted-foreground">
-                              {{ g.tableNumber === null ? ('social_events.libero' | t) : tableLabel(g.tableNumber) }}@if (g.menuName) { · {{ g.menuName }} }
-                            </span>
-                          }
-                        </div>
-                        @if (!d.event.isLocked && editingGuest() !== g.id) {
-                          <button
-                            hlmBtn
-                            variant="ghost"
-                            size="icon-sm"
-                            type="button"
-                            class="shrink-0"
-                            [attr.aria-label]="'social_events.change_guest' | t"
-                            [attr.title]="'social_events.change_guest' | t"
-                            [disabled]="busy()"
-                            (click)="startEditingGuest(g)"
-                          >
-                            <ng-icon name="lucidePencil" />
-                          </button>
-                        }
-                        @if (!d.event.isLocked) {
-                          <button
-                            hlmBtn
-                            variant="ghost"
-                            size="icon-sm"
-                            type="button"
-                            class="shrink-0 text-destructive hover:text-destructive"
-                            [attr.aria-label]="'social_events.remove_guest' | t"
-                            [attr.title]="'social_events.remove_guest' | t"
-                            [disabled]="busy()"
-                            (click)="removeGuest(g)"
-                          >
-                            <ng-icon name="lucideUserMinus" />
-                          </button>
+                            <div class="flex flex-col gap-2 sm:flex-row-reverse">
+                              <button hlmBtn type="button" class="w-full sm:w-auto sm:min-w-28" [disabled]="busy()" (click)="saveGuest(g)">
+                                {{ 'social_events.save' | t }}
+                              </button>
+                              <button hlmBtn variant="ghost" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="editingGuest.set(null)">
+                                {{ 'actions.cancel' | t }}
+                              </button>
+                            </div>
+                          </div>
                         }
                       </li>
                     }
@@ -175,33 +154,52 @@ import { SocialChoiceFields } from './social-choice-fields';
                 </div>
               }
               @if (addingGuest()) {
-                <div data-guest-form class="flex flex-col gap-2 rounded-md border p-3">
-                  <h3 class="text-sm font-medium">{{ 'social_events.add_guest' | t }}</h3>
-                  <div class="flex flex-col gap-2 sm:flex-row">
-                    <input
-                      hlmInput
-                      id="guest-first-name"
-                      class="sm:flex-1"
-                      [attr.aria-label]="'guests.first_name' | t"
-                      [attr.placeholder]="'guests.first_name' | t"
-                      [value]="guestFirstName()"
-                      (input)="guestFirstName.set($any($event.target).value)"
-                    />
-                    <input
-                      hlmInput
-                      id="guest-last-name"
-                      class="sm:flex-1"
-                      [attr.aria-label]="'guests.last_name' | t"
-                      [attr.placeholder]="'guests.last_name' | t"
-                      [value]="guestLastName()"
-                      (input)="guestLastName.set($any($event.target).value)"
+                <div data-guest-form class="flex flex-col gap-3 rounded-md border p-3">
+                  <h3 class="font-medium">{{ 'social_events.add_guest' | t }}</h3>
+                  <div class="flex flex-col gap-3 sm:flex-row">
+                    <div class="flex flex-col gap-1.5 sm:flex-1">
+                      <label hlmLabel for="guest-first-name">{{ 'guests.first_name' | t }} *</label>
+                      <input
+                        hlmInput
+                        id="guest-first-name"
+                        autocomplete="off"
+                        [attr.aria-invalid]="guestFirstNameError() ? true : null"
+                        [value]="guestFirstName()"
+                        (input)="guestFirstName.set($any($event.target).value)"
+                      />
+                      @if (guestFirstNameError(); as message) {
+                        <p id="guest-first-name-error" class="text-sm text-destructive">{{ message }}</p>
+                      }
+                    </div>
+                    <div class="flex flex-col gap-1.5 sm:flex-1">
+                      <label hlmLabel for="guest-last-name">{{ 'guests.last_name' | t }} *</label>
+                      <input
+                        hlmInput
+                        id="guest-last-name"
+                        autocomplete="off"
+                        [attr.aria-invalid]="guestLastNameError() ? true : null"
+                        [value]="guestLastName()"
+                        (input)="guestLastName.set($any($event.target).value)"
+                      />
+                      @if (guestLastNameError(); as message) {
+                        <p id="guest-last-name-error" class="text-sm text-destructive">{{ message }}</p>
+                      }
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-3 sm:flex-row">
+                    <app-social-choice-fields
+                      idPrefix="guest"
+                      [labelled]="true"
+                      [menus]="d.menus"
+                      [tables]="d.tables"
+                      [menuError]="guestMenuError()"
+                      [(menuId)]="guestMenuId"
+                      [(tableId)]="guestTableId"
                     />
                   </div>
-                  <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <app-social-choice-fields idPrefix="guest" [menus]="d.menus" [tables]="d.tables" [(menuId)]="guestMenuId" [(tableId)]="guestTableId" />
-                  </div>
-                  <div class="flex flex-col gap-2 sm:flex-row">
-                    <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="busy() || !guestComplete()" (click)="addGuest()">
+                  <!-- Never a silently disabled button: a click on an incomplete form names the missing fields -->
+                  <div class="flex flex-col gap-2 sm:flex-row-reverse">
+                    <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="addGuest()">
                       {{ 'social_events.add_guest' | t }}
                     </button>
                     <button hlmBtn variant="ghost" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="addingGuest.set(false)">
@@ -209,11 +207,16 @@ import { SocialChoiceFields } from './social-choice-fields';
                     </button>
                   </div>
                 </div>
-              } @else if (!d.event.isLocked) {
-                <div class="flex flex-col gap-2 sm:flex-row">
-                  <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="startEditing(mine)">
-                    {{ 'social_events.change' | t }}
-                  </button>
+              } @else if (!d.event.isLocked && editingGuest() === null) {
+                @if (features.has('guests') && d.event.available === 0) {
+                  <p data-no-guest-places class="text-muted-foreground">{{ 'social_events.no_guest_places' | t }}</p>
+                }
+                <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                  @if (changeKey(d); as key) {
+                    <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="startEditing(mine)">
+                      {{ key | t }}
+                    </button>
+                  }
                   @if (features.has('guests') && d.event.available !== 0) {
                     <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="startAddingGuest()">
                       {{ 'social_events.add_guest' | t }}
@@ -318,6 +321,7 @@ export class SocialEventDetailPage {
   protected readonly features = inject(Features);
   private readonly api = inject(ApiClient);
   private readonly confirm = inject(ConfirmService);
+  private readonly notify = inject(Notify);
   private readonly i18n = inject(I18n);
   protected readonly selectClasses = SELECT_CLASSES;
 
@@ -343,11 +347,24 @@ export class SocialEventDetailPage {
   protected readonly guestLastName = signal('');
   protected readonly guestMenuId = signal('');
   protected readonly guestTableId = signal('');
-  protected readonly guestComplete = computed(
-    () =>
-      this.guestFirstName().trim() !== '' &&
-      this.guestLastName().trim() !== '' &&
-      ((this.current()?.menus.length ?? 0) === 0 || this.guestMenuId() !== ''),
+  /** Set by the first click on "Gast hinzufügen" / "Speichern": from then on missing fields are named. */
+  private readonly guestTried = signal(false);
+  private readonly editGuestTried = signal(false);
+  private readonly menuMissing = (menuId: string) => (this.current()?.menus.length ?? 0) > 0 && menuId === '';
+  private required(key: string): string {
+    return this.i18n.t('validation.required', { field: this.i18n.t(key) });
+  }
+  protected readonly guestFirstNameError = computed(() =>
+    this.guestTried() && this.guestFirstName().trim() === '' ? this.required('guests.first_name') : null,
+  );
+  protected readonly guestLastNameError = computed(() =>
+    this.guestTried() && this.guestLastName().trim() === '' ? this.required('guests.last_name') : null,
+  );
+  protected readonly guestMenuError = computed(() =>
+    this.guestTried() && this.menuMissing(this.guestMenuId()) ? this.required('social_events.menu') : null,
+  );
+  protected readonly editGuestMenuError = computed(() =>
+    this.editGuestTried() && this.menuMissing(this.editGuestMenuId()) ? this.required('social_events.menu') : null,
   );
   /** The member's current table is never "full" for them when changing. */
   protected readonly ownTableId = computed(() => (this.editing() ? (this.current()?.myRegistration?.tableId ?? null) : null));
@@ -384,6 +401,13 @@ export class SocialEventDetailPage {
     return this.tableLabel(table.number);
   }
 
+  /** "Menü / Tisch ändern", "Menü ändern" or "Tisch ändern" – null when there is nothing to choose. */
+  protected changeKey(d: SocialEventDetailDto): string | null {
+    const menus = d.menus.length > 0;
+    const tables = d.tables.length > 0;
+    return menus && tables ? 'social_events.change_choice' : menus ? 'social_events.change_menu' : tables ? 'social_events.change_table' : null;
+  }
+
   protected startEditing(mine: SocialRegistrationDto): void {
     this.serverErrors.set({});
     this.model.set({ menuId: mine.menuId === null ? '' : String(mine.menuId), tableId: mine.tableId === null ? '' : String(mine.tableId) });
@@ -402,12 +426,18 @@ export class SocialEventDetailPage {
       if (!(await this.confirm.ask(this.i18n.t('social_events.register_confirm')))) {
         return null;
       }
-      return socialEventsApi(this.api).register(this.id(), body);
+      const fresh = await socialEventsApi(this.api).register(this.id(), body);
+      this.notify.success('social_events.register_success');
+      return fresh;
     });
   }
 
   protected async save(): Promise<void> {
-    await this.send((body) => socialEventsApi(this.api).changeRegistration(this.id(), body));
+    await this.send(async (body) => {
+      const fresh = await socialEventsApi(this.api).changeRegistration(this.id(), body);
+      this.notify.success('social_events.change_saved');
+      return fresh;
+    });
   }
 
   /** Validates, sends the menu/table choice and shows the returned detail; 422 field errors go under the selects. */
@@ -447,10 +477,15 @@ export class SocialEventDetailPage {
     this.guestLastName.set('');
     this.guestMenuId.set('');
     this.guestTableId.set('');
+    this.guestTried.set(false);
     this.addingGuest.set(true);
   }
 
   protected async addGuest(): Promise<void> {
+    this.guestTried.set(true);
+    if (this.guestFirstNameError() || this.guestLastNameError() || this.guestMenuError()) {
+      return;
+    }
     const menuId = this.guestMenuId();
     const tableId = this.guestTableId();
     this.busy.set(true);
@@ -463,6 +498,7 @@ export class SocialEventDetailPage {
       });
       this.detail.value.set(fresh);
       this.addingGuest.set(false);
+      this.notify.success('social_events.guest_register_success');
     } finally {
       this.busy.set(false);
     }
@@ -471,10 +507,15 @@ export class SocialEventDetailPage {
   protected startEditingGuest(guest: SocialGuestDto): void {
     this.editGuestMenuId.set(guest.menuId === null ? '' : String(guest.menuId));
     this.editGuestTableId.set(guest.tableId === null ? '' : String(guest.tableId));
+    this.editGuestTried.set(false);
     this.editingGuest.set(guest.id);
   }
 
   protected async saveGuest(guest: SocialGuestDto): Promise<void> {
+    this.editGuestTried.set(true);
+    if (this.editGuestMenuError()) {
+      return;
+    }
     const menuId = this.editGuestMenuId();
     const tableId = this.editGuestTableId();
     this.busy.set(true);
@@ -485,6 +526,7 @@ export class SocialEventDetailPage {
       });
       this.detail.value.set(fresh);
       this.editingGuest.set(null);
+      this.notify.success('social_events.guest_change_saved', { name: guest.name });
     } finally {
       this.busy.set(false);
     }
@@ -497,6 +539,7 @@ export class SocialEventDetailPage {
     this.busy.set(true);
     try {
       this.detail.value.set(await socialEventsApi(this.api).removeOwnGuest(this.id(), guest.id));
+      this.notify.success('social_events.guest_removed', { name: guest.name });
     } finally {
       this.busy.set(false);
     }
@@ -515,6 +558,7 @@ export class SocialEventDetailPage {
     try {
       const fresh: SocialEventDetailDto = await socialEventsApi(this.api).unregister(this.id());
       this.detail.value.set(fresh);
+      this.notify.success('social_events.unregister_success');
     } finally {
       this.busy.set(false);
     }

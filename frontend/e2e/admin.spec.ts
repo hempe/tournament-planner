@@ -100,8 +100,13 @@ test('export the participants as CSV', async ({ page }) => {
 test('a member with "Kommentare lesen" sees the comments on the tournament page', async ({ page }) => {
   await page.goto('/users');
   const max = page.locator('[data-user]', { hasText: 'Max Muster' });
-  await max.getByRole('button', { name: 'Darf Kommentare lesen' }).click();
+  // Roles are labelled buttons on the edit page, not icons in the list
+  await max.getByRole('link', { name: 'Bearbeiten' }).click();
+  const role = page.locator('[data-permissions] [data-role="comment-reader"]');
+  await role.getByRole('button', { name: 'Darf Kommentare lesen' }).click();
   await confirmDialog(page);
+  await expect(role).toContainText('Darf die Kommentare aller Anmeldungen lesen.');
+  await page.goto('/users');
   await expect(max.locator('[data-comment-reader-badge]')).toBeVisible();
 
   await page.context().clearCookies();

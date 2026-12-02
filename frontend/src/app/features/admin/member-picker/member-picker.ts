@@ -24,9 +24,9 @@ const MAX_MATCHES = 8;
       <p class="text-muted-foreground">{{ 'events.all_members_registered' | t }}</p>
     } @else if (selected(); as user) {
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <span data-selected class="inline-flex h-9 items-center gap-1 rounded-md border bg-muted/50 pr-1 pl-2.5 text-sm sm:max-w-[16rem]">
+        <span data-selected class="inline-flex h-11 items-center gap-1 rounded-md border bg-muted/50 pr-1 pl-3 text-base sm:max-w-[16rem]">
           <span class="truncate pt-[0.3em] font-medium">{{ user.displayName }}</span>
-          <button hlmBtn variant="ghost" size="icon-xs" type="button" class="ml-auto" [attr.aria-label]="'actions.cancel' | t" (click)="selected.set(null)">
+          <button hlmBtn variant="ghost" size="icon-sm" type="button" class="ml-auto" [attr.aria-label]="'actions.cancel' | t" (click)="selected.set(null)">
             <ng-icon name="lucideX" />
           </button>
         </span>

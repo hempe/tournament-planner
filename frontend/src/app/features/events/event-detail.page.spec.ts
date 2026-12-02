@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { ApiClient, ApiError } from '../../core/api/api-client';
 import { EventDetailDto } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
+import { Notify } from '../../core/feedback/notify';
 import { I18n } from '../../core/i18n/i18n';
 import { EventDetailPage } from './event-detail.page';
 import { RegistrationFlow } from './registration-flow';
@@ -32,17 +33,20 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
 describe('EventDetailPage', () => {
   const isAdmin = signal(false);
   let api: { get: ReturnType<typeof vi.fn>; put: ReturnType<typeof vi.fn> };
+  let notify: { success: ReturnType<typeof vi.fn> };
   let flow: { register: ReturnType<typeof vi.fn>; unregister: ReturnType<typeof vi.fn>; updateComment: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     isAdmin.set(false);
     api = { get: vi.fn().mockResolvedValue(detail()), put: vi.fn() };
+    notify = { success: vi.fn() };
     flow = { register: vi.fn().mockResolvedValue(null), unregister: vi.fn().mockResolvedValue(null), updateComment: vi.fn().mockResolvedValue(null) };
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: ApiClient, useValue: api },
         { provide: RegistrationFlow, useValue: flow },
+        { provide: Notify, useValue: notify },
         {
           provide: SessionStore,
           useValue: { isAdmin: computed(() => isAdmin()), loggedIn: signal(true), user: signal({ displayName: 'Ben' }) },
@@ -54,12 +58,12 @@ describe('EventDetailPage', () => {
       events: {
         handicap_short: 'HCP',
         registered: 'Angemeldet', on_waitlist: 'Auf Warteliste', waitlist: 'Warteliste', register: 'Anmelden',
-        unregister: 'Turnier abmelden', save: 'Speichern', edit: 'Bearbeiten', comment: 'Kommentar',
+        unregister: 'Turnier abmelden', save: 'Speichern', save_comment: 'Kommentar speichern', edit: 'Bearbeiten', comment: 'Kommentar',
         description: 'Beschreibung', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
         registration_close: 'Anmeldeschluss', locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden',
         participants: 'Teilnehmer', your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.',
         carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr',
-        take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Mit Cart', no_cart_reserved: 'Kein Cart reserviert',
+        take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Du hast ein Cart reserviert.', no_cart_reserved: 'Du hast kein Cart reserviert.',
       },
       navigation: { home: 'Startseite' },
       guests: { title: 'Gäste' },
@@ -173,13 +177,35 @@ describe('EventDetailPage', () => {
       );
       const { fixture, el, button } = await render();
 
-      expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Kein Cart reserviert');
+      expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Du hast kein Cart reserviert.');
       button('Cart reservieren')!.click();
       await fixture.whenStable();
 
       expect(api.put).toHaveBeenCalledWith('/events/3/registrations/me/cart', { cart: true }, undefined);
-      expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Mit Cart');
+      expect(notify.success).toHaveBeenCalledWith('events.cart_taken');
+      expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Du hast ein Cart reserviert.');
       expect(button('Cart zurückgeben')!.disabled).toBe(false);
+
+      api.put.mockResolvedValue(
+        detail({ myRegistration: { state: 'registered', comment: '', cart: false } }, { userState: 'registered', carts: 2, cartsAvailable: 1 }),
+      );
+      button('Cart zurückgeben')!.click();
+      await fixture.whenStable();
+
+      expect(api.put).toHaveBeenLastCalledWith('/events/3/registrations/me/cart', { cart: false }, undefined);
+      expect(notify.success).toHaveBeenLastCalledWith('events.cart_returned');
+      expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Du hast kein Cart reserviert.');
+    });
+
+    it('the cart checkbox sits in a label, so the whole row toggles it', async () => {
+      api.get.mockResolvedValue(detail({}, { carts: 10, cartsAvailable: 3 }));
+      const { fixture, el } = await render();
+      const box = el.querySelector<HTMLInputElement>('#cart')!;
+
+      expect(box.closest('label')?.textContent).toContain('Ich brauche ein Cart');
+      box.closest('label')!.click();
+      await fixture.whenStable();
+      expect(box.checked).toBe(true);
     });
 
     it('registered without a cart: taking one is disabled when none are left, and nothing when locked', async () => {
@@ -240,7 +266,7 @@ describe('EventDetailPage', () => {
     const { fixture, el, button } = await render();
 
     expect(el.querySelector<HTMLInputElement>('input')!.value).toBe('alt');
-    expect(button('Speichern')!.disabled).toBe(true);
+    expect(button('Kommentar speichern')!.disabled).toBe(true);
     expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Deine Anmeldung');
     const socialRow = el.querySelector('a[href="/social-events/9"]');
     expect(socialRow?.textContent).toContain('Dinner');
@@ -263,7 +289,7 @@ describe('EventDetailPage', () => {
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
-    button('Speichern')!.click();
+    button('Kommentar speichern')!.click();
     await fixture.whenStable();
 
     expect(flow.updateComment).toHaveBeenCalledWith(3, 'neu');
@@ -284,7 +310,7 @@ describe('EventDetailPage', () => {
     expect(el.textContent).toContain('Anmeldung geschlossen');
     expect(el.querySelector<HTMLInputElement>('input')!.disabled).toBe(true);
     expect(button('Turnier abmelden')!.disabled).toBe(true);
-    expect(button('Speichern')!.disabled).toBe(true);
+    expect(button('Kommentar speichern')!.disabled).toBe(true);
   });
 
   it('admins see the edit link, members do not', async () => {

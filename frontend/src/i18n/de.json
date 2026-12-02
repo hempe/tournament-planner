@@ -149,8 +149,8 @@
         "carts_below_taken": "Es haben bereits :count Personen ein Cart.",
         "take_cart": "Cart reservieren",
         "return_cart": "Cart zurückgeben",
-        "has_cart": "Mit Cart",
-        "no_cart_reserved": "Kein Cart reserviert",
+        "has_cart": "Du hast ein Cart reserviert.",
+        "no_cart_reserved": "Du hast kein Cart reserviert.",
         "select_all": "Alle auswählen",
         "selected_count": "1 Turnier ausgewählt|:count Turniere ausgewählt",
         "clear_selection": "Auswahl aufheben",
@@ -160,7 +160,10 @@
         "bulk_description_apply": "Für 1 Turnier übernehmen|Für :count Turniere übernehmen",
         "bulk_description_confirm": "Beschreibung von 1 Turnier ersetzen?|Beschreibung von :count Turnieren ersetzen?",
         "bulk_description_confirm_differs": "Achtung, eine andere Beschreibung geht verloren bei: :names.",
-        "bulk_description_success": "Beschreibungen aktualisiert"
+        "bulk_description_success": "Beschreibungen aktualisiert",
+        "save_comment": "Kommentar speichern",
+        "cart_taken": "Cart reserviert",
+        "cart_returned": "Cart zurückgegeben"
     },
     "users": {
         "title": "Benutzer",
@@ -212,7 +215,14 @@
         "give_comment_reader": "Darf Kommentare lesen",
         "remove_comment_reader": "Kommentare lesen entziehen",
         "give_comment_reader_confirm": ":username darf die Kommentare aller Anmeldungen lesen?",
-        "remove_comment_reader_confirm": ":username die Berechtigung „Kommentare lesen“ entziehen?"
+        "remove_comment_reader_confirm": ":username die Berechtigung „Kommentare lesen“ entziehen?",
+        "permissions": "Berechtigungen",
+        "has_admin_rights": "Hat Admin-Rechte.",
+        "no_admin_rights": "Keine Admin-Rechte.",
+        "has_comment_reader": "Darf die Kommentare aller Anmeldungen lesen.",
+        "no_comment_reader": "Sieht nur den eigenen Kommentar.",
+        "comment_reader_admin": "Administratoren lesen die Kommentare immer.",
+        "comment_reader_update_success": "Berechtigung „Kommentare lesen“ aktualisiert"
     },
     "validation": {
         "required": "Das Feld :field ist erforderlich.",
@@ -374,7 +384,16 @@
         "unregister_with_guests_confirm": "Wirklich abmelden? Deine Gäste (:names) werden ebenfalls abgemeldet.",
         "remove_with_guests_confirm": ":name abmelden? Die mitgebrachten Gäste (:names) werden ebenfalls abgemeldet.",
         "guest_of": "Gast von :name",
-        "change_guest": "Gast ändern"
+        "change_guest": "Gast ändern",
+        "change_choice": "Menü / Tisch ändern",
+        "change_menu": "Menü ändern",
+        "change_table": "Tisch ändern",
+        "no_guest_places": "Es gibt keine freien Plätze mehr für Gäste.",
+        "change_saved": "Änderung gespeichert",
+        "guest_change_saved": "Änderung für :name gespeichert",
+        "guest_removed": ":name ist abgemeldet",
+        "register_success": "Erfolgreich angemeldet",
+        "unregister_success": "Erfolgreich abgemeldet"
     },
     "time": {
         "just_now": "Gerade eben",

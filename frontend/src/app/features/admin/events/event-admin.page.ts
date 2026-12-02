@@ -131,7 +131,7 @@ interface GuestGroup {
                             <div class="mt-1 flex items-center gap-2">
                               <input
                                 hlmInput
-                                class="h-8 flex-1"
+                                class="h-10 flex-1"
                                 [attr.aria-label]="'events.comment' | t"
                                 [attr.placeholder]="'events.comment' | t"
                                 [value]="draft('r' + r.userId, r.comment)"

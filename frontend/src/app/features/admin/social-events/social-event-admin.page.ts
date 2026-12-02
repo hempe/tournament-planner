@@ -2,7 +2,7 @@ import { LoadError } from '../../../shared/ui/load-error';
 import { Component, ErrorHandler, computed, inject, input, resource, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePencil, lucidePlus, lucideUserMinus, lucideX } from '@ng-icons/lucide';
+import { lucidePlus, lucideUserMinus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { HlmSpinner } from '@ui/spinner';
@@ -45,7 +45,7 @@ import { SocialEventForm } from './social-event-form';
     Page,
     PageHeader,
   ],
-  providers: [provideIcons({ lucidePencil, lucidePlus, lucideUserMinus, lucideX })],
+  providers: [provideIcons({ lucidePlus, lucideUserMinus })],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
@@ -98,7 +98,7 @@ import { SocialEventForm } from './social-event-form';
                           <span appBadge variant="outline">{{ 'guests.guest' | t }}</span>
                         }
                         @if (r.guestOf) {
-                          <span data-guest-of class="text-xs text-muted-foreground">{{ 'social_events.guest_of' | t: { name: r.guestOf } }}</span>
+                          <span data-guest-of class="text-sm text-muted-foreground">{{ 'social_events.guest_of' | t: { name: r.guestOf } }}</span>
                         }
                       </div>
                       @if (editing() === r.id) {
@@ -115,8 +115,8 @@ import { SocialEventForm } from './social-event-form';
                             <button hlmBtn size="sm" type="button" [disabled]="busy() || !choiceComplete(d, editMenuId())" (click)="saveChoice(d, r)">
                               {{ 'social_events.save' | t }}
                             </button>
-                            <button hlmBtn variant="ghost" size="icon-sm" type="button" [attr.aria-label]="'actions.cancel' | t" (click)="editing.set(null)">
-                              <ng-icon name="lucideX" />
+                            <button hlmBtn variant="ghost" size="sm" type="button" (click)="editing.set(null)">
+                              {{ 'actions.cancel' | t }}
                             </button>
                           </div>
                         </div>
@@ -126,34 +126,26 @@ import { SocialEventForm } from './social-event-form';
                         </span>
                       }
                     </div>
-                    @if (editing() !== r.id) {
-                      <button
-                        hlmBtn
-                        variant="ghost"
-                        size="icon-sm"
-                        type="button"
-                        class="shrink-0"
-                        [attr.aria-label]="'social_events.change' | t"
-                        [attr.title]="'social_events.change' | t"
-                        [disabled]="busy()"
-                        (click)="startEditing(r)"
-                      >
-                        <ng-icon name="lucidePencil" />
-                      </button>
+                    @if (editing() === null) {
+                      <div class="flex shrink-0 gap-1">
+                        <button hlmBtn variant="outline" size="sm" type="button" [disabled]="busy()" (click)="startEditing(r)">
+                          {{ 'social_events.change' | t }}
+                        </button>
+                        <button
+                          hlmBtn
+                          variant="ghost"
+                          size="icon-sm"
+                          type="button"
+                          class="text-destructive hover:text-destructive"
+                          [attr.aria-label]="'social_events.unregister' | t"
+                          [attr.title]="'social_events.unregister' | t"
+                          [disabled]="busy()"
+                          (click)="removeRegistration(d, r)"
+                        >
+                          <ng-icon name="lucideUserMinus" />
+                        </button>
+                      </div>
                     }
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="icon-sm"
-                      type="button"
-                      class="shrink-0 text-destructive hover:text-destructive"
-                      [attr.aria-label]="'social_events.unregister' | t"
-                      [attr.title]="'social_events.unregister' | t"
-                      [disabled]="busy()"
-                      (click)="removeRegistration(d, r)"
-                    >
-                      <ng-icon name="lucideUserMinus" />
-                    </button>
                   </li>
                 }
               </ul>

@@ -65,10 +65,11 @@ test('changing the table of an existing dinner registration keeps the registrati
   const card = page.locator('[data-registration]');
   await expect(card).toContainText('Tisch 1');
 
-  await card.getByRole('button', { name: 'Ändern' }).click();
+  await card.getByRole('button', { name: 'Menü / Tisch ändern' }).click();
   await expect(card.getByLabel('Menü')).toHaveValue('3');
   await card.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Kein Wunsch' });
   await card.getByRole('button', { name: 'Speichern' }).click();
+  await expect(toast(page, 'Änderung gespeichert')).toBeVisible();
 
   await expect(card.getByRole('button', { name: 'Anlass abmelden' })).toBeVisible();
   await expect(card).toContainText('Kein Wunsch');
@@ -90,6 +91,12 @@ test('a member brings a guest to the dinner, removes them, and unregistering rem
     await expect(card.locator('[data-my-guests]')).toContainText('Maria Muster');
   };
 
+  // An incomplete guest is not sent; the missing fields are named instead of a silently disabled button
+  await card.getByRole('button', { name: 'Gast hinzufügen' }).click();
+  await card.locator('[data-guest-form]').getByRole('button', { name: 'Gast hinzufügen' }).click();
+  await expect(card.locator('[data-guest-form]')).toContainText('Das Feld Vorname ist erforderlich.');
+  await card.locator('[data-guest-form]').getByRole('button', { name: 'Abbrechen' }).click();
+
   await addGuest();
   await page.reload();
   await expect(card.locator('[data-my-guests]')).toContainText('Maria Muster');
@@ -100,6 +107,7 @@ test('a member brings a guest to the dinner, removes them, and unregistering rem
   await guest.getByRole('button', { name: 'Gast ändern' }).click();
   await guest.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Tisch 1' });
   await guest.getByRole('button', { name: 'Speichern' }).click();
+  await expect(toast(page, 'Änderung für Maria Muster gespeichert')).toBeVisible();
   await expect(guest).toContainText('Tisch 1');
   await page.reload();
   await expect(card.locator('[data-guest]')).toContainText('Tisch 1');
@@ -123,15 +131,16 @@ test('a member registers with the last cart, gives it back and takes it again', 
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);
   await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
-  await expect(page.locator('[data-my-cart]')).toContainText('Mit Cart');
+  await expect(page.locator('[data-my-cart]')).toContainText('Du hast ein Cart reserviert.');
   await expect(page.locator('[data-carts]')).toContainText('0 von 1 frei');
 
   await page.getByRole('button', { name: 'Cart zurückgeben' }).click();
-  await expect(page.locator('[data-my-cart]')).toContainText('Kein Cart reserviert');
+  await expect(toast(page, 'Cart zurückgegeben')).toBeVisible();
+  await expect(page.locator('[data-my-cart]')).toContainText('Du hast kein Cart reserviert.');
   await page.reload();
   await expect(page.locator('[data-carts]')).toContainText('1 von 1 frei');
   await page.getByRole('button', { name: 'Cart reservieren' }).click();
-  await expect(page.locator('[data-my-cart]')).toContainText('Mit Cart');
+  await expect(page.locator('[data-my-cart]')).toContainText('Du hast ein Cart reserviert.');
 });
 
 test('registering for a full tournament puts the member on the waitlist', async ({ page }) => {

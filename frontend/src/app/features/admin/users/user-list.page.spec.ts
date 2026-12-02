@@ -89,52 +89,12 @@ describe('UserListPage', () => {
     expect(el.querySelectorAll('[data-user]')).toHaveLength(2);
   });
 
-  it('grants admin rights after confirming and re-renders from the returned user', async () => {
-    api.put.mockResolvedValue(user(2, 'bert', { isAdmin: true }));
-    const { row, buttonIn, click } = await render();
+  it('role toggles live on the edit page, not as look-alike icons in the list; badges stay', async () => {
+    const { row, buttonIn } = await render();
 
-    await click(buttonIn(row('bert'), 'Admin-Rechte geben')!);
-
-    expect(confirm.ask).toHaveBeenCalledWith('bert Admin rechte geben?');
-    expect(api.put).toHaveBeenCalledWith('/users/2/admin', undefined, undefined);
-    expect(row('bert').querySelector('[data-admin-badge]')).not.toBeNull();
-    expect(buttonIn(row('bert'), 'Admin-Rechte entziehen')).toBeDefined();
-  });
-
-  it('grants and revokes the "Kommentare lesen" role; admins have no toggle', async () => {
-    const { row, buttonIn, click } = await render();
-    expect(buttonIn(row('anna'), 'Darf Kommentare lesen')).toBeUndefined();
-
-    api.put.mockResolvedValue(user(2, 'bert', { commentReader: true }));
-    await click(buttonIn(row('bert'), 'Darf Kommentare lesen')!);
-    expect(confirm.ask).toHaveBeenCalledWith('Vor Name2 darf Kommentare lesen?');
-    expect(api.put).toHaveBeenCalledWith('/users/2/comment-reader', undefined, undefined);
-    expect(row('bert').querySelector('[data-comment-reader-badge]')?.textContent).toContain('Kommentare lesen');
-
-    api.delete.mockResolvedValue(user(2, 'bert'));
-    await click(buttonIn(row('bert'), 'Kommentare lesen entziehen')!);
-    expect(api.delete).toHaveBeenCalledWith('/users/2/comment-reader', undefined);
-    expect(row('bert').querySelector('[data-comment-reader-badge]')).toBeNull();
-  });
-
-  it('revokes admin rights after confirming', async () => {
-    api.delete.mockResolvedValue(user(1, 'anna'));
-    const { row, buttonIn, click } = await render();
-
-    await click(buttonIn(row('anna'), 'Admin-Rechte entziehen')!);
-
-    expect(confirm.ask).toHaveBeenCalledWith('anna Admin rechte entnehmen?');
-    expect(api.delete).toHaveBeenCalledWith('/users/1/admin', undefined);
-    expect(row('anna').querySelector('[data-admin-badge]')).toBeNull();
-  });
-
-  it('does nothing when the admin-rights confirmation is cancelled', async () => {
-    confirm.ask.mockResolvedValue(false);
-    const { row, buttonIn, click } = await render();
-
-    await click(buttonIn(row('bert'), 'Admin-Rechte geben')!);
-
-    expect(api.put).not.toHaveBeenCalled();
+    expect(buttonIn(row('bert'), 'Admin-Rechte geben')).toBeUndefined();
+    expect(buttonIn(row('bert'), 'Darf Kommentare lesen')).toBeUndefined();
+    expect(row('anna').querySelector('[data-admin-badge]')).not.toBeNull();
   });
 
   it('deletes after a danger confirmation and reloads the list', async () => {

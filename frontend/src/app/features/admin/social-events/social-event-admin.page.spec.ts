@@ -30,6 +30,10 @@ function dto(over: Partial<SocialEventAdminDto> = {}, eventOver: Partial<SocialE
   };
 }
 
+/** Row actions with a visible label (no icon-only buttons). */
+const byText = (root: ParentNode, text: string): HTMLElement =>
+  Array.from(root.querySelectorAll<HTMLElement>('button')).find((b) => b.textContent?.trim() === text)!;
+
 describe('SocialEventAdminPage', () => {
   let api: Record<'get' | 'put' | 'post' | 'patch' | 'delete', ReturnType<typeof vi.fn>>;
   let confirm: { ask: ReturnType<typeof vi.fn> };
@@ -293,7 +297,7 @@ describe('SocialEventAdminPage', () => {
       const { el, click } = await render();
       const row = el.querySelector<HTMLElement>('[data-participant]')!;
 
-      await click(row.querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
+      await click(byText(row, 'Ändern'));
 
       expect(el.querySelector<HTMLSelectElement>('#edit-menu')!.value).toBe('1');
       expect(el.querySelector<HTMLSelectElement>('#edit-table')!.value).toBe('2');
@@ -306,7 +310,7 @@ describe('SocialEventAdminPage', () => {
       const { fixture, el, buttonIn, click, choose } = await render();
       const guestRow = () => el.querySelectorAll<HTMLElement>('[data-participant]')[1];
 
-      await click(guestRow().querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
+      await click(byText(guestRow(), 'Ändern'));
       expect(buttonIn(guestRow(), 'Speichern').disabled).toBe(true);
       choose('edit-menu', '2');
       choose('edit-table', '1');
@@ -323,8 +327,11 @@ describe('SocialEventAdminPage', () => {
       const { el, click } = await render();
       const row = el.querySelector<HTMLElement>('[data-participant]')!;
 
-      await click(row.querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
-      await click(row.querySelector<HTMLElement>('button[aria-label="Abbrechen"]')!);
+      await click(byText(row, 'Ändern'));
+      // while editing no row has "Ändern" or the remove button (no mis-tap next to "Speichern")
+      expect(el.querySelector('button[aria-label="Anlass abmelden"]')).toBeNull();
+      expect(byText(el, 'Ändern')).toBeUndefined();
+      await click(byText(row, 'Abbrechen'));
 
       expect(el.querySelector('[data-edit-choice]')).toBeNull();
       expect(api.patch).not.toHaveBeenCalled();
@@ -335,7 +342,7 @@ describe('SocialEventAdminPage', () => {
       const { el, buttonIn, click } = await render();
       const row = el.querySelector<HTMLElement>('[data-participant]')!;
 
-      await click(row.querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
+      await click(byText(row, 'Ändern'));
       await click(buttonIn(row, 'Speichern'));
       await new Promise((resolve) => setTimeout(resolve));
 

@@ -3,13 +3,9 @@ import { Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideMessageSquareOff,
-  lucideMessageSquareText,
   lucidePencil,
   lucidePlus,
   lucideSearch,
-  lucideShieldMinus,
-  lucideShieldPlus,
   lucideTrash2,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
@@ -30,7 +26,7 @@ import { Page, PageHeader } from '../../../shared/ui/page';
   selector: 'app-user-list-page',
   imports: [LoadError, RouterLink, NgIcon, HlmButtonImports, HlmInputImports, HlmSpinner, TranslatePipe, Badge, Page, PageHeader],
   providers: [
-    provideIcons({ lucideMessageSquareOff, lucideMessageSquareText, lucidePencil, lucidePlus, lucideSearch, lucideShieldMinus, lucideShieldPlus, lucideTrash2 }),
+    provideIcons({ lucidePencil, lucidePlus, lucideSearch, lucideTrash2 }),
   ],
   template: `
     <div appPage width="wide">
@@ -96,31 +92,6 @@ import { Page, PageHeader } from '../../../shared/ui/page';
                     variant="ghost"
                     size="icon-sm"
                     type="button"
-                    [attr.aria-label]="(u.isAdmin ? 'users.remove_admin_rights' : 'users.give_admin_rights') | t"
-                    [attr.title]="(u.isAdmin ? 'users.remove_admin_rights' : 'users.give_admin_rights') | t"
-                    (click)="toggleAdmin(u)"
-                  >
-                    <ng-icon [name]="u.isAdmin ? 'lucideShieldMinus' : 'lucideShieldPlus'" />
-                  </button>
-                  @if (!u.isAdmin) {
-                    <button
-                      hlmBtn
-                      variant="ghost"
-                      size="icon-sm"
-                      type="button"
-                      data-comment-reader-toggle
-                      [attr.aria-label]="(u.commentReader ? 'users.remove_comment_reader' : 'users.give_comment_reader') | t"
-                      [attr.title]="(u.commentReader ? 'users.remove_comment_reader' : 'users.give_comment_reader') | t"
-                      (click)="toggleCommentReader(u)"
-                    >
-                      <ng-icon [name]="u.commentReader ? 'lucideMessageSquareOff' : 'lucideMessageSquareText'" />
-                    </button>
-                  }
-                  <button
-                    hlmBtn
-                    variant="ghost"
-                    size="icon-sm"
-                    type="button"
                     class="text-muted-foreground hover:text-destructive"
                     [attr.aria-label]="'users.delete' | t"
                     [attr.title]="'users.delete' | t"
@@ -159,27 +130,6 @@ export class UserListPage {
     const words = queryWords(this.query());
     return words.length === 0 ? list : list.filter((u) => matchesWords(`${u.displayName} ${u.username}`, words));
   });
-
-  protected async toggleAdmin(user: AdminUserDto): Promise<void> {
-    const key = user.isAdmin ? 'users.remove_admin_rights_confirm' : 'users.give_admin_rights_confirm';
-    if (!(await this.confirm.ask(this.i18n.t(key, { username: user.username })))) {
-      return;
-    }
-    const api = userAdminApi(this.api);
-    const updated = await (user.isAdmin ? api.revokeAdmin(user.id) : api.grantAdmin(user.id));
-    this.users.update((list) => list?.map((u) => (u.id === updated.id ? updated : u)));
-  }
-
-  /** Role "Kommentare lesen" (admins read comments anyway, so the toggle is hidden for them). */
-  protected async toggleCommentReader(user: AdminUserDto): Promise<void> {
-    const key = user.commentReader ? 'users.remove_comment_reader_confirm' : 'users.give_comment_reader_confirm';
-    if (!(await this.confirm.ask(this.i18n.t(key, { username: user.displayName })))) {
-      return;
-    }
-    const api = userAdminApi(this.api);
-    const updated = await (user.commentReader ? api.revokeCommentReader(user.id) : api.grantCommentReader(user.id));
-    this.users.update((list) => list?.map((u) => (u.id === updated.id ? updated : u)));
-  }
 
   protected async remove(user: AdminUserDto): Promise<void> {
     if (!(await this.confirm.ask(this.i18n.t('users.delete_confirm', { username: user.username }), { danger: true }))) {

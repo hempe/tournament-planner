@@ -82,23 +82,32 @@ form only on load and after its own save, so unsaved edits survive other actions
 (`features/admin/member-picker/`): search the `availableUsers`, pick one, and the page's own controls
 (comment, or menu/table) are projected next to the picked member. On the social-event admin page
 `app-social-choice-fields` renders the menu/table selects for adding a member and for changing any
-registration's menu/table inline (pencil button per participant); members change their own registration with
-"Ändern" on the social-event detail page.
-There, registered members also bring guests ("Gast hinzufügen": names, menu, table; `guests` feature, unlocked
-events with free seats). Their guests are listed under "Deine Gäste" with change (menu/table, inline) and remove buttons, and the unregister
-dialog names the guests that leave with the member.
+registration's menu/table inline ("Ändern" button per participant; the remove buttons hide while one is edited);
+members change their own registration with "Menü / Tisch ändern" ("Menü ändern" / "Tisch ändern" when the event
+has only one of them, no button when it has neither) on the social-event detail page.
+There, registered members also bring guests ("Gast hinzufügen": labelled name, menu and table fields; `guests`
+feature, unlocked events with free seats; when full, a note says there are no places for guests). The add button is
+never disabled: a click on an incomplete guest names the missing fields. Guests are listed under "Deine Gäste"
+with labelled "Gast ändern" / "Gast abmelden" buttons; while a guest is edited (labelled selects, "Speichern" /
+"Abbrechen") the other actions are hidden. The unregister dialog names the guests that leave with the member.
+Every change on this page (register, change, guest add/change/remove, unregister) confirms with a toast.
+`app-social-choice-fields` with `[labelled]="true"` shows visible "Menü *" / "Tisch" labels and a menu error.
 
 On the tournament page the participant list shows each comment under the name when the API sends one (admins
-and the "Kommentare lesen" role); the user list toggles that role next to the admin shield (hidden for admins).
+and the "Kommentare lesen" role, in normal text size). Roles are set on the user edit page in the "Berechtigungen"
+card: admin and "Kommentare lesen" each with the current state spelled out and a labelled button (no comment-role
+button for admins); the user list only shows badges.
 
 Carts: when a tournament has a cart limit (`event.carts`), the tournament page shows "x von y frei", a "Ich brauche
-ein Cart" checkbox before registering (disabled when none are left) and a reserve/return button under "Deine
-Anmeldung" while open; the admin page has a cart toggle per registration and a cart checkbox for "Mitglied
+ein Cart" checkbox before registering (24 px box in a 44 px row, disabled when none are left) and, under "Deine
+Anmeldung", a boxed "Du hast (k)ein Cart reserviert." line with a reserve/return button that saves at once (toast)
+while open — separate from the comment's "Kommentar speichern"; the admin page has a cart toggle per registration and a cart checkbox for "Mitglied
 hinzufügen". The tournament form has the optional "Carts" field (empty = none offered).
 
 Icons: Lucide (outline) everywhere, except the status icons on the calendar cards (registered, waitlist, locked) and
 the lock in the admin tournament list, which use filled Phosphor icons (`@ng-icons/phosphor-icons/fill`); the
-register action on the cards stays outline.
+register action on the cards stays outline. "Registered" is the filled user-check (`phosphorUserCheckFill`) on
+tournament and social-event cards alike — never an outline icon (members complained about the outline version).
 
 Admin tournament list (`description` feature): checkboxes per row and "select all" per list; with a selection a
 bar offers "Beschreibung ändern". The inline panel starts with the description of the first selected tournament (by
@@ -136,7 +145,14 @@ Use these instead of hand-rolled markup so pages look the same:
 
 Hind Guntur draws its glyphs high in the line box. Buttons, inputs, selects and badges compensate with
 `pt-[0.3em]`; do the same when vertically centring text next to icons (e.g. list rows with icon buttons).
-Row actions in lists are ghost icon buttons (`size="icon-sm"`) with an `aria-label`/`title`.
+
+Sizes are for members who are mostly 60+: buttons, inputs and selects are 44 px high with 16 px text (`size="sm"`
+buttons 40 px, `icon` 44 px, `icon-sm` 40 px), the back link too. Member screens use labelled buttons, never
+icon-only actions, visible labels above fields (not placeholders only), and no silently disabled submit buttons.
+Button placement: on phones action buttons are full width and stacked (main action on top); from `sm` up they sit
+on the right — row actions on the same line as the row's text, form buttons bottom-right with the main action last
+(`sm:flex-row-reverse`), card action rows `sm:justify-end`.
+Icon-only ghost buttons (`size="icon-sm"` with `aria-label`/`title`) are acceptable only in admin lists.
 
 Plurals: `{{ 'social_events.available' | tc: count }}` (`ChoicePipe`) or `i18n.choice(key, count)` with a
 `"one|many"` translation.

@@ -1,47 +1,65 @@
-import { Component, inject, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
+import { HlmLabelImports } from '@ui/label';
+import { hlm } from '@ui/utils';
 import { MenuDto, TableDto } from '../../core/api/generated';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { SELECT_CLASSES } from '../../shared/forms/select';
 
 /**
- * Menu and table selects for an admin registration (add member, change a registration).
+ * Menu and table selects (admin registrations inline, members' guests with `labelled`).
  * Values are ids as strings, '' = none / no preference. Full tables are disabled except `ownTableId`.
+ * `labelled` shows visible labels above the selects (members: never a bare "Kein Wunsch" without "Tisch").
  */
 @Component({
   selector: 'app-social-choice-fields',
-  imports: [TranslatePipe],
+  imports: [HlmLabelImports, TranslatePipe],
   host: { class: 'contents' },
   template: `
     @if (menus().length > 0) {
-      <select
-        [id]="idPrefix() + '-menu'"
-        [class]="selectClasses + ' sm:w-auto sm:min-w-36'"
-        [attr.aria-label]="'social_events.menu' | t"
-        [value]="menuId()"
-        (change)="menuId.set($any($event.target).value)"
-      >
-        <option value="">{{ 'social_events.select_menu' | t }}</option>
-        @for (m of menus(); track m.id) {
-          <option [value]="m.id" [selected]="String(m.id) === menuId()">{{ m.name }}</option>
+      <div [class]="fieldClasses()">
+        @if (labelled()) {
+          <label hlmLabel [for]="idPrefix() + '-menu'">{{ 'social_events.menu' | t }} *</label>
         }
-      </select>
+        <select
+          [id]="idPrefix() + '-menu'"
+          [class]="selectClasses()"
+          [attr.aria-label]="labelled() ? null : ('social_events.menu' | t)"
+          [attr.aria-invalid]="menuError() ? true : null"
+          [attr.aria-describedby]="menuError() ? idPrefix() + '-menu-error' : null"
+          [value]="menuId()"
+          (change)="menuId.set($any($event.target).value)"
+        >
+          <option value="">{{ 'social_events.select_menu' | t }}</option>
+          @for (m of menus(); track m.id) {
+            <option [value]="m.id" [selected]="String(m.id) === menuId()">{{ m.name }}</option>
+          }
+        </select>
+        @if (menuError(); as message) {
+          <p [id]="idPrefix() + '-menu-error'" class="text-sm text-destructive">{{ message }}</p>
+        }
+      </div>
     }
     @if (tables().length > 0) {
-      <select
-        [id]="idPrefix() + '-table'"
-        [class]="selectClasses + ' sm:w-auto sm:min-w-36'"
-        [attr.aria-label]="'social_events.table' | t"
-        [value]="tableId()"
-        (change)="tableId.set($any($event.target).value)"
-      >
-        <option value="">{{ 'social_events.libero' | t }}</option>
-        @for (tbl of tables(); track tbl.id) {
-          <option [value]="tbl.id" [selected]="String(tbl.id) === tableId()" [disabled]="tbl.available === 0 && tbl.id !== ownTableId()">
-            {{ tableLabel(tbl.number) }}
-          </option>
+      <div [class]="fieldClasses()">
+        @if (labelled()) {
+          <label hlmLabel [for]="idPrefix() + '-table'">{{ 'social_events.table' | t }}</label>
         }
-      </select>
+        <select
+          [id]="idPrefix() + '-table'"
+          [class]="selectClasses()"
+          [attr.aria-label]="labelled() ? null : ('social_events.table' | t)"
+          [value]="tableId()"
+          (change)="tableId.set($any($event.target).value)"
+        >
+          <option value="">{{ 'social_events.libero' | t }}</option>
+          @for (tbl of tables(); track tbl.id) {
+            <option [value]="tbl.id" [selected]="String(tbl.id) === tableId()" [disabled]="tbl.available === 0 && tbl.id !== ownTableId()">
+              {{ tableLabel(tbl.number) }}
+            </option>
+          }
+        </select>
+      </div>
     }
   `,
 })
@@ -54,9 +72,14 @@ export class SocialChoiceFields {
   readonly idPrefix = input.required<string>();
   readonly menuId = model('');
   readonly tableId = model('');
+  /** Visible "Menü *" / "Tisch" labels above the selects (member screens); otherwise aria-labels only. */
+  readonly labelled = input(false);
+  /** Shown under the menu select (e.g. "Das Feld Menü ist erforderlich."). */
+  readonly menuError = input<string | null>(null);
 
   private readonly i18n = inject(I18n);
-  protected readonly selectClasses = SELECT_CLASSES;
+  protected readonly fieldClasses = computed(() => (this.labelled() ? 'flex flex-col gap-1.5 sm:flex-1' : 'contents'));
+  protected readonly selectClasses = computed(() => hlm(SELECT_CLASSES, this.labelled() ? '' : 'sm:w-auto sm:min-w-36'));
   protected readonly String = String;
 
   protected tableLabel(number: number): string {

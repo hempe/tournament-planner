@@ -5,6 +5,7 @@ import { ApiClient, ApiError } from '../../core/api/api-client';
 import { SocialEventDetailDto } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
 import { ConfirmService } from '../../core/feedback/confirm.service';
+import { Notify } from '../../core/feedback/notify';
 import { ACTIVE_FLAVOR } from '../../core/flavor/active-flavor';
 import { provideTestFlavor, setTestFlavor } from '../../core/flavor/testing';
 import { I18n } from '../../core/i18n/i18n';
@@ -45,17 +46,20 @@ describe('SocialEventDetailPage', () => {
     delete: ReturnType<typeof vi.fn>;
   };
   let confirm: { ask: ReturnType<typeof vi.fn> };
+  let notify: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     isAdmin.set(false);
     api = { get: vi.fn().mockResolvedValue(detail()), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
     confirm = { ask: vi.fn().mockResolvedValue(true) };
+    notify = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         provideTestFlavor(),
         { provide: ApiClient, useValue: api },
         { provide: ConfirmService, useValue: confirm },
+        { provide: Notify, useValue: notify },
         {
           provide: SessionStore,
           useValue: { isAdmin: computed(() => isAdmin()), loggedIn: signal(true), user: signal({ displayName: 'Anna' }) },
@@ -75,6 +79,8 @@ describe('SocialEventDetailPage', () => {
         name: 'Name', change: 'Ändern', save: 'Speichern', invalid_table: 'Ungültige Tischauswahl.',
         add_guest: 'Gast hinzufügen', your_guests: 'Deine Gäste', remove_guest: 'Gast abmelden', remove_guest_confirm: ':name abmelden?',
         unregister_with_guests_confirm: 'Abmelden? Gäste (:names) auch.', change_guest: 'Gast ändern',
+        change_choice: 'Menü / Tisch ändern', change_menu: 'Menü ändern', change_table: 'Tisch ändern',
+        no_guest_places: 'Keine Plätze mehr für Gäste.',
       },
       actions: { cancel: 'Abbrechen' },
       guests: { first_name: 'Vorname', last_name: 'Nachname' },
@@ -130,6 +136,7 @@ describe('SocialEventDetailPage', () => {
 
     expect(confirm.ask).toHaveBeenCalledWith('Wirklich abmelden?', { danger: true });
     expect(api.delete).toHaveBeenCalledWith('/social-events/9/registrations/me', undefined);
+    expect(notify.success).toHaveBeenCalledWith('social_events.unregister_success');
     expect(el.querySelector('form')).not.toBeNull();
   });
 
@@ -182,6 +189,7 @@ describe('SocialEventDetailPage', () => {
 
     expect(confirm.ask).toHaveBeenCalledWith('Anmelden?');
     expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { menuId: 2, tableId: 11 }, undefined);
+    expect(notify.success).toHaveBeenCalledWith('social_events.register_success');
     expect(el.textContent).toContain('Tisch 1');
   });
 
@@ -271,19 +279,36 @@ describe('SocialEventDetailPage', () => {
     it('is offered while unlocked, not when locked', async () => {
       api.get.mockResolvedValue(registered());
       let { button } = await render();
-      expect(button('Ändern')).toBeDefined();
+      expect(button('Menü / Tisch ändern')).toBeDefined();
 
       api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true, isLocked: true }));
       ({ button } = await render());
-      expect(button('Ändern')).toBeUndefined();
+      expect(button('Menü / Tisch ändern')).toBeUndefined();
       expect(button('Anlass abmelden')).toBeUndefined();
+    });
+
+    it('the button names what can be changed; none without menus and tables', async () => {
+      api.get.mockResolvedValue(detail({ myRegistration: mine(null, 2), menus: [] }, { userRegistered: true }));
+      let { button } = await render();
+      expect(button('Tisch ändern')).toBeDefined();
+
+      api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', null), tables: [] }, { userRegistered: true }));
+      ({ button } = await render());
+      expect(button('Menü ändern')).toBeDefined();
+
+      api.get.mockResolvedValue(detail({ myRegistration: mine(null, null), menus: [], tables: [] }, { userRegistered: true }));
+      ({ button } = await render());
+      expect(button('Menü ändern')).toBeUndefined();
+      expect(button('Tisch ändern')).toBeUndefined();
+      expect(button('Menü / Tisch ändern')).toBeUndefined();
+      expect(button('Anlass abmelden')).toBeDefined();
     });
 
     it('opens the form prefilled; the own full table stays selectable', async () => {
       api.get.mockResolvedValue(registered());
       const { fixture, el, button, select } = await render();
 
-      button('Ändern')!.click();
+      button('Menü / Tisch ändern')!.click();
       await fixture.whenStable();
 
       expect(el.querySelector('form')).not.toBeNull();
@@ -298,7 +323,7 @@ describe('SocialEventDetailPage', () => {
       api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true, available: 0 }));
       const { fixture, el, button } = await render();
 
-      button('Ändern')!.click();
+      button('Menü / Tisch ändern')!.click();
       await fixture.whenStable();
 
       expect(el.querySelector('form')).not.toBeNull();
@@ -310,7 +335,7 @@ describe('SocialEventDetailPage', () => {
       api.patch.mockResolvedValue(detail({ myRegistration: mine('Fleisch', 1) }, { userRegistered: true }));
       const { fixture, el, button, choose, submit } = await render();
 
-      button('Ändern')!.click();
+      button('Menü / Tisch ändern')!.click();
       await fixture.whenStable();
       choose('menu', '1');
       choose('table', '11');
@@ -318,6 +343,7 @@ describe('SocialEventDetailPage', () => {
 
       expect(confirm.ask).not.toHaveBeenCalled();
       expect(api.patch).toHaveBeenCalledWith('/social-events/9/registrations/me', { menuId: 1, tableId: 11 }, undefined);
+      expect(notify.success).toHaveBeenCalledWith('social_events.change_saved');
       expect(el.querySelector('form')).toBeNull();
       expect(el.textContent).toContain('Fleisch');
       expect(el.textContent).toContain('Tisch 1');
@@ -327,7 +353,7 @@ describe('SocialEventDetailPage', () => {
       api.get.mockResolvedValue(registered());
       const { fixture, el, button, choose, select } = await render();
 
-      button('Ändern')!.click();
+      button('Menü / Tisch ändern')!.click();
       await fixture.whenStable();
       choose('table', '11');
       button('Abbrechen')!.click();
@@ -335,7 +361,7 @@ describe('SocialEventDetailPage', () => {
 
       expect(el.querySelector('form')).toBeNull();
       expect(api.patch).not.toHaveBeenCalled();
-      button('Ändern')!.click();
+      button('Menü / Tisch ändern')!.click();
       await fixture.whenStable();
       expect(select('table').value).toBe('12');
     });
@@ -345,7 +371,7 @@ describe('SocialEventDetailPage', () => {
       api.patch.mockRejectedValue(new ApiError(422, 'validation.failed', { tableId: { key: 'social_events.invalid_table' } }));
       const { fixture, el, button, submit } = await render();
 
-      button('Ändern')!.click();
+      button('Menü / Tisch ändern')!.click();
       await fixture.whenStable();
       await submit();
 
@@ -373,7 +399,11 @@ describe('SocialEventDetailPage', () => {
       button('Gast hinzufügen')!.click();
       await fixture.whenStable();
       const save = () => el.querySelector<HTMLElement>('[data-guest-form]')!.querySelector<HTMLButtonElement>('button')!;
-      expect(save().disabled).toBe(true);
+      // visible labels, not placeholders only
+      expect(el.querySelector('label[for="guest-first-name"]')?.textContent).toContain('Vorname');
+      expect(el.querySelector('label[for="guest-last-name"]')?.textContent).toContain('Nachname');
+      expect(el.querySelector('label[for="guest-menu"]')?.textContent).toContain('Menü');
+      expect(el.querySelector('label[for="guest-table"]')?.textContent).toContain('Tisch');
       type('guest-first-name', ' Maria ');
       type('guest-last-name', 'Muster');
       const menu = el.querySelector<HTMLSelectElement>('#guest-menu')!;
@@ -390,22 +420,52 @@ describe('SocialEventDetailPage', () => {
         undefined,
       );
       expect(el.querySelector('[data-guest-form]')).toBeNull();
+      expect(notify.success).toHaveBeenCalledWith('social_events.guest_register_success');
       expect(el.querySelector('[data-my-guests]')?.textContent).toContain('Maria Muster');
       expect(el.querySelector('[data-my-guests]')?.textContent).toContain('Tisch 2');
+    });
+
+    it('the add button is never disabled: a click on an incomplete guest names the missing fields', async () => {
+      api.get.mockResolvedValue(registered());
+      const { fixture, el, button } = await render();
+
+      button('Gast hinzufügen')!.click();
+      await fixture.whenStable();
+      expect(el.querySelector('#guest-first-name-error')).toBeNull();
+      const save = el.querySelector<HTMLElement>('[data-guest-form]')!.querySelector<HTMLButtonElement>('button')!;
+      expect(save.disabled).toBe(false);
+      save.click();
+      await fixture.whenStable();
+
+      expect(api.post).not.toHaveBeenCalled();
+      expect(el.querySelector('#guest-first-name-error')?.textContent).toContain('Das Feld Vorname ist erforderlich.');
+      expect(el.querySelector('#guest-last-name-error')?.textContent).toContain('Das Feld Nachname ist erforderlich.');
+      expect(el.querySelector('#guest-menu-error')?.textContent).toContain('Das Feld Menü ist erforderlich.');
+
+      const first = el.querySelector<HTMLInputElement>('#guest-first-name')!;
+      first.value = 'Maria';
+      first.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(el.querySelector('#guest-first-name-error')).toBeNull();
+      expect(el.querySelector('#guest-last-name-error')).not.toBeNull();
     });
 
     it('changes menu and table of an own guest; the own full table stays selectable', async () => {
       api.get.mockResolvedValue(registered({ myGuests: [maria] }));
       api.patch.mockResolvedValue(registered({ myGuests: [{ ...maria, menuId: 2, menuName: 'Fisch', tableId: null, tableNumber: null }] }));
-      const { fixture, el } = await render();
+      const { fixture, el, button } = await render();
       const change = (id: string, value: string) => {
         const select = el.querySelector<HTMLSelectElement>(`#${id}`)!;
         select.value = value;
         select.dispatchEvent(new Event('change'));
       };
 
-      el.querySelector<HTMLElement>('[data-guest] button[aria-label="Gast ändern"]')!.click();
+      button('Gast ändern')!.click();
       await fixture.whenStable();
+      // while editing: visible labels, no remove button next to "Speichern", no other actions
+      expect(el.querySelector('label[for="edit-guest-menu"]')).not.toBeNull();
+      expect(button('Gast abmelden')).toBeUndefined();
+      expect(button('Gast hinzufügen')).toBeUndefined();
       expect(el.querySelector<HTMLSelectElement>('#edit-guest-menu')!.value).toBe('1');
       expect(el.querySelector<HTMLSelectElement>('#edit-guest-table')!.value).toBe('12');
       expect(el.querySelector<HTMLOptionElement>('#edit-guest-table option[value="12"]')!.disabled).toBe(false);
@@ -417,6 +477,7 @@ describe('SocialEventDetailPage', () => {
       await fixture.whenStable();
 
       expect(api.patch).toHaveBeenCalledWith('/social-events/9/registrations/me/guests/41', { menuId: 2, tableId: null }, undefined);
+      expect(notify.success).toHaveBeenCalledWith('social_events.guest_change_saved', { name: 'Maria Muster' });
       expect(el.querySelector('[data-edit-guest]')).toBeNull();
       expect(el.querySelector('[data-my-guests]')?.textContent).toContain('Fisch');
       expect(el.querySelector('[data-my-guests]')?.textContent).toContain('Kein Wunsch');
@@ -424,27 +485,42 @@ describe('SocialEventDetailPage', () => {
 
     it('cancel closes the guest editor without saving', async () => {
       api.get.mockResolvedValue(registered({ myGuests: [maria] }));
-      const { fixture, el } = await render();
+      const { fixture, el, button } = await render();
 
-      el.querySelector<HTMLElement>('[data-guest] button[aria-label="Gast ändern"]')!.click();
+      button('Gast ändern')!.click();
       await fixture.whenStable();
-      el.querySelector<HTMLElement>('[data-edit-guest] button[aria-label="Abbrechen"]')!.click();
+      button('Abbrechen')!.click();
       await fixture.whenStable();
 
       expect(el.querySelector('[data-edit-guest]')).toBeNull();
       expect(api.patch).not.toHaveBeenCalled();
     });
 
+    it('saving a guest without a menu names the missing menu instead of sending', async () => {
+      api.get.mockResolvedValue(registered({ myGuests: [{ ...maria, menuId: null, menuName: null }] }));
+      const { fixture, el, button } = await render();
+
+      button('Gast ändern')!.click();
+      await fixture.whenStable();
+      expect(el.querySelector('#edit-guest-menu-error')).toBeNull();
+      button('Speichern')!.click();
+      await fixture.whenStable();
+
+      expect(api.patch).not.toHaveBeenCalled();
+      expect(el.querySelector('#edit-guest-menu-error')?.textContent).toContain('Das Feld Menü ist erforderlich.');
+    });
+
     it('removes an own guest after confirming', async () => {
       api.get.mockResolvedValue(registered({ myGuests: [maria] }));
       api.delete.mockResolvedValue(registered());
-      const { fixture, el } = await render();
+      const { fixture, el, button } = await render();
 
-      el.querySelector<HTMLElement>('[data-guest] button[aria-label="Gast abmelden"]')!.click();
+      button('Gast abmelden')!.click();
       await fixture.whenStable();
 
       expect(confirm.ask).toHaveBeenCalledWith('Maria Muster abmelden?', { danger: true });
       expect(api.delete).toHaveBeenCalledWith('/social-events/9/registrations/me/guests/41', undefined);
+      expect(notify.success).toHaveBeenCalledWith('social_events.guest_removed', { name: 'Maria Muster' });
       expect(el.querySelector('[data-my-guests]')).toBeNull();
     });
 
@@ -468,11 +544,12 @@ describe('SocialEventDetailPage', () => {
       expect(button('Gast hinzufügen')).toBeUndefined();
     });
 
-    it('no "Gast hinzufügen" when the event is full', async () => {
+    it('no "Gast hinzufügen" when the event is full, but a note says why', async () => {
       api.get.mockResolvedValue(registered({}, { available: 0 }));
-      const { button } = await render();
+      const { el, button } = await render();
 
       expect(button('Gast hinzufügen')).toBeUndefined();
+      expect(el.querySelector('[data-no-guest-places]')?.textContent).toContain('Keine Plätze mehr für Gäste.');
     });
 
     it('no "Gast hinzufügen" when the flavour has no guests', async () => {
@@ -481,7 +558,15 @@ describe('SocialEventDetailPage', () => {
       const { button } = await render();
 
       expect(button('Gast hinzufügen')).toBeUndefined();
-      expect(button('Ändern')).toBeDefined();
+      expect(button('Menü / Tisch ändern')).toBeDefined();
+    });
+
+    it('no "no places for guests" note when the flavour has no guests', async () => {
+      setTestFlavor({ ...ACTIVE_FLAVOR, features: { ...ACTIVE_FLAVOR.features, guests: false } });
+      api.get.mockResolvedValue(registered({}, { available: 0 }));
+      const { el } = await render();
+
+      expect(el.querySelector('[data-no-guest-places]')).toBeNull();
     });
   });
 });

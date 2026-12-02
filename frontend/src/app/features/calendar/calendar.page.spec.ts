@@ -163,6 +163,14 @@ describe('CalendarPage', () => {
     expect(card('Offen').querySelector('ng-icon')?.getAttribute('name')).toBe('lucideUserPlus');
   });
 
+  it('member: a registered social event shows the same filled user-check icon as a tournament (as in the old app)', async () => {
+    loggedIn.set(true);
+    api.get.mockResolvedValue(calendar({ socialEvents: [{ ...social, userRegistered: true }] }));
+    const { card } = await render();
+
+    expect(card('Abendessen').querySelector('ng-icon[aria-label="Angemeldet"]')?.getAttribute('name')).toBe('phosphorUserCheckFill');
+  });
+
   it('phone list: shows an empty state for a month without events', async () => {
     api.get.mockResolvedValue(calendar({ events: [], socialEvents: [] }));
     const { el } = await render();

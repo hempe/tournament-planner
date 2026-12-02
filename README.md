@@ -84,7 +84,7 @@ mysql -u root -p < database/init.sql
 - German/English/Spanish
 - Responsive, installable PWA with an in-app update prompt
 - Health monitoring endpoint (`/health`)
-- Test suites: 518 PHPUnit, 349 Vitest, 80 Playwright E2E tests (70 El Faro + 10 against an Amigos build)
+- Test suites: 518 PHPUnit, 356 Vitest, 80 Playwright E2E tests (70 El Faro + 10 against an Amigos build)
 
 ## Testing
 
