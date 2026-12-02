@@ -263,7 +263,12 @@
         "has_comment_reader": "Puede leer los comentarios de todas las inscripciones.",
         "no_comment_reader": "Solo ve su propio comentario.",
         "comment_reader_admin": "Los administradores siempre leen los comentarios.",
-        "comment_reader_update_success": "Permiso «Leer comentarios» actualizado"
+        "comment_reader_update_success": "Permiso «Leer comentarios» actualizado",
+        "name_conflict_short": "Nombre duplicado",
+        "all_letters": "Todos",
+        "letter_filter": "Filtrar por la inicial del apellido",
+        "delete_user": "Eliminar usuario",
+        "delete_user_hint": "Elimina el usuario con todas sus inscripciones. No se puede deshacer."
     },
     "validation": {
         "required": "El campo :field es obligatorio.",

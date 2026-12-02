@@ -56,6 +56,16 @@ import { Page, PageHeader } from '../../../shared/ui/page';
             </div>
           </div>
         </section>
+        <!-- Deleting lives here, at the end – not as a trash icon on every row of the list (C9) -->
+        <section data-danger-zone class="flex flex-col gap-3 rounded-xl border border-destructive/30 p-4 sm:flex-row sm:items-center">
+          <div class="flex-1">
+            <h2 class="text-lg font-semibold">{{ 'users.delete_user' | t }}</h2>
+            <p class="text-muted-foreground">{{ 'users.delete_user_hint' | t }}</p>
+          </div>
+          <button hlmBtn variant="destructive" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="remove()">
+            {{ 'users.delete' | t }}
+          </button>
+        </section>
       } @else if (user.error()) {
         <app-load-error [error]="user.error()" notFoundKey="users.not_found" (retry)="user.reload()" />
         <a hlmBtn variant="outline" class="self-start" routerLink="/users">{{ 'nav.users' | t }}</a>
@@ -124,6 +134,21 @@ export class UserEditPage {
       () => (u.commentReader ? userAdminApi(this.api).revokeCommentReader(u.id) : userAdminApi(this.api).grantCommentReader(u.id)),
       'users.comment_reader_update_success',
     );
+  }
+
+  protected async remove(): Promise<void> {
+    const u = this.user.value()!;
+    if (!(await this.confirm.ask(this.i18n.t('users.delete_confirm', { username: u.username }), { danger: true }))) {
+      return;
+    }
+    this.busy.set(true);
+    try {
+      await userAdminApi(this.api).delete(u.id);
+      this.notify.success('users.delete_success');
+      await this.router.navigateByUrl('/users');
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   private async setRole(call: () => Promise<AdminUserDto>, successKey: string): Promise<void> {

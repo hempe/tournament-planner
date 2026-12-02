@@ -263,7 +263,12 @@
         "has_comment_reader": "Darf die Kommentare aller Anmeldungen lesen.",
         "no_comment_reader": "Sieht nur den eigenen Kommentar.",
         "comment_reader_admin": "Administratoren lesen die Kommentare immer.",
-        "comment_reader_update_success": "Berechtigung „Kommentare lesen“ aktualisiert"
+        "comment_reader_update_success": "Berechtigung „Kommentare lesen“ aktualisiert",
+        "name_conflict_short": "Doppelter Name",
+        "all_letters": "Alle",
+        "letter_filter": "Nach Anfangsbuchstabe des Nachnamens filtern",
+        "delete_user": "Benutzer löschen",
+        "delete_user_hint": "Löscht den Benutzer mit allen seinen Anmeldungen. Das lässt sich nicht rückgängig machen."
     },
     "validation": {
         "required": "Das Feld :field ist erforderlich.",

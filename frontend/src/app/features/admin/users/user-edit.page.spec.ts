@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { ApiClient } from '../../../core/api/api-client';
 import { AdminUserDto } from '../../../core/api/generated';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
@@ -32,6 +32,7 @@ describe('UserEditPage permissions', () => {
         give_admin_rights_confirm: ':username Admin rechte geben?', remove_admin_rights_confirm: ':username Admin rechte entnehmen?',
         comment_reader: 'Kommentare lesen', give_comment_reader: 'Darf Kommentare lesen', remove_comment_reader: 'Kommentare lesen entziehen',
         give_comment_reader_confirm: ':username darf Kommentare lesen?', remove_comment_reader_confirm: ':username Kommentare entziehen?',
+        delete_confirm: ':username definitiv löschen?', delete: 'Löschen',
         has_comment_reader: 'Darf alle Kommentare lesen.', no_comment_reader: 'Nur eigener Kommentar.', comment_reader_admin: 'Admins lesen immer.',
       },
     });
@@ -107,5 +108,28 @@ describe('UserEditPage permissions', () => {
 
     expect(api.put).not.toHaveBeenCalled();
     expect(notify.success).not.toHaveBeenCalled();
+  });
+
+  it('deleting lives at the end of the edit page: danger confirmation, delete, back to the list', async () => {
+    api.delete.mockResolvedValue(undefined);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const { el } = await render();
+    const remove = el.querySelector<HTMLButtonElement>('[data-danger-zone] button')!;
+
+    remove.click();
+    await new Promise((r) => setTimeout(r));
+    expect(confirm.ask).toHaveBeenCalledWith('bert definitiv löschen?', { danger: true });
+    expect(api.delete).toHaveBeenCalledWith('/users/2', undefined);
+    expect(notify.success).toHaveBeenCalledWith('users.delete_success');
+    expect(navigate).toHaveBeenCalledWith('/users');
+  });
+
+  it('cancelling the delete confirmation deletes nothing', async () => {
+    confirm.ask.mockResolvedValue(false);
+    const { el } = await render();
+
+    el.querySelector<HTMLButtonElement>('[data-danger-zone] button')!.click();
+    await new Promise((r) => setTimeout(r));
+    expect(api.delete).not.toHaveBeenCalled();
   });
 });

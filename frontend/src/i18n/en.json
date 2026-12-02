@@ -263,7 +263,12 @@
         "has_comment_reader": "May read the comments of all registrations.",
         "no_comment_reader": "Sees only their own comment.",
         "comment_reader_admin": "Administrators always read the comments.",
-        "comment_reader_update_success": "Permission \"Read comments\" updated"
+        "comment_reader_update_success": "Permission \"Read comments\" updated",
+        "name_conflict_short": "Duplicate name",
+        "all_letters": "All",
+        "letter_filter": "Filter by the first letter of the last name",
+        "delete_user": "Delete user",
+        "delete_user_hint": "Deletes the user with all their registrations. This cannot be undone."
     },
     "validation": {
         "required": "The :field field is required.",

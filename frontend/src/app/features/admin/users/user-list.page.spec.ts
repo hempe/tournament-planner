@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { ApiClient } from '../../../core/api/api-client';
 import { AdminUserDto } from '../../../core/api/generated';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
@@ -35,7 +35,7 @@ describe('UserListPage', () => {
         give_admin_rights_confirm: ':username Admin rechte geben?', remove_admin_rights_confirm: ':username Admin rechte entnehmen?',
         comment_reader: 'Kommentare lesen', give_comment_reader: 'Darf Kommentare lesen', remove_comment_reader: 'Kommentare lesen entziehen',
         give_comment_reader_confirm: ':username darf Kommentare lesen?', remove_comment_reader_confirm: ':username Kommentare entziehen?',
-        delete_confirm: ':username definitiv löschen?', first_name: 'Vorname', last_name: 'Nachname',
+        delete_confirm: ':username definitiv löschen?', first_name: 'Vorname', last_name: 'Nachname', all_letters: 'Alle', name_conflict_short: 'Doppelter Name',
       },
     });
   });
@@ -72,7 +72,9 @@ describe('UserListPage', () => {
     const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/users/new');
     expect(hrefs).toContain('/users/2/edit');
-    expect(row('bert').querySelector('a[href="/users/2/edit"]')?.getAttribute('aria-label')).toBe('Bearbeiten');
+    // the name is the link; no pencil/trash icons in the rows any more
+    expect(row('bert').querySelector('a[href="/users/2/edit"]')?.textContent?.trim()).toBe('Vor Name2');
+    expect(row('bert').querySelector('button')).toBeNull();
   });
 
   it('filters by display name or username; shows a message when nothing matches', async () => {
@@ -97,26 +99,19 @@ describe('UserListPage', () => {
     expect(row('anna').querySelector('[data-admin-badge]')).not.toBeNull();
   });
 
-  it('deletes after a danger confirmation and reloads the list', async () => {
-    api.delete.mockResolvedValue(undefined);
-    const { el, row, buttonIn, click } = await render();
-    api.get.mockResolvedValue([users[0]]);
+  it('a row click opens the user; A–Z by last name filters the list', async () => {
+    api.get.mockResolvedValue([user(1, 'anna', { lastName: 'Becker' }), user(2, 'bert', { lastName: 'Meier' }), user(3, 'carl', { lastName: 'Müller' })]);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const { el, row, click } = await render();
 
-    await click(buttonIn(row('bert'), 'Löschen')!);
+    row('bert').click();
+    expect(navigate).toHaveBeenCalledWith(['/users', 2, 'edit']);
 
-    expect(confirm.ask).toHaveBeenCalledWith('bert definitiv löschen?', { danger: true });
-    expect(api.delete).toHaveBeenCalledWith('/users/2', undefined);
-    expect(notify.success).toHaveBeenCalledWith('users.delete_success');
-    expect(el.querySelectorAll('[data-user]')).toHaveLength(1);
-  });
-
-  it('does not delete when cancelled', async () => {
-    confirm.ask.mockResolvedValue(false);
-    const { row, buttonIn, click } = await render();
-
-    await click(buttonIn(row('bert'), 'Löschen')!);
-
-    expect(api.delete).not.toHaveBeenCalled();
+    expect(Array.from(el.querySelectorAll('[data-letter]')).map((b) => b.textContent?.trim())).toEqual(['Alle', 'B', 'M']);
+    await click(el.querySelector<HTMLElement>('[data-letter="M"]')!);
+    expect(Array.from(el.querySelectorAll('[data-username]')).map((u) => u.textContent?.trim())).toEqual(['bert', 'carl']);
+    await click(el.querySelector<HTMLElement>('[data-letter="all"]')!);
+    expect(el.querySelectorAll('[data-user]')).toHaveLength(3);
   });
 
   it('shows the username only when it differs from the display name', async () => {

@@ -240,4 +240,6 @@ collapsed under "Turnier/Anlass bearbeiten". Tournament registration rows: name,
 short on the right ("22.11. 17:07", full date as tooltip), place numbers on the waitlist, one "Ändern" opening comment,
 cart and "Aus dem Turnier entfernen" in the row. The form is (opens itself on a validation error); deleting lives in its own section at
 the end, away from "Sperren" and "Exportieren" in the header.
-
+User list (admins): the whole row opens the user (no pencil/trash icons), A–Z chips filter by the first letter of the
+last name (the list's sort key) and combine with the search, name conflicts show a "Doppelter Name" chip. Deleting a
+user lives in its own section at the end of the user edit page.
