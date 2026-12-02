@@ -99,7 +99,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
                 <label hlmLabel for="website">{{ 'guests.website' | t }}</label>
                 <input hlmInput id="website" tabindex="-1" autocomplete="off" [formField]="guestForm.website" />
               </div>
-              <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-start" [disabled]="busy()">
+              <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-end" [disabled]="busy()">
                 {{ 'guests.register' | t }}
               </button>
             </form>

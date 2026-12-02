@@ -107,7 +107,7 @@ interface FormModel {
           </div>
         }
       </div>
-      <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-start" [disabled]="busy()">
+      <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-end" [disabled]="busy()">
         {{ (mode() === 'create' ? 'users.create' : 'users.update') | t }}
       </button>
     </form>

@@ -168,7 +168,7 @@ import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
                 [value]="descriptionDraft()"
                 (input)="descriptionDraft.set($any($event.target).value)"
               ></textarea>
-              <div class="flex flex-col gap-2 sm:flex-row">
+              <div class="flex flex-col gap-2 sm:flex-row-reverse">
                 <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="savingDescription()" (click)="saveDescription()">
                   {{ 'events.bulk_description_apply' | tc: selectedEvents().length }}
                 </button>

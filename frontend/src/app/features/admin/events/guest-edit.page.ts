@@ -67,7 +67,8 @@ import { Page, PageHeader } from '../../../shared/ui/page';
               <textarea hlmInput id="comment" rows="3" class="h-auto" [formField]="guestForm.comment"></textarea>
               <app-field-error field="comment" label="guests.comment" [error]="error()" />
             </div>
-            <div class="flex flex-col gap-2 sm:flex-row">
+            <!-- Desktop: "Speichern" bottom right, "Löschen" far away on the left -->
+            <div class="flex flex-col gap-2 sm:flex-row-reverse sm:justify-between">
               <button hlmBtn type="submit" class="w-full sm:w-auto" [disabled]="busy()">{{ 'events.save' | t }}</button>
               <button hlmBtn variant="destructive" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="remove()">
                 {{ 'events.delete' | t }}

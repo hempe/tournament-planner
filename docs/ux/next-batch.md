@@ -14,7 +14,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 
 | Item | Status | What / commit |
 |---|---|---|
-| A1 desktop button placement | ⏳ | social-event page done earlier; tournament page, guest forms, admin forms open |
+| A1 desktop button placement | ✅ | all forms: desktop bottom right, main action last; phones full width, main on top; admin guest edit: "Löschen" far left |
 | A2 desktop text 14 → 16 px | ✅ | turned out to be 14 px in all cards on phones too: card base 16 px, titles 18 px |
 | A3 contrast of the club green | ✅ | darker `#4f7410` incl. calendar, pale green derived (`10a5f24`, `a4e6e40`); Amigos' green optional |
 | B1 calendar card colours | ✖ | members know them – effect (pale/strong) kept |

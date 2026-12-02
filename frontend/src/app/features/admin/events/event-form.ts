@@ -99,7 +99,7 @@ interface FormModel {
           <app-field-error field="registrationClose" label="events.registration_close" [error]="error()" />
         </div>
       }
-      <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-start" [disabled]="busy()">
+      <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-end" [disabled]="busy()">
         {{ 'events.save' | t }}
       </button>
     </form>

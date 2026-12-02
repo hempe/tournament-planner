@@ -67,7 +67,7 @@ interface FormModel {
         <p id="tables-hint" class="text-xs text-muted-foreground">{{ 'social_events.tables_hint' | t }}</p>
         <app-field-error field="tables" label="social_events.tables" [error]="error()" />
       </div>
-      <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-start" [disabled]="busy()">
+      <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-end" [disabled]="busy()">
         {{ 'social_events.save' | t }}
       </button>
     </form>

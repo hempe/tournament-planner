@@ -58,7 +58,8 @@ interface FormModel {
             }
           </ul>
         }
-        <div class="flex flex-col gap-2 sm:flex-row">
+        <!-- Phones: main action on top; desktop: bottom right, main action last -->
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="back()">{{ 'nav.back' | t }}</button>
           @if (events.length > 0) {
             <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="createAll(events)">
@@ -144,7 +145,7 @@ interface FormModel {
               </div>
             </div>
             }
-            <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-start" [disabled]="busy()">{{ 'events.bulk_preview' | t }}</button>
+            <button hlmBtn type="submit" class="w-full sm:w-auto sm:self-end" [disabled]="busy()">{{ 'events.bulk_preview' | t }}</button>
           </form>
         </section>
       }
