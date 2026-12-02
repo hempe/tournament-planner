@@ -16,19 +16,20 @@ import { formatDate } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
-import { Page, PageHeader } from '../../shared/ui/page';
+import { Page } from '../../shared/ui/page';
+import { Hero } from '../../shared/ui/hero';
 import { translateFieldErrors } from '../../shared/forms/field-errors';
 import { SELECT_CLASSES } from '../../shared/forms/select';
 
 @Component({
   selector: 'app-social-guest-registration-page',
-  imports: [LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, Page, PageHeader],
+  imports: [LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, Page, Hero],
   template: `
     @if (info.hasValue()) {
       @let d = info.value();
       <div appPage>
         <app-back-link [link]="backLink()" [queryParams]="session.isAdmin() ? null : { month: d.event.date.slice(0, 7) }" />
-        <app-page-header [title]="d.event.name" [subtitle]="formatDate(d.event.date)" />
+        <app-hero [title]="d.event.name" [subtitle]="formatDate(d.event.date)" tone="social" />
 
         @if (d.description) {
           <section hlmCard>

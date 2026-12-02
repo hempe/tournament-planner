@@ -16,19 +16,20 @@ import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
 import { DetailList } from '../../shared/ui/detail-list';
-import { Page, PageHeader } from '../../shared/ui/page';
+import { Page } from '../../shared/ui/page';
+import { Hero } from '../../shared/ui/hero';
 import { translateFieldErrors } from '../../shared/forms/field-errors';
 import { SELECT_CLASSES } from '../../shared/forms/select';
 
 @Component({
   selector: 'app-guest-registration-page',
-  imports: [LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, DetailList, Page, PageHeader],
+  imports: [LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, DetailList, Page, Hero],
   template: `
     @if (info.hasValue()) {
       @let e = info.value();
       <div appPage>
         <app-back-link [link]="backLink()" [queryParams]="session.isAdmin() ? null : { month: e.date.slice(0, 7) }" />
-        <app-page-header [title]="e.name" [subtitle]="formatDate(e.date)" />
+        <app-hero [title]="e.name" [subtitle]="formatDate(e.date)" />
 
         @if (e.description || e.priceMembers || e.priceGuests || e.registrationClose) {
           <section hlmCard>

@@ -62,7 +62,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
               data-login
               routerLinkActive="hidden"
               [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
-              class="flex items-center gap-2 rounded-md bg-primary-foreground px-4 py-2 font-semibold whitespace-nowrap text-primary shadow-sm hover:bg-primary-foreground/90 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none max-[359px]:px-3 max-[359px]:text-base"
+              class="flex h-10 items-center gap-2 rounded-full bg-primary-foreground px-4 font-semibold whitespace-nowrap text-primary shadow-sm hover:bg-primary-foreground/90 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none max-[359px]:px-3 max-[359px]:text-base"
             >
               <!-- Very narrow phones (320 px) with "Zurück" beside it: slightly smaller, so the label stays on one line -->
               <ng-icon name="lucideLogIn" size="22" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'auth.login' | t }}</span>

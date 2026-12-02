@@ -121,7 +121,7 @@ bar offers "Beschreibung ändern". The inline panel starts with the description 
 date); tournaments whose current description differs are listed as a warning and named again in the confirmation.
 
 Header: the green top bar is deliberately large (56/64 px, 18 px text) because most members are 60+; logged out it
-shows "Mitglieder Anmeldung" as a solid button in the inverse theme colours (`bg-primary-foreground text-primary`),
+shows "Mitglieder Anmeldung" as a solid white pill in the inverse theme colours (`bg-primary-foreground text-primary`),
 logged in the name and "Logout" as a soft semi-transparent white pill (40 px, no hard frame). Back navigation: on phones (below `sm`) sub-pages show "‹ Zurück"
 top left in the bar (app convention; an installed PWA has no browser back button) and the page's own back link is
 hidden; on desktop only the page's `app-back-link` above the title shows. Both lead to the same target: the page's
@@ -168,7 +168,7 @@ Use these instead of hand-rolled markup so pages look the same:
 | `<app-page-header [title] [subtitle]>` | page heading: optional date line above the `h1`, badges in a `<div meta>` child, any other content becomes the right-aligned actions (use `size="sm"` buttons) |
 | `<app-back-link [link] [queryParams]>` | "‹ Zurück" above the heading, flush with the content's left edge (desktop only); on phones it sets the top bar's "‹ Zurück" instead |
 | `<span appBadge variant="primary\|secondary\|outline\|social" size="sm\|lg">` | status pills: `lg` (28 px, filled icon) for a state under an admin page title ("Gesperrt"), default `sm` for labels in list rows ("Admin", "Gast", "Cart"); `primary` is the pale calendar green |
-| `<app-hero [title] [subtitle] [tone] [overlap]>` | header band of the tournament and dinner pages: date + title in white on the club colour (`tone="social"`: dinner blue), the club crest faded in the background; full width on phones, a rounded card from `sm` up; projected content (admin "Bearbeiten") on the right; `overlap` lets the own status card reach into the band |
+| `<app-hero [title] [subtitle] [tone] [overlap]>` | header band of the tournament and dinner pages (member and guest registration): date + title in white on the club colour (`tone="social"`: dinner blue), the club crest faded in the background; full width on phones, a rounded card from `sm` up; projected content (admin "Bearbeiten") on the right; `overlap` lets the own status card reach into the band |
 | `<app-avatar [name]>` | initials avatar ("HM") in front of names in participant lists, a soft colour per name; decorative (`aria-hidden`) – the name is written next to it in `[data-name]` |
 | `<app-you-chip />` | "Du" chip after the member's own name in participant lists (row also highlighted in the calendar "registered" colour) |
 | `<app-locked-notice messageKey="…">` | "Anmeldung geschlossen …" with the filled lock in a muted box. While an event is locked, member pages show this notice and the own choice/comment as plain text – no disabled field or unregister button (older members took a disabled "abmelden" for done) |
