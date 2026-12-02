@@ -168,7 +168,8 @@
         "cart_taken": "Cart reserved",
         "cart_returned": "Cart given back",
         "status_registered": "You are registered",
-        "status_waitlist": "You are on the waiting list"
+        "status_waitlist": "You are on the waiting list",
+        "your_comment": "Your comment"
     },
     "users": {
         "title": "Users",
@@ -370,7 +371,7 @@
         "lock_confirm": "Lock social event?",
         "unlock": "Unlock",
         "unlock_confirm": "Unlock social event?",
-        "locked_message": "Registration closed.",
+        "locked_message": "Registration closed – changes and unregistering are no longer possible.",
         "edit": "Edit",
         "tournament": "Tournament",
         "linked_tournament": "Linked Tournament",

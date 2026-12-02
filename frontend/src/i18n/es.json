@@ -168,7 +168,8 @@
         "cart_taken": "Buggy reservado",
         "cart_returned": "Buggy devuelto",
         "status_registered": "Estás inscrito",
-        "status_waitlist": "Estás en la lista de espera"
+        "status_waitlist": "Estás en la lista de espera",
+        "your_comment": "Tu comentario"
     },
     "users": {
         "title": "Usuarios",
@@ -370,7 +371,7 @@
         "lock_confirm": "¿Bloquear evento social?",
         "unlock": "Desbloquear",
         "unlock_confirm": "¿Desbloquear evento social?",
-        "locked_message": "Inscripción cerrada.",
+        "locked_message": "Inscripción cerrada: ya no es posible hacer cambios ni darse de baja.",
         "edit": "Editar",
         "tournament": "Torneo",
         "linked_tournament": "Torneo Vinculado",

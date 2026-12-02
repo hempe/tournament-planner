@@ -13,6 +13,7 @@ import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
+import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { DetailList } from '../../shared/ui/detail-list';
 import { Page, PageHeader } from '../../shared/ui/page';
@@ -31,6 +32,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
     TranslatePipe,
     BackLink,
     RegistrationStatus,
+    LockedNotice,
     DetailList,
     Page,
     PageHeader,
@@ -92,7 +94,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
           }
           <div hlmCardContent class="flex flex-col gap-3">
             @if (d.event.isLocked) {
-              <p class="text-sm text-muted-foreground">{{ 'events.locked_message' | t }}</p>
+              <app-locked-notice messageKey="events.locked_message" />
             }
             @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
               @if (registered()) {
@@ -135,7 +137,12 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                 </label>
               }
             }
-            @if (registered() || !d.event.isLocked) {
+            @if (d.event.isLocked) {
+              <!-- Locked: the comment as plain text, no disabled field or buttons -->
+              @if (registered() && comment()) {
+                <p data-my-comment><span class="text-muted-foreground">{{ 'events.your_comment' | t }}:</span> {{ comment() }}</p>
+              }
+            } @else {
               <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                   hlmInput
@@ -143,15 +150,15 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   [attr.placeholder]="'events.comment' | t"
                   [attr.aria-label]="'events.comment' | t"
                   [value]="comment()"
-                  [disabled]="d.event.isLocked || busy()"
+                  [disabled]="busy()"
                   (input)="comment.set($any($event.target).value)"
                 />
                 @if (registered()) {
                   <div class="flex flex-col gap-2 sm:flex-row">
-                    <button hlmBtn variant="outline" type="button" [disabled]="d.event.isLocked || busy() || !changed()" (click)="saveComment(d)">
+                    <button hlmBtn variant="outline" type="button" [disabled]="busy() || !changed()" (click)="saveComment(d)">
                       {{ 'events.save_comment' | t }}
                     </button>
-                    <button hlmBtn variant="destructive" type="button" [disabled]="d.event.isLocked || busy()" (click)="unregister(d)">
+                    <button hlmBtn variant="destructive" type="button" [disabled]="busy()" (click)="unregister(d)">
                       {{ 'events.unregister' | t }}
                     </button>
                   </div>

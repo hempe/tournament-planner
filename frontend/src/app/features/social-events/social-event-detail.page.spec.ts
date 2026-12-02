@@ -545,6 +545,15 @@ describe('SocialEventDetailPage', () => {
       expect(confirm.ask).toHaveBeenCalledWith('Abmelden? Gäste (Maria Muster) auch.', { danger: true });
     });
 
+    it('locked and registered: the locked notice is shown under the own choice, no buttons', async () => {
+      api.get.mockResolvedValue(registered({}, { isLocked: true }));
+      const { el, button } = await render();
+
+      expect(el.querySelector('[data-registration] [data-locked]')?.textContent).toContain('Anmeldung geschlossen.');
+      expect(button('Anlass abmelden')).toBeUndefined();
+      expect(button('Menü / Tisch ändern')).toBeUndefined();
+    });
+
     it('locked: guests are listed but cannot be added or removed', async () => {
       api.get.mockResolvedValue(registered({ myGuests: [maria] }, { isLocked: true }));
       const { el, button } = await render();

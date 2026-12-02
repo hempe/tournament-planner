@@ -18,6 +18,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { SELECT_CLASSES } from '../../shared/forms/select';
 import { BackLink } from '../../shared/ui/back-link';
+import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { DetailList } from '../../shared/ui/detail-list';
 import { Page, PageHeader } from '../../shared/ui/page';
@@ -37,6 +38,7 @@ import { SocialChoiceFields } from './social-choice-fields';
     TranslatePipe,
     BackLink,
     RegistrationStatus,
+    LockedNotice,
     DetailList,
     Page,
     PageHeader,
@@ -96,6 +98,9 @@ import { SocialChoiceFields } from './social-choice-fields';
                   <dd>{{ mine.tableNumber === null ? ('social_events.libero' | t) : tableLabel(mine.tableNumber) }}</dd>
                 </div>
               </dl>
+              @if (d.event.isLocked) {
+                <app-locked-notice messageKey="social_events.locked_message" />
+              }
               @if (d.myGuests.length > 0) {
                 <div data-my-guests class="flex flex-col gap-1">
                   <h3 class="text-sm font-medium text-muted-foreground">{{ 'social_events.your_guests' | t }}</h3>
@@ -228,7 +233,7 @@ import { SocialChoiceFields } from './social-choice-fields';
                 </div>
               }
             } @else if (d.event.isLocked) {
-              <p class="text-sm text-muted-foreground">{{ 'social_events.locked_message' | t }}</p>
+              <app-locked-notice messageKey="social_events.locked_message" />
             } @else if (d.event.available === 0 && !editing()) {
               <p class="text-muted-foreground">{{ 'social_events.full' | t }}</p>
             } @else {

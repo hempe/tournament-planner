@@ -168,7 +168,8 @@
         "cart_taken": "Cart reserviert",
         "cart_returned": "Cart zurückgegeben",
         "status_registered": "Du bist angemeldet",
-        "status_waitlist": "Du stehst auf der Warteliste"
+        "status_waitlist": "Du stehst auf der Warteliste",
+        "your_comment": "Dein Kommentar"
     },
     "users": {
         "title": "Benutzer",
@@ -370,7 +371,7 @@
         "lock_confirm": "Anlass sperren?",
         "unlock": "Entsperren",
         "unlock_confirm": "Anlass entsperren?",
-        "locked_message": "Anmeldung geschlossen.",
+        "locked_message": "Anmeldung geschlossen – Änderungen und Abmelden sind nicht mehr möglich.",
         "edit": "Bearbeiten",
         "tournament": "Turnier",
         "linked_tournament": "Verknüpftes Turnier",

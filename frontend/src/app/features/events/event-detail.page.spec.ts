@@ -61,7 +61,7 @@ describe('EventDetailPage', () => {
         unregister: 'Turnier abmelden', save: 'Speichern', save_comment: 'Kommentar speichern', edit: 'Bearbeiten', comment: 'Kommentar',
         description: 'Beschreibung', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
         registration_close: 'Anmeldeschluss', locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden',
-        participants: 'Teilnehmer', your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.',
+        participants: 'Teilnehmer', your_registration: 'Deine Anmeldung', your_comment: 'Dein Kommentar', no_participants: 'Noch keine Anmeldungen.',
         status_registered: 'Du bist angemeldet', status_waitlist: 'Du stehst auf der Warteliste',
         carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr',
         take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Du hast ein Cart reserviert.', no_cart_reserved: 'Du hast kein Cart reserviert.',
@@ -307,14 +307,17 @@ describe('EventDetailPage', () => {
     expect(button('Anmelden')).toBeUndefined();
   });
 
-  it('locked and registered: input and buttons are disabled', async () => {
+  it('locked and registered: a clear notice, the comment as text – no field and no buttons that do nothing', async () => {
     api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'x', cart: false } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
     const { el, button } = await render();
 
-    expect(el.textContent).toContain('Anmeldung geschlossen');
-    expect(el.querySelector<HTMLInputElement>('input')!.disabled).toBe(true);
-    expect(button('Turnier abmelden')!.disabled).toBe(true);
-    expect(button('Kommentar speichern')!.disabled).toBe(true);
+    expect(el.querySelector('[data-locked]')?.textContent).toContain('Anmeldung geschlossen');
+    expect(el.querySelector('[data-locked] ng-icon')?.getAttribute('name')).toBe('phosphorLockFill');
+    expect(el.querySelector('[data-registration] input')).toBeNull();
+    expect(button('Turnier abmelden')).toBeUndefined();
+    expect(button('Kommentar speichern')).toBeUndefined();
+    expect(el.querySelector('[data-my-comment]')?.textContent).toContain('x');
+    expect(el.querySelector('[data-status]')).not.toBeNull();
   });
 
   it('admins see the edit link, members do not', async () => {
