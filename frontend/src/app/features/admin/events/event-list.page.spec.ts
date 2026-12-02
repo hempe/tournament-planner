@@ -45,7 +45,7 @@ describe('EventListPage', () => {
         bulk_description_success: 'Beschreibungen aktualisiert', description: 'Beschreibung',
         occupancy: 'Belegung', status: 'Status', status_open: 'Offen', status_almost_full: 'Fast voll · 1 frei|Fast voll · :count frei',
         status_full: 'Voll', status_chip_waitlist: 'Warteliste :count', filter_all: 'Alle', filter_almost_full: 'Fast voll', filter_full: 'Voll',
-        filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', filter_all_days: 'Alle Tage', dinner: 'Gesellschaftlicher Anlass', no_filter_match: 'Keine Turniere für diesen Filter.',
+        filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', filter_all_days: 'Alle Tage', unselect: ':name aus der Auswahl entfernen', dinner: 'Gesellschaftlicher Anlass', no_filter_match: 'Keine Turniere für diesen Filter.',
         bulk_lock: 'Sperren', bulk_unlock: 'Entsperren', bulk_delete: 'Löschen',
         bulk_delete_confirm: '1 Turnier löschen: :names?|:count Turniere löschen: :names?',
       },
@@ -322,6 +322,24 @@ describe('EventListPage', () => {
 
       expect(confirm.ask).toHaveBeenCalledWith('2 ersetzen?', { danger: false });
       expect(api.put).not.toHaveBeenCalled();
+    });
+
+    it('the panel lists the selection as chips; ✕ takes one tournament out of the selection', async () => {
+      api.get.mockResolvedValue(list());
+      const { fixture, el } = await render();
+      const boxes = Array.from(el.querySelectorAll<HTMLInputElement>('[data-upcoming] [data-select]'));
+      await check(fixture, boxes[0]);
+      await check(fixture, boxes[2]);
+      button(el, 'Beschreibung ändern')!.click();
+      await fixture.whenStable();
+
+      const chips = () => Array.from(el.querySelectorAll('[data-selected-chips] li')).map((li) => li.textContent?.trim());
+      expect(chips()).toHaveLength(2);
+      el.querySelector<HTMLButtonElement>('[data-unselect][aria-label="Herbstcup aus der Auswahl entfernen"]')!.click();
+      await fixture.whenStable();
+      expect(chips()).toHaveLength(1);
+      expect(chips()[0]).toContain('Frühlingscup');
+      expect(boxes[2].checked).toBe(false);
     });
 
     it('"select all" selects the rows of that list; clearing hides the bar', async () => {

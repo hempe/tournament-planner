@@ -31,7 +31,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C1 list shows states, lock on edit page | ✅ | status chips, no row icons; lock/unlock in the selection bar or on the tournament page |
 | C2 registrations first on admin pages | ✅ | "Mitglied hinzufügen" first, registrations, form collapsed (tournament and dinner) |
 | C3 delete on edit page / bulk delete | ✅ | own section at the end of the admin pages; bulk "Löschen" in the selection bar |
-| C4 bulk description panel | ⏳ | |
+| C4 bulk description panel | ✅ | selection as chips with ✕ to take one out; selected rows highlighted, bar sticky (desktop) / fixed at the bottom (phones) |
 | C5 admin list status chips + filters (variant B) | ✅ | chips + "51 / 80", filter chips with counts, selection bar at the bottom on phones |
 | C6 registrations list (variant B) | ✅ | name + comment, short time right (full date as tooltip), waitlist place numbers, one "Ändern" → comment, cart, "Aus dem Turnier entfernen" in the row |
 | C7 dinner reachable from the admin list | ✅ | blue "Gesellschaftlicher Anlass" chip under the tournament name (API: `socialEventId` in the admin list); "no dinner yet" box with "Neuer gesellschaftlicher Anlass" on the tournament admin page |

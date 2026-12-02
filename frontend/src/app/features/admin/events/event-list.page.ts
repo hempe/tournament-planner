@@ -4,7 +4,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorLockFill } from '@ng-icons/phosphor-icons/fill';
-import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
+import { lucideChevronRight, lucidePlus, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmInputImports } from '@ui/input';
 import { HlmSpinner } from '@ui/spinner';
@@ -26,7 +26,7 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
 @Component({
   selector: 'app-event-list-page',
   imports: [LoadError, NgTemplateOutlet, RouterLink, NgIcon, HlmButtonImports, HlmInputImports, HlmSpinner, TranslatePipe, ChoicePipe, Page, PageHeader],
-  providers: [provideIcons({ lucideChevronRight, lucidePlus, phosphorLockFill })],
+  providers: [provideIcons({ lucideChevronRight, lucidePlus, lucideX, phosphorLockFill })],
   template: `
     <div appPage width="wide">
       <app-page-header [title]="'events.title' | t">
@@ -134,9 +134,22 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
           @if (editingDescription()) {
             <section data-description-panel class="flex flex-col gap-3 rounded-lg border bg-background p-3 shadow-xs">
               <h2 class="text-sm font-medium">{{ 'events.bulk_description_title' | tc: selectedEvents().length }}</h2>
-              <ul class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <!-- The selection as chips; ✕ takes one tournament out (C4) -->
+              <ul data-selected-chips class="flex flex-wrap gap-2">
                 @for (e of selectedEvents(); track e.id) {
-                  <li>{{ formatDate(e.date) }} · {{ e.name }}</li>
+                  <li class="inline-flex h-9 items-center gap-1 rounded-full border bg-muted/40 pr-1 pl-3 text-sm">
+                    <span class="pt-[0.3em]">{{ formatDate(e.date) }} · {{ e.name }}</span>
+                    <button
+                      type="button"
+                      data-unselect
+                      class="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                      [attr.aria-label]="'events.unselect' | t: { name: e.name }"
+                      [attr.title]="'events.unselect' | t: { name: e.name }"
+                      (click)="toggleSelected(e, false)"
+                    >
+                      <ng-icon name="lucideX" size="16" aria-hidden="true" />
+                    </button>
+                  </li>
                 }
               </ul>
               @if (differing().length > 0) {
