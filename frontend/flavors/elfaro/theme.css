@@ -7,8 +7,8 @@
 :root {
   --font-sans: 'Hind Guntur', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --foreground: #333333;
-  /* Darker club green for everything that carries text (bar, buttons, tabs, links): white on it is 5.5:1.
-     The website lime #87b723 (white on it only 2.4:1) stays for the calendar cards and the focus ring. */
+  /* Darker club green (white text 5.5:1; the website lime #87b723 gave only 2.4:1) – also for open tournaments
+     in the calendar. The lime stays only as the focus ring. */
   --primary: #4f7410;
   --primary-foreground: #ffffff;
   --ring: #87b723;
@@ -22,11 +22,12 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Calendar state colours of the previous site: light = registered, strong lime = open for registration.
-   Members are used to them – they do not follow --primary. */
+/* Calendar states as on the previous site: pale = registered, strong = open for registration. Members are used to
+   that contrast, not to an exact colour – the pale green is derived from the club green. */
 :root {
-  --calendar-open: #87b723;
-  --primary-light: #d4e1af;
+  /* Derived from --primary #4f7410: same OKLCH hue (129°), lightness 0.90, chroma 0.07 – as light and as colourful
+     as the old pale green, so "registered" vs "open" reads the same as before */
+  --primary-light: #d0e8b7;
   --social-light: #cce0f5;
   --social-foreground: #ffffff;
 }

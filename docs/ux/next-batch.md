@@ -13,7 +13,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | Item | Decision |
 |---|---|
 | A1, A2 | **Do.** |
-| A3 | **Done for El Faro** (`--primary` #4f7410, calendar cards pinned to the lime via `--calendar-open`); Amigos' #029062 is 4.06 : 1 – optional, their brand. **Decided after the example:** darker green for everything that carries text – neither white nor black reads well on the lime. Calendar cards excluded. Previously: **Example made** – [`concept-a3-contrast.jpg`](2026-12-02/concept-a3-contrast.jpg) (today vs darker green, normal and with simulated age-related vision). Decide after looking at it. The calendar cards are excluded either way. |
+| A3 | **Done for El Faro:** `--primary` #4f7410 everywhere incl. the calendar, pale "registered" green derived from it (#d0e8b7) – the pale/strong effect is what members know, not the exact lime; Amigos' #029062 is 4.06 : 1 – optional, their brand. **Decided after the example:** darker green for everything that carries text – neither white nor black reads well on the lime. Calendar cards excluded. Previously: **Example made** – [`concept-a3-contrast.jpg`](2026-12-02/concept-a3-contrast.jpg) (today vs darker green, normal and with simulated age-related vision). Decide after looking at it. The calendar cards are excluded either way. |
 | B1 | **No.** Members are used to the calendar colours (pale green = registered, strong green = open) and complained when only the registered icon changed. Calendar card colours and the filled registered icons stay. |
 | B2 | **Do, as part of a new design** (status card on the tournament page); colours may follow later. |
 | B3, B4, B5, B6, B8, B9 | **Do.** |

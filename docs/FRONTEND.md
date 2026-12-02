@@ -107,8 +107,9 @@ while open — separate from the comment's "Kommentar speichern"; the admin page
 hinzufügen". The tournament form has the optional "Carts" field (empty = none offered).
 
 Colours: El Faro's `--primary` is the darker club green `#4f7410` (white text 5.5:1; the website lime `#87b723`
-gives only 2.4:1). Open tournaments in the calendar (cards, legend, month dots) use `--calendar-open`, pinned to the
-lime in the El Faro theme because members are used to it; other flavours default it to `--primary`.
+gave only 2.4:1), everywhere including open tournaments in the calendar. `--primary-light` (registered cards) is
+derived from it (`#d0e8b7`: same OKLCH hue, lightness 0.90) – members are used to the contrast pale = registered,
+strong = open, not to an exact colour.
 
 Icons: Lucide (outline) everywhere, except the status icons on the calendar cards (registered, waitlist, locked) and
 the lock in the admin tournament list, which use filled Phosphor icons (`@ng-icons/phosphor-icons/fill`); the
