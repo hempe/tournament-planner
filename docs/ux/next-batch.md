@@ -45,6 +45,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | *Extra:* start page band and dinner-coloured bar on phones | ✅ | `a8028a5` |
 | *Extra:* guest registration pages with the header band, login as a pill | ✅ | `ff869bb` |
 | *Extra:* weekday filter in the admin list ("Donnerstag 13") | ✅ | combines with the status filter; "Alle auswählen" then selects exactly those (product owner request) |
+| *Extra:* descriptions one sentence per line | ✅ | display only: ". " starts a new line (not after "z. B.", "3.", "inkl." …); stored text unchanged (product owner request) |
 | *Extra:* dinners in the calendar for visitors | ✖ | stays as in the old app: visitors see tournaments only; the dinner guest form is reached via the admin page or a link from the club |
 | *Extra:* "Zurück" while editing closes the editor; "Abbrechen" with a border | ✅ | dinner page; all labelled buttons outline instead of bare text (`47393ee`) |
 

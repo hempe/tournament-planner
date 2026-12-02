@@ -14,6 +14,7 @@ import { Notify } from '../../core/feedback/notify';
 import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { SentenceBreaksPipe } from '../../shared/text/sentence-breaks';
 import { BackLink } from '../../shared/ui/back-link';
 import { DetailList } from '../../shared/ui/detail-list';
 import { Page } from '../../shared/ui/page';
@@ -23,7 +24,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
 @Component({
   selector: 'app-guest-registration-page',
-  imports: [LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, DetailList, Page, Hero],
+  imports: [SentenceBreaksPipe, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, DetailList, Page, Hero],
   template: `
     @if (info.hasValue()) {
       @let e = info.value();
@@ -37,7 +38,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
               @if (e.description) {
                 <div>
                   <dt>{{ 'events.description' | t }}</dt>
-                  <dd class="whitespace-pre-line">{{ e.description }}</dd>
+                  <dd class="whitespace-pre-line">{{ e.description | sentenceBreaks }}</dd>
                 </div>
               }
               @if (e.priceMembers) {

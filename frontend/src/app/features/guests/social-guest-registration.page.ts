@@ -15,6 +15,7 @@ import { Notify } from '../../core/feedback/notify';
 import { formatDate } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { SentenceBreaksPipe } from '../../shared/text/sentence-breaks';
 import { BackLink } from '../../shared/ui/back-link';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
@@ -23,7 +24,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
 @Component({
   selector: 'app-social-guest-registration-page',
-  imports: [LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, Page, Hero],
+  imports: [SentenceBreaksPipe, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, Page, Hero],
   template: `
     @if (info.hasValue()) {
       @let d = info.value();
@@ -33,7 +34,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
         @if (d.description) {
           <section hlmCard>
-            <p hlmCardContent class="whitespace-pre-line">{{ d.description }}</p>
+            <p hlmCardContent class="whitespace-pre-line">{{ d.description | sentenceBreaks }}</p>
           </section>
         }
 
