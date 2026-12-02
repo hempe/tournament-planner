@@ -18,6 +18,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | B2 | **Do, as part of a new design** (status card on the tournament page); colours may follow later. |
 | B3, B4, B5, B6, B8, B9 | **Do.** |
 | B7 | **Done** (`65fa8fc`): eye button in the password field; El Faro's hint "Benutzername und Passwort stehen auf deiner Mitgliedskarte." appears after a failed login only (Amigos: none). Members cannot change their password; no "forgot password" flow. |
+| B11 | **Do – no dead taps:** member actions that are currently not possible look greyed out but stay clickable (`aria-disabled`, not `disabled`); a tap opens a dialog that says why and states the current outcome ("Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet. Für Änderungen bitte anrufen."). Applies to "Turnier abmelden" while locked (today the button is hidden, see `6dcaf0c`), "Cart reservieren" / "Ich brauche ein Cart" when none are left. "Kommentar speichern" only appears after a change. The locked notice stays. Only the sub-second busy state may use real `disabled`. |
 | B10 | **Organisational:** the product owner asks the admin to stop writing in ALL CAPS. |
 | C1 | **Do, variant:** the list shows states only (chip "Gesperrt"/"Offen"); locking/unlocking happens on the event admin (edit) page. |
 | C2 | **Do.** |
