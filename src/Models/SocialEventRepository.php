@@ -206,12 +206,14 @@ final class SocialEventRepository extends BaseRepository
             "SELECT sr.id, sr.socialEventId, sr.userId, sr.firstName, sr.lastName, sr.email,
                 sr.tableId, st.number AS tableNumber,
                 sr.menuId, sm.name AS menuName,
-                sr.timestamp,
-                u.first_name AS userFirstName, u.last_name AS userLastName, u.username
+                sr.timestamp, sr.guestOfUserId,
+                u.first_name AS userFirstName, u.last_name AS userLastName, u.username,
+                h.first_name AS hostFirstName, h.last_name AS hostLastName, h.username AS hostUsername
              FROM social_registrations sr
              LEFT JOIN social_tables st ON sr.tableId = st.id
              LEFT JOIN social_menus sm ON sr.menuId = sm.id
              LEFT JOIN users u ON sr.userId = u.id
+             LEFT JOIN users h ON sr.guestOfUserId = h.id
              WHERE sr.socialEventId = ?
              ORDER BY st.number IS NULL, st.number, sr.timestamp",
             'i',
@@ -228,8 +230,25 @@ final class SocialEventRepository extends BaseRepository
                 isset($row['menuId']) ? (int) $row['menuId'] : null,
                 $row['menuName'] ?? null,
                 $row['timestamp'],
+                isset($row['guestOfUserId']) ? (int) $row['guestOfUserId'] : null,
+                isset($row['guestOfUserId'])
+                    ? ($row['hostFirstName'] !== null ? trim($row['hostFirstName'] . ' ' . $row['hostLastName']) : $row['hostUsername'])
+                    : null,
             )
         );
+    }
+
+    /**
+     * Guests a member brought to this social event.
+     *
+     * @return SocialRegistration[]
+     */
+    public function guestsOf(int $socialEventId, int $userId): array
+    {
+        return array_values(array_filter(
+            $this->registrations($socialEventId),
+            fn(SocialRegistration $r) => $r->guestOfUserId === $userId
+        ));
     }
 
     public function getUserRegistration(int $socialEventId, int $userId): ?SocialRegistration
@@ -273,35 +292,72 @@ final class SocialEventRepository extends BaseRepository
         );
     }
 
-    public function updateRegistration(int $socialEventId, int $userId, ?int $menuId, ?int $tableId): void
+    public function updateRegistration(int $registrationId, ?int $menuId, ?int $tableId): void
     {
         $this->executeUpdateQuery(
-            "UPDATE social_registrations SET menuId = ?, tableId = ? WHERE socialEventId = ? AND userId = ?",
-            'iiii',
-            [$menuId, $tableId, $socialEventId, $userId]
+            "UPDATE social_registrations SET menuId = ?, tableId = ? WHERE id = ?",
+            'iii',
+            [$menuId, $tableId, $registrationId]
         );
     }
 
-    public function registerGuest(int $socialEventId, string $firstName, string $lastName, string $email, ?int $menuId, ?int $tableId): void
+    /**
+     * Members not yet registered for this social event (for the admin's "add member").
+     *
+     * @return User[]
+     */
+    public function availableUsers(int $socialEventId): array
     {
-        $this->executeUpdateQuery(
-            "INSERT INTO social_registrations (socialEventId, firstName, lastName, email, menuId, tableId) VALUES (?, ?, ?, ?, ?, ?)",
-            'isssii',
-            [$socialEventId, $firstName, $lastName, $email, $menuId, $tableId]
+        return $this->fetchMappedRows(
+            "SELECT u.id, u.username, u.admin, u.first_name, u.last_name FROM users AS u
+             WHERE u.id NOT IN (SELECT r.userId FROM social_registrations AS r WHERE r.socialEventId = ? AND r.userId IS NOT NULL)
+             ORDER BY u.last_name, u.first_name",
+            'i',
+            [$socialEventId],
+            fn($row) => new User((int) $row['id'], $row['username'], (bool) $row['admin'], firstName: $row['first_name'] ?? null, lastName: $row['last_name'] ?? null)
         );
     }
 
+    /** @param ?int $guestOfUserId the member who brings the guest, null for a guest registering on their own */
+    public function registerGuest(
+        int $socialEventId,
+        string $firstName,
+        string $lastName,
+        string $email,
+        ?int $menuId,
+        ?int $tableId,
+        ?int $guestOfUserId = null,
+    ): void {
+        $this->executeUpdateQuery(
+            "INSERT INTO social_registrations (socialEventId, firstName, lastName, email, menuId, tableId, guestOfUserId) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            'isssiii',
+            [$socialEventId, $firstName, $lastName, $email, $menuId, $tableId, $guestOfUserId]
+        );
+    }
+
+    /** Removes the member's registration and the guests they brought. */
     public function unregister(int $socialEventId, int $userId): void
     {
         $this->executeUpdateQuery(
-            "DELETE FROM social_registrations WHERE socialEventId = ? AND userId = ?",
-            'ii',
-            [$socialEventId, $userId]
+            "DELETE FROM social_registrations WHERE socialEventId = ? AND (userId = ? OR guestOfUserId = ?)",
+            'iii',
+            [$socialEventId, $userId, $userId]
         );
     }
 
+    /** Removes one registration; for a member's registration also the guests they brought. */
     public function deleteRegistration(int $registrationId): void
     {
+        $row = $this->fetchMappedRows(
+            "SELECT socialEventId, userId FROM social_registrations WHERE id = ?",
+            'i',
+            [$registrationId],
+            fn($r) => $r
+        )[0] ?? null;
+        if ($row !== null && $row['userId'] !== null) {
+            $this->unregister((int) $row['socialEventId'], (int) $row['userId']);
+            return;
+        }
         $this->executeUpdateQuery(
             "DELETE FROM social_registrations WHERE id = ?",
             'i',

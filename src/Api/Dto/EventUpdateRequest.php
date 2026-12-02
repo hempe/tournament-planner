@@ -15,6 +15,8 @@ final readonly class EventUpdateRequest
         public ?string $priceMembers,
         public ?string $priceGuests,
         public ?string $registrationClose,
+        /** Number of carts; null or empty = the tournament offers none. */
+        public ?int $carts = null,
     ) {
     }
 }

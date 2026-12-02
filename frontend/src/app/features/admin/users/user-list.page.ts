@@ -2,7 +2,16 @@ import { LoadError } from '../../../shared/ui/load-error';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePencil, lucidePlus, lucideSearch, lucideShieldMinus, lucideShieldPlus, lucideTrash2 } from '@ng-icons/lucide';
+import {
+  lucideMessageSquareOff,
+  lucideMessageSquareText,
+  lucidePencil,
+  lucidePlus,
+  lucideSearch,
+  lucideShieldMinus,
+  lucideShieldPlus,
+  lucideTrash2,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmInputImports } from '@ui/input';
 import { HlmSpinner } from '@ui/spinner';
@@ -20,7 +29,9 @@ import { Page, PageHeader } from '../../../shared/ui/page';
 @Component({
   selector: 'app-user-list-page',
   imports: [LoadError, RouterLink, NgIcon, HlmButtonImports, HlmInputImports, HlmSpinner, TranslatePipe, Badge, Page, PageHeader],
-  providers: [provideIcons({ lucidePencil, lucidePlus, lucideSearch, lucideShieldMinus, lucideShieldPlus, lucideTrash2 })],
+  providers: [
+    provideIcons({ lucideMessageSquareOff, lucideMessageSquareText, lucidePencil, lucidePlus, lucideSearch, lucideShieldMinus, lucideShieldPlus, lucideTrash2 }),
+  ],
   template: `
     <div appPage width="wide">
       <app-page-header [title]="'users.title' | t">
@@ -52,6 +63,9 @@ import { Page, PageHeader } from '../../../shared/ui/page';
                     <span class="truncate font-medium">{{ u.displayName }}</span>
                     @if (u.isAdmin) {
                       <span appBadge variant="outline" data-admin-badge>{{ 'users.admin' | t }}</span>
+                    }
+                    @if (u.commentReader) {
+                      <span appBadge variant="outline" data-comment-reader-badge>{{ 'users.comment_reader' | t }}</span>
                     }
                     @if (u.nameConflict) {
                       <span
@@ -88,6 +102,20 @@ import { Page, PageHeader } from '../../../shared/ui/page';
                   >
                     <ng-icon [name]="u.isAdmin ? 'lucideShieldMinus' : 'lucideShieldPlus'" />
                   </button>
+                  @if (!u.isAdmin) {
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      type="button"
+                      data-comment-reader-toggle
+                      [attr.aria-label]="(u.commentReader ? 'users.remove_comment_reader' : 'users.give_comment_reader') | t"
+                      [attr.title]="(u.commentReader ? 'users.remove_comment_reader' : 'users.give_comment_reader') | t"
+                      (click)="toggleCommentReader(u)"
+                    >
+                      <ng-icon [name]="u.commentReader ? 'lucideMessageSquareOff' : 'lucideMessageSquareText'" />
+                    </button>
+                  }
                   <button
                     hlmBtn
                     variant="ghost"
@@ -139,6 +167,17 @@ export class UserListPage {
     }
     const api = userAdminApi(this.api);
     const updated = await (user.isAdmin ? api.revokeAdmin(user.id) : api.grantAdmin(user.id));
+    this.users.update((list) => list?.map((u) => (u.id === updated.id ? updated : u)));
+  }
+
+  /** Role "Kommentare lesen" (admins read comments anyway, so the toggle is hidden for them). */
+  protected async toggleCommentReader(user: AdminUserDto): Promise<void> {
+    const key = user.commentReader ? 'users.remove_comment_reader_confirm' : 'users.give_comment_reader_confirm';
+    if (!(await this.confirm.ask(this.i18n.t(key, { username: user.displayName })))) {
+      return;
+    }
+    const api = userAdminApi(this.api);
+    const updated = await (user.commentReader ? api.revokeCommentReader(user.id) : api.grantCommentReader(user.id));
     this.users.update((list) => list?.map((u) => (u.id === updated.id ? updated : u)));
   }
 

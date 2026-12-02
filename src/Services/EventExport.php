@@ -17,10 +17,12 @@ final class EventExport
         $registrations = DB::$events->registrations($event->id);
         $guests = DB::$guests->allForEvent($event->id);
 
-        $csvField = fn(string $s): string => '"' . str_replace('"', '""', $s) . '"';
+        // A leading = + - @ (or tab/CR) would make a spreadsheet run the cell as a formula: prefix with '
+        $csvField = fn(string $s): string => '"' . str_replace('"', '""', preg_match('/^[=+\-@\t\r]/', $s) ? "'" . $s : $s) . '"';
         $isoDate = fn(string $ts): string => (new DateTime($ts))->format('Y-m-d\TH:i:s');
         $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $event->date . '_' . $event->name) . '.csv';
 
+        $withCart = $event->carts !== null;
         $rows = [];
         $rows[] = implode(',', [
             $csvField(__('events.export_col_name')),
@@ -29,6 +31,8 @@ final class EventExport
             $csvField(__('users.member_number')),
             $csvField(__('users.rfeg')),
             $csvField(__('events.export_col_timestamp')),
+            $csvField(__('events.comment')),
+            ...($withCart ? [$csvField(__('events.cart'))] : []),
         ]);
 
         foreach ($registrations as $reg) {
@@ -39,6 +43,8 @@ final class EventExport
                 $csvField($reg->memberNumber ?? ''),
                 $csvField($reg->rfeg ?? ''),
                 $csvField($isoDate($reg->timestamp)),
+                $csvField($reg->comment),
+                ...($withCart ? [$csvField($reg->cart ? __('events.export_yes') : __('events.export_no'))] : []),
             ]);
         }
 
@@ -50,6 +56,8 @@ final class EventExport
                 $csvField(''),
                 $csvField(''),
                 $csvField($isoDate($guest->timestamp)),
+                $csvField($guest->comment ?? ''),
+                ...($withCart ? [$csvField(__('events.export_no'))] : []),
             ]);
         }
 

@@ -12,7 +12,7 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
   return {
     event: {
       id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 1,
-      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', ...eventOver,
+      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, ...eventOver,
     },
     description: 'Zeile 1\nZeile 2',
     priceMembers: 'CHF 50',
@@ -20,10 +20,10 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
     registrationClose: '2099-05-30T12:00:00',
     myRegistration: null,
     participants: [
-      { name: 'Anna', state: 'registered', handicap: null },
-      { name: 'Ben', state: 'waitlist', handicap: null },
+      { name: 'Anna', state: 'registered', handicap: null, comment: null },
+      { name: 'Ben', state: 'waitlist', handicap: null, comment: null },
     ],
-    guests: [{ firstName: 'Gus', lastName: 'Guest' }],
+    guests: [{ firstName: 'Gus', lastName: 'Guest', comment: null }],
     socialEvent: null,
     ...over,
   };
@@ -31,12 +31,12 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
 
 describe('EventDetailPage', () => {
   const isAdmin = signal(false);
-  let api: { get: ReturnType<typeof vi.fn> };
+  let api: { get: ReturnType<typeof vi.fn>; put: ReturnType<typeof vi.fn> };
   let flow: { register: ReturnType<typeof vi.fn>; unregister: ReturnType<typeof vi.fn>; updateComment: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     isAdmin.set(false);
-    api = { get: vi.fn().mockResolvedValue(detail()) };
+    api = { get: vi.fn().mockResolvedValue(detail()), put: vi.fn() };
     flow = { register: vi.fn().mockResolvedValue(null), unregister: vi.fn().mockResolvedValue(null), updateComment: vi.fn().mockResolvedValue(null) };
     TestBed.configureTestingModule({
       providers: [
@@ -58,6 +58,8 @@ describe('EventDetailPage', () => {
         description: 'Beschreibung', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
         registration_close: 'Anmeldeschluss', locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden',
         participants: 'Teilnehmer', your_registration: 'Deine Anmeldung', no_participants: 'Noch keine Anmeldungen.',
+        carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr',
+        take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Mit Cart', no_cart_reserved: 'Kein Cart reserviert',
       },
       navigation: { home: 'Startseite' },
       guests: { title: 'Gäste' },
@@ -97,6 +99,101 @@ describe('EventDetailPage', () => {
     expect(Array.from(el.querySelectorAll('[data-own]')).map((li) => li.textContent?.trim())).toEqual(['Ben']);
   });
 
+  it('shows comments under the names when the API sends them (admins and the "Kommentare lesen" role)', async () => {
+    api.get.mockResolvedValue(
+      detail({
+        participants: [
+          { name: 'Anna', state: 'registered', handicap: null, comment: 'Bringe Schläger mit' },
+          { name: 'Ben', state: 'waitlist', handicap: null, comment: null },
+        ],
+        guests: [{ firstName: 'Gus', lastName: 'Guest', comment: 'Vegetarier' }],
+      }),
+    );
+    const { el } = await render();
+    const groups = Array.from(el.querySelectorAll<HTMLElement>('[data-participant-group]'));
+
+    expect(groups[0].querySelector('[data-comment]')?.textContent).toBe('Bringe Schläger mit');
+    expect(groups[1].querySelector('[data-comment]')).toBeNull();
+    expect(groups[2].querySelector('[data-comment]')?.textContent).toBe('Vegetarier');
+    expect(el.querySelector('[data-own]')?.textContent?.trim()).toBe('Ben');
+  });
+
+  it('without comments from the API no comment lines are shown', async () => {
+    const { el } = await render();
+
+    expect(el.querySelectorAll('[data-participants] [data-comment]')).toHaveLength(0);
+  });
+
+  describe('carts', () => {
+    it('no cart info or checkbox when the tournament offers none', async () => {
+      const { el } = await render();
+
+      expect(el.querySelector('[data-carts]')).toBeNull();
+      expect(el.querySelector('#cart')).toBeNull();
+    });
+
+    it('shows free carts and registers with a cart when ticked', async () => {
+      api.get.mockResolvedValue(detail({}, { carts: 10, cartsAvailable: 3 }));
+      const { fixture, el, button } = await render();
+
+      expect(el.querySelector('[data-carts]')?.textContent).toContain('3 von 10 frei');
+      const box = el.querySelector<HTMLInputElement>('#cart')!;
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      button('Anmelden')!.click();
+      await fixture.whenStable();
+
+      expect(flow.register).toHaveBeenCalledWith(3, '', { available: 8, isLocked: false }, true);
+    });
+
+    it('shows the free carts also when the tournament has no description, prices or deadline', async () => {
+      api.get.mockResolvedValue(
+        detail({ description: null, priceMembers: null, priceGuests: null, registrationClose: null }, { carts: 4, cartsAvailable: 4 }),
+      );
+      const { el } = await render();
+
+      expect(el.querySelector('[data-carts]')?.textContent).toContain('4 von 4 frei');
+    });
+
+    it('the checkbox is disabled when no cart is left', async () => {
+      api.get.mockResolvedValue(detail({}, { carts: 10, cartsAvailable: 0 }));
+      const { el } = await render();
+
+      expect(el.querySelector<HTMLInputElement>('#cart')!.disabled).toBe(true);
+      expect(el.textContent).toContain('Keine Carts mehr');
+    });
+
+    it('registered: takes and gives back a cart while open', async () => {
+      api.get.mockResolvedValue(
+        detail({ myRegistration: { state: 'registered', comment: '', cart: false } }, { userState: 'registered', carts: 2, cartsAvailable: 1 }),
+      );
+      api.put.mockResolvedValue(
+        detail({ myRegistration: { state: 'registered', comment: '', cart: true } }, { userState: 'registered', carts: 2, cartsAvailable: 0 }),
+      );
+      const { fixture, el, button } = await render();
+
+      expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Kein Cart reserviert');
+      button('Cart reservieren')!.click();
+      await fixture.whenStable();
+
+      expect(api.put).toHaveBeenCalledWith('/events/3/registrations/me/cart', { cart: true }, undefined);
+      expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Mit Cart');
+      expect(button('Cart zurückgeben')!.disabled).toBe(false);
+    });
+
+    it('registered without a cart: taking one is disabled when none are left, and nothing when locked', async () => {
+      const mine = { myRegistration: { state: 'registered' as const, comment: '', cart: false } };
+      api.get.mockResolvedValue(detail(mine, { userState: 'registered', carts: 2, cartsAvailable: 0 }));
+      let { button } = await render();
+      expect(button('Cart reservieren')!.disabled).toBe(true);
+
+      api.get.mockResolvedValue(detail(mine, { userState: 'registered', carts: 2, cartsAvailable: 1, isLocked: true }));
+      ({ button } = await render());
+      expect(button('Cart reservieren')).toBeUndefined();
+    });
+  });
+
   it('shows an empty state without participants', async () => {
     api.get.mockResolvedValue(detail({ participants: [], guests: [] }));
     const { el } = await render();
@@ -114,7 +211,7 @@ describe('EventDetailPage', () => {
     button('Anmelden')!.click();
     await fixture.whenStable();
 
-    expect(flow.register).toHaveBeenCalledWith(3, 'Bin dabei', { available: 8, isLocked: false });
+    expect(flow.register).toHaveBeenCalledWith(3, 'Bin dabei', { available: 8, isLocked: false }, false);
     expect(button('Turnier abmelden')).toBeUndefined();
     expect(el.querySelector('[data-registration] h2')).toBeNull();
   });
@@ -138,7 +235,7 @@ describe('EventDetailPage', () => {
   it('registered: save and unregister; unregister passes the social event; the page shows the returned detail', async () => {
     const social = { id: 9, tournamentId: 3, name: 'Dinner', date: '2099-06-01', isLocked: false, totalCapacity: null, registered: 0, available: null, userRegistered: true };
     api.get.mockResolvedValue(
-      detail({ myRegistration: { state: 'registered', comment: 'alt' }, socialEvent: social }, { userState: 'registered' }),
+      detail({ myRegistration: { state: 'registered', comment: 'alt', cart: false }, socialEvent: social }, { userState: 'registered' }),
     );
     const { fixture, el, button } = await render();
 
@@ -159,7 +256,7 @@ describe('EventDetailPage', () => {
   });
 
   it('registered: changing the comment enables save and calls updateComment', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'alt' } }, { userState: 'registered' }));
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'alt', cart: false } }, { userState: 'registered' }));
     const { fixture, el, button } = await render();
     const input = el.querySelector<HTMLInputElement>('input')!;
     input.value = 'neu';
@@ -181,7 +278,7 @@ describe('EventDetailPage', () => {
   });
 
   it('locked and registered: input and buttons are disabled', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'x' } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'x', cart: false } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
     const { el, button } = await render();
 
     expect(el.textContent).toContain('Anmeldung geschlossen');
@@ -209,7 +306,7 @@ describe('EventDetailPage', () => {
 
   it('shows the handicap next to the name when the API sends one, and still highlights the own entry', async () => {
     api.get.mockResolvedValue(
-      detail({ participants: [{ name: 'Anna', state: 'registered', handicap: 12.4 }, { name: 'Ben', state: 'waitlist', handicap: null }] }),
+      detail({ participants: [{ name: 'Anna', state: 'registered', handicap: 12.4, comment: null }, { name: 'Ben', state: 'waitlist', handicap: null, comment: null }] }),
     );
     const { el } = await render();
 

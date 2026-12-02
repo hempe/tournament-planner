@@ -52,7 +52,7 @@ import { RegistrationFlow } from './registration-flow';
           }
         </app-page-header>
 
-        @if (d.description || d.priceMembers || d.priceGuests || d.registrationClose) {
+        @if (d.description || d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
           <section hlmCard>
             <dl hlmCardContent appDetailList>
               @if (d.description) {
@@ -79,6 +79,12 @@ import { RegistrationFlow } from './registration-flow';
                   <dd>{{ formatDateTime(d.registrationClose) }}</dd>
                 </div>
               }
+              @if (d.event.carts !== null) {
+                <div data-carts>
+                  <dt>{{ 'events.carts' | t }}</dt>
+                  <dd>{{ 'events.carts_available' | t: { available: d.event.cartsAvailable ?? 0, total: d.event.carts } }}</dd>
+                </div>
+              }
             </dl>
           </section>
         }
@@ -90,6 +96,44 @@ import { RegistrationFlow } from './registration-flow';
           <div hlmCardContent class="flex flex-col gap-3">
             @if (d.event.isLocked) {
               <p class="text-sm text-muted-foreground">{{ 'events.locked_message' | t }}</p>
+            }
+            @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
+              @if (registered()) {
+                <div data-my-cart class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <span class="text-sm sm:flex-1">
+                    {{ (d.myRegistration?.cart ? 'events.has_cart' : 'events.no_cart_reserved') | t }}
+                  </span>
+                  @if (!d.event.isLocked) {
+                    <button
+                      hlmBtn
+                      variant="outline"
+                      type="button"
+                      [disabled]="busy() || (!d.myRegistration?.cart && d.event.cartsAvailable === 0)"
+                      (click)="toggleCart(d)"
+                    >
+                      {{ (d.myRegistration?.cart ? 'events.return_cart' : 'events.take_cart') | t }}
+                    </button>
+                  }
+                </div>
+                @if (!d.myRegistration?.cart && d.event.cartsAvailable === 0 && !d.event.isLocked) {
+                  <p class="text-xs text-muted-foreground">{{ 'events.no_cart_left' | t }}</p>
+                }
+              } @else {
+                <label class="flex items-center gap-2 text-sm" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
+                  <input
+                    id="cart"
+                    type="checkbox"
+                    class="size-4 accent-primary"
+                    [disabled]="busy() || d.event.cartsAvailable === 0"
+                    [checked]="wantCart() && d.event.cartsAvailable !== 0"
+                    (change)="wantCart.set($any($event.target).checked)"
+                  />
+                  {{ 'events.need_cart' | t }}
+                  @if (d.event.cartsAvailable === 0) {
+                    <span class="text-xs">({{ 'events.no_cart_left' | t }})</span>
+                  }
+                </label>
+              }
             }
             @if (registered() || !d.event.isLocked) {
               <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -129,15 +173,20 @@ import { RegistrationFlow } from './registration-flow';
           <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.participants' | t }}</h2></div>
           <div hlmCardContent class="flex flex-col gap-4">
             @for (g of participantGroups(); track g.key) {
-              @if (g.names.length > 0) {
+              @if (g.entries.length > 0) {
                 <div data-participant-group>
-                  <h3 class="mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ g.key | t }} ({{ g.names.length }})</h3>
+                  <h3 class="mb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{{ g.key | t }} ({{ g.entries.length }})</h3>
                   <ul class="gap-x-6 sm:columns-2">
-                    @for (name of g.names; track $index) {
+                    @for (e of g.entries; track $index) {
                       <li
                         class="-mx-2 break-inside-avoid rounded-md px-2 py-0.5 data-own:bg-primary/10 data-own:font-medium"
-                        [attr.data-own]="isOwn(name) ? '' : null"
-                      >{{ name }}</li>
+                        [attr.data-own]="isOwn(e.name) ? '' : null"
+                      >
+                        {{ e.name }}
+                        @if (e.comment) {
+                          <span data-comment class="block text-xs font-normal break-words text-muted-foreground">{{ e.comment }}</span>
+                        }
+                      </li>
                     }
                   </ul>
                 </div>
@@ -175,6 +224,8 @@ export class EventDetailPage {
   private readonly current = computed(() => (this.detail.hasValue() ? this.detail.value() : undefined));
   protected readonly comment = linkedSignal(() => this.current()?.myRegistration?.comment ?? '');
   protected readonly busy = signal(false);
+  /** "Ich brauche einen Cart" before registering. */
+  protected readonly wantCart = signal(false);
   protected readonly registered = computed(() => (this.current()?.event.userState ?? 'none') !== 'none');
   protected readonly changed = computed(() => this.comment() !== (this.current()?.myRegistration?.comment ?? ''));
   /** The logged-in member's own entry is highlighted in the participant list. */
@@ -189,16 +240,18 @@ export class EventDetailPage {
       return [];
     }
     return [
-      { key: 'events.registered', names: d.participants.filter((p) => p.state === 'registered').map((p) => this.label(p)) },
-      { key: 'events.waitlist', names: d.participants.filter((p) => p.state === 'waitlist').map((p) => this.label(p)) },
-      { key: 'guests.title', names: d.guests.map((g) => `${g.firstName} ${g.lastName}`) },
+      // `comment` is only sent to admins and the "Kommentare lesen" role (null for everyone else)
+      { key: 'events.registered', entries: d.participants.filter((p) => p.state === 'registered').map((p) => this.entry(p)) },
+      { key: 'events.waitlist', entries: d.participants.filter((p) => p.state === 'waitlist').map((p) => this.entry(p)) },
+      { key: 'guests.title', entries: d.guests.map((g) => ({ name: `${g.firstName} ${g.lastName}`, comment: g.comment })) },
     ];
   });
   /** "Max Muster · HCP 12.4" when the flavour shows handicaps (the API sends null otherwise). */
-  private label(p: ParticipantDto): string {
-    return p.handicap === null ? p.name : `${p.name} · ${this.i18n.t('events.handicap_short')} ${p.handicap}`;
+  private entry(p: ParticipantDto): { name: string; comment: string | null } {
+    const name = p.handicap === null ? p.name : `${p.name} · ${this.i18n.t('events.handicap_short')} ${p.handicap}`;
+    return { name, comment: p.comment };
   }
-  protected readonly participantCount = computed(() => this.participantGroups().reduce((sum, g) => sum + g.names.length, 0));
+  protected readonly participantCount = computed(() => this.participantGroups().reduce((sum, g) => sum + g.entries.length, 0));
 
 
   protected formatDate(value: string): string {
@@ -210,7 +263,15 @@ export class EventDetailPage {
   }
 
   protected register(d: EventDetailDto): Promise<void> {
-    return this.run(() => this.flow.register(d.event.id, this.comment(), { available: d.event.available, isLocked: d.event.isLocked }));
+    const cart = this.wantCart() && d.event.carts !== null && d.event.cartsAvailable !== 0;
+    return this.run(() =>
+      this.flow.register(d.event.id, this.comment(), { available: d.event.available, isLocked: d.event.isLocked }, cart),
+    );
+  }
+
+  /** Take or give back a cart while the tournament is open. */
+  protected toggleCart(d: EventDetailDto): Promise<void> {
+    return this.run(() => eventsApi(this.api).setCart(d.event.id, { cart: !d.myRegistration?.cart }));
   }
 
   protected unregister(d: EventDetailDto): Promise<void> {

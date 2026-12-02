@@ -20,6 +20,9 @@ final class SocialRegistration
         public readonly ?int $menuId,
         public readonly ?string $menuName,
         public readonly string $timestamp,
+        /** Member who brought this guest (null for members and for guests registered on their own). */
+        public readonly ?int $guestOfUserId = null,
+        public readonly ?string $guestOfName = null,
     ) {
         $this->displayName = $userId !== null
             ? ($firstName !== null ? trim("$firstName $lastName") : '')

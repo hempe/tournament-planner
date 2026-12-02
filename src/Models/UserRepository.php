@@ -10,7 +10,7 @@ use mysqli;
 
 final class UserRepository
 {
-    private const COLUMNS = 'id, username, admin, male, rfeg, member_number, first_name, last_name, phone, handicap, prio';
+    private const COLUMNS = 'id, username, admin, male, rfeg, member_number, first_name, last_name, phone, handicap, prio, comment_reader';
     /** Flavour-specific fields (API name => column) written by updateExtra(). */
     private const EXTRA_COLUMNS = ['rfeg' => 'rfeg', 'memberNumber' => 'member_number', 'phone' => 'phone', 'handicap' => 'handicap', 'priority' => 'prio'];
 
@@ -28,6 +28,7 @@ final class UserRepository
             $row['phone'] ?? null,
             isset($row['handicap']) ? (float) $row['handicap'] : null,
             isset($row['prio']) ? (int) $row['prio'] : null,
+            (bool) ($row['comment_reader'] ?? false),
         );
     }
     public function __construct(private readonly mysqli $conn)
@@ -120,6 +121,18 @@ final class UserRepository
             throw new Exception("Prepare statement failed: " . $this->conn->error);
         }
         $stmt->bind_param("si", $hashedPassword, $userId);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    public function setCommentReader(int $userId, bool $commentReader): void
+    {
+        $value = $commentReader ? 1 : 0;
+        $stmt = $this->conn->prepare("UPDATE users SET comment_reader = ? WHERE id = ?");
+        if (!$stmt) {
+            throw new Exception("Prepare statement failed: " . $this->conn->error);
+        }
+        $stmt->bind_param("ii", $value, $userId);
         $stmt->execute();
         $stmt->close();
     }

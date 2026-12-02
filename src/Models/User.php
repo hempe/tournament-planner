@@ -20,6 +20,8 @@ final class User
         public readonly ?string $phone = null,
         public readonly ?float $handicap = null,
         public readonly ?int $priority = null,
+        /** Role "Kommentare lesen" (admins can read comments anyway). */
+        public readonly bool $commentReader = false,
     ) {
     }
 
@@ -37,6 +39,19 @@ final class User
     public static function admin(): bool
     {
         return (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1);
+    }
+
+    /**
+     * Whether the logged-in user may read other people's registration comments: admins and the
+     * "Kommentare lesen" role. Read from the database, so granting or revoking applies at once.
+     */
+    public static function canReadComments(): bool
+    {
+        if (self::admin()) {
+            return true;
+        }
+        $id = self::id();
+        return $id !== null && (\TP\Models\DB::$users->get((int) $id)?->commentReader ?? false);
     }
 
     public static function id(): ?int

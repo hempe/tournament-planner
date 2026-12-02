@@ -18,10 +18,10 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
   return {
     event: {
       id: 3, name: 'Cup', date: '2099-06-01', capacity: 10, joined: 1, waitlist: 0,
-      available: 5, isLocked: false, manuallyLocked: false, userState: 'registered', ...eventOver,
+      available: 5, isLocked: false, manuallyLocked: false, userState: 'registered', carts: null, cartsAvailable: null, description: null, ...eventOver,
     },
     description: null, priceMembers: null, priceGuests: null, registrationClose: null,
-    myRegistration: { state: 'registered', comment: '' }, participants: [], guests: [], socialEvent: null,
+    myRegistration: { state: 'registered', comment: '', cart: false }, participants: [], guests: [], socialEvent: null,
     ...over,
   };
 }
@@ -29,14 +29,14 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
 describe('RegistrationFlow', () => {
   let api: { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn>; patch: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
   let confirm: { ask: ReturnType<typeof vi.fn>; choose: ReturnType<typeof vi.fn> };
-  let notify: { success: ReturnType<typeof vi.fn> };
+  let notify: { success: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
   let navigate: ReturnType<typeof vi.fn>;
   let flow: RegistrationFlow;
 
   beforeEach(() => {
     api = { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
     confirm = { ask: vi.fn().mockResolvedValue(true), choose: vi.fn().mockResolvedValue(null) };
-    notify = { success: vi.fn() };
+    notify = { success: vi.fn(), info: vi.fn() };
     navigate = vi.fn().mockResolvedValue(true);
     TestBed.configureTestingModule({
       providers: [
@@ -83,13 +83,29 @@ describe('RegistrationFlow', () => {
       expect(api.post).not.toHaveBeenCalled();
     });
 
+    it('with a cart: sends it; if none was left the toast says so', async () => {
+      api.post.mockResolvedValue(detail());
+
+      await flow.register(3, '', undefined, true);
+
+      expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: '', cart: true }, undefined);
+      expect(notify.info).toHaveBeenCalledWith('events.registered_without_cart');
+      expect(notify.success).not.toHaveBeenCalled();
+
+      const withCart = detail();
+      withCart.myRegistration = { state: 'registered', comment: '', cart: true };
+      api.post.mockResolvedValue(withCart);
+      await flow.register(3, '', undefined, true);
+      expect(notify.success).toHaveBeenCalledWith('events.registration_success');
+    });
+
     it('registers with the comment, toasts and returns the fresh detail', async () => {
       const fresh = detail();
       api.post.mockResolvedValue(fresh);
 
       await expect(flow.register(3, 'hi')).resolves.toBe(fresh);
 
-      expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: 'hi' }, undefined);
+      expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: 'hi', cart: false }, undefined);
       expect(notify.success).toHaveBeenCalledWith('events.registration_success');
       expect(confirm.choose).not.toHaveBeenCalled();
     });

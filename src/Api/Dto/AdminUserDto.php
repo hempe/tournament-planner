@@ -17,6 +17,8 @@ final readonly class AdminUserDto
         public string $displayName,
         public bool $male,
         public bool $isAdmin,
+        /** Role "Kommentare lesen". */
+        public bool $commentReader,
         public ?string $rfeg,
         public ?string $memberNumber,
         public ?string $phone,
@@ -37,6 +39,7 @@ final readonly class AdminUserDto
             $u->displayName(),
             $u->male,
             $u->isAdmin,
+            $u->commentReader,
             // Fields the flavour doesn't use are never sent
             Flavor::hasUserField('rfeg') ? $u->rfeg : null,
             Flavor::hasUserField('memberNumber') ? $u->memberNumber : null,

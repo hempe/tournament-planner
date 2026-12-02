@@ -22,6 +22,10 @@ final class EventRepository extends BaseRepository
                 e.price_members,
                 e.price_guests,
                 e.registration_close,
+                e.carts,
+                (SELECT COUNT(*)
+                    FROM event_users
+                    WHERE cart = 1 AND eventId = e.id) AS cartsTaken,
                 (SELECT COUNT(*)
                     FROM event_users
                     WHERE state = 1 AND eventId = e.id) AS joined,
@@ -56,6 +60,8 @@ final class EventRepository extends BaseRepository
             $row['price_guests'] ?? null,
             $row['registration_close'] ?? null,
             (bool) ($row['manuallyLocked'] ?? false),
+            isset($row['carts']) ? (int) $row['carts'] : null,
+            (int) ($row['cartsTaken'] ?? 0),
         );
     }
 
@@ -154,6 +160,7 @@ final class EventRepository extends BaseRepository
                 r.comment,
                 r.timestamp,
                 r.state,
+                r.cart,
                 u.id AS user_id,
                 u.username,
                 u.first_name,
@@ -165,10 +172,10 @@ final class EventRepository extends BaseRepository
             FROM event_users AS r
             JOIN users AS u ON r.userId = u.id
             WHERE r.eventId = ?
-            ORDER BY r.state, " . (Flavor::waitlistByPriority()
-                // waitlist in promotion order (see promotionOrder())
-                ? "IF(r.state = 2, u.prio IS NULL, 0), IF(r.state = 2, u.prio, 0), IF(r.state = 2, r.timestamp, 0), "
-                : "") . "u.male DESC, u.last_name, u.first_name";
+            ORDER BY r.state, "
+            // Waitlist in promotion order (who moves up next, see promotionOrder()); registered alphabetically
+            . (Flavor::waitlistByPriority() ? "IF(r.state = 2, u.prio IS NULL, 0), IF(r.state = 2, u.prio, 0), " : "")
+            . "IF(r.state = 2, r.timestamp, 0), u.male DESC, u.last_name, u.first_name";
 
         return $this->fetchMappedRows(
             $query,
@@ -187,6 +194,7 @@ final class EventRepository extends BaseRepository
                     $row['rfeg'] ?? null,
                     $row['member_number'] ?? null,
                     $row['handicap'] === null ? null : (float) $row['handicap'],
+                    (bool) $row['cart'],
                 );
             }
         );
@@ -249,7 +257,11 @@ final class EventRepository extends BaseRepository
         );
     }
 
-    public function register(int $eventId, int $userId, string $comment): void
+    /**
+     * Registers (or re-registers) a member. With `$cart` they also take a cart if one is left;
+     * otherwise they are registered without one (check the registration afterwards).
+     */
+    public function register(int $eventId, int $userId, string $comment, bool $cart = false): void
     {
         $state = $this->fetchSingleValue(
             "SELECT IF(capacity > (SELECT count(*) FROM event_users WHERE state = 1 AND eventId = ?), 1, 2) as state FROM events WHERE id = ?",
@@ -264,6 +276,77 @@ final class EventRepository extends BaseRepository
         );
 
         $this->fix($eventId);
+        $this->setCart($eventId, $userId, $cart);
+    }
+
+    /**
+     * Sets the description of several tournaments in one statement (all or nothing).
+     *
+     * @param int[] $eventIds
+     */
+    public function setDescriptions(array $eventIds, ?string $description): void
+    {
+        if ($eventIds === []) {
+            return;
+        }
+        $placeholders = implode(',', array_fill(0, count($eventIds), '?'));
+        $this->executeUpdateQuery(
+            "UPDATE events SET description = ? WHERE id IN ($placeholders)",
+            's' . str_repeat('i', count($eventIds)),
+            [$description, ...$eventIds]
+        );
+    }
+
+    /**
+     * How many of these ids are tournaments.
+     *
+     * @param int[] $eventIds
+     */
+    public function countExisting(array $eventIds): int
+    {
+        if ($eventIds === []) {
+            return 0;
+        }
+        $placeholders = implode(',', array_fill(0, count($eventIds), '?'));
+        return (int) $this->fetchSingleValue(
+            "SELECT COUNT(*) FROM events WHERE id IN ($placeholders)",
+            str_repeat('i', count($eventIds)),
+            $eventIds
+        );
+    }
+
+    /** Cart limit of a tournament; null = it offers none. */
+    public function setCarts(int $eventId, ?int $carts): void
+    {
+        $this->executeUpdateQuery("UPDATE events SET carts = ? WHERE id = ?", "ii", [$carts, $eventId]);
+    }
+
+    /**
+     * Gives the member a cart or takes it back. Taking one only succeeds while one is left (and never
+     * when the tournament offers none); keeping the own cart always does. Returns whether the
+     * member holds a cart afterwards as asked.
+     */
+    public function setCart(int $eventId, int $userId, bool $cart): bool
+    {
+        if (!$cart) {
+            $this->executeUpdateQuery("UPDATE event_users SET cart = 0 WHERE eventId = ? AND userId = ?", "ii", [$eventId, $userId]);
+            return true;
+        }
+        // One statement, so two members cannot take the last cart at the same time
+        // (the derived table lets MariaDB count the table it updates)
+        $this->executeUpdateQuery(
+            "UPDATE event_users SET cart = 1
+             WHERE eventId = ? AND userId = ? AND cart = 0
+               AND (SELECT carts FROM events WHERE id = ?) >
+                   (SELECT n FROM (SELECT COUNT(*) AS n FROM event_users WHERE eventId = ? AND cart = 1) AS taken)",
+            "iiii",
+            [$eventId, $userId, $eventId, $eventId]
+        );
+        return (bool) $this->fetchSingleValue(
+            "SELECT cart FROM event_users WHERE eventId = ? AND userId = ?",
+            "ii",
+            [$eventId, $userId]
+        );
     }
 
     public function unregister(int $eventId, int $userId): void

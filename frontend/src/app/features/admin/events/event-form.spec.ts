@@ -56,6 +56,24 @@ describe('EventForm', () => {
     expect(el.textContent).toContain('Das Feld Max. Teilnehmer muss mindestens 1 sein.');
   });
 
+  it('the carts field is sent as a number, and empty as null', async () => {
+    const { type, submit, saved } = await render({ mode: 'create' });
+
+    type('name', 'Cup');
+    type('date', '2099-06-01');
+    type('capacity', '12');
+    type('carts', '10');
+    await submit();
+
+    expect(saved[0]).toMatchObject({ carts: 10 });
+  });
+
+  it('edit mode prefills the carts', async () => {
+    const { el } = await render({ mode: 'edit', initial: { name: 'Cup', capacity: 8, carts: 6 } });
+
+    expect(el.querySelector<HTMLInputElement>('#carts')!.value).toBe('6');
+  });
+
   it('create mode: emits the body with empty strings as null', async () => {
     const { type, submit, saved } = await render({ mode: 'create' });
 
@@ -65,7 +83,7 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null },
+      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null },
     ]);
   });
 
@@ -86,7 +104,7 @@ describe('EventForm', () => {
     expect(saved).toEqual([
       {
         name: 'Cup', date: '2099-06-01', capacity: 12, mixed: true, description: 'Text', priceMembers: 'CHF 50',
-        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00',
+        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00', carts: null,
       },
     ]);
   });
@@ -105,7 +123,7 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00' },
+      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null },
     ]);
   });
 

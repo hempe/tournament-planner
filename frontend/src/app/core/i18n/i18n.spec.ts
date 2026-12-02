@@ -67,6 +67,6 @@ describe('loadLocale', () => {
     const table = await loadLocale('de');
 
     expect(lookup(table, 'events.unregister')).toBe('Turnier abmelden');
-    expect(lookup(table, 'nav.logout')).toBe('Abmelden');
+    expect(lookup(table, 'nav.logout')).toBe('Logout');
   });
 });

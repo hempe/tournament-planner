@@ -19,6 +19,8 @@ export interface EventFormValue {
   priceGuests: string | null;
   /** 'YYYY-MM-DDTHH:MM[:SS]' */
   registrationClose: string | null;
+  /** Number of carts; null = the tournament offers none. */
+  carts?: number | null;
 }
 
 interface FormModel {
@@ -30,6 +32,7 @@ interface FormModel {
   priceMembers: string;
   priceGuests: string;
   registrationClose: string;
+  carts: number | null;
 }
 
 /** Presentational form shared by the create and administration pages. Emits `save` with the request body. */
@@ -54,6 +57,12 @@ interface FormModel {
         <label hlmLabel for="capacity">{{ 'events.max_participants' | t }} *</label>
         <input hlmInput id="capacity" type="number" inputmode="numeric" [formField]="eventForm.capacity" />
         <app-field-error field="capacity" label="events.max_participants" [error]="error()" [control]="eventForm.capacity()" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="carts">{{ 'events.carts' | t }}</label>
+        <input hlmInput id="carts" type="number" inputmode="numeric" class="sm:max-w-40" [formField]="eventForm.carts" />
+        <p class="text-xs text-muted-foreground">{{ 'events.carts_hint' | t }}</p>
+        <app-field-error field="carts" label="events.carts" [error]="error()" [control]="eventForm.carts()" />
       </div>
       @if (features.has('genderSplit')) {
         <label class="flex items-center gap-2 text-sm">
@@ -116,6 +125,7 @@ export class EventForm {
       priceMembers: i.priceMembers ?? '',
       priceGuests: i.priceGuests ?? '',
       registrationClose: i.registrationClose?.slice(0, 16) ?? '',
+      carts: i.carts ?? null,
     };
   });
 
@@ -124,6 +134,7 @@ export class EventForm {
     required(path.date, { when: () => this.mode() === 'create' });
     required(path.capacity);
     min(path.capacity, 1);
+    min(path.carts, 0);
   });
 
   protected async send(): Promise<void> {
@@ -138,6 +149,7 @@ export class EventForm {
         priceMembers: m.priceMembers || null,
         priceGuests: m.priceGuests || null,
         registrationClose: m.registrationClose || null,
+        carts: m.carts === null || Number.isNaN(Number(m.carts)) ? null : Number(m.carts),
       };
       this.save.emit(this.mode() === 'create' ? { ...body, date: m.date } : body);
       return undefined;

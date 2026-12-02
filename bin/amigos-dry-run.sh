@@ -18,14 +18,19 @@ for _ in $(seq 60); do
     sleep 1
 done
 
+# Registrations count each member once per tournament: the earliest row, which init.sql keeps when it removes
+# the old app's double registrations (reload / double click). The duplicates are reported separately.
+EARLIEST="NOT EXISTS (SELECT 1 FROM event_users x WHERE x.userId = e.userId AND x.eventId = e.eventId AND x.id < e.id)"
 counts() {
     "${SQL[@]}" -t -e "SELECT (SELECT COUNT(*) FROM users) users, (SELECT COUNT(*) FROM events) events,
-        (SELECT COUNT(*) FROM event_users) registrations, (SELECT COUNT(*) FROM event_users WHERE state = 2) waitlist"
+        (SELECT COUNT(*) FROM event_users e WHERE $EARLIEST) registrations,
+        (SELECT COUNT(*) FROM event_users e WHERE state = 2 AND $EARLIEST) waitlist"
 }
 
 "${SQL[@]}" < "$EXPORT"
 echo "Before:"; counts
 BEFORE="$(counts)"
+"${SQL[@]}" -t -e "SELECT COUNT(*) double_registrations_to_remove FROM event_users e WHERE NOT ($EARLIEST)"
 
 # init.sql without CREATE DATABASE / USE (we stay in amigoDb)
 sed -E '/^\s*(CREATE DATABASE|USE)\b/d' database/init.sql | "${SQL[@]}"

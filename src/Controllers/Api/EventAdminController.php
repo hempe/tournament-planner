@@ -9,7 +9,9 @@ use Exception;
 use TP\Api\Dto\AdminGuestDto;
 use TP\Api\Dto\AdminRegistrationDto;
 use TP\Api\Dto\ApiDate;
+use TP\Api\Dto\CartRequest;
 use TP\Api\Dto\BulkCreateRequest;
+use TP\Api\Dto\BulkDescriptionRequest;
 use TP\Api\Dto\BulkEventDto;
 use TP\Api\Dto\BulkPreviewDto;
 use TP\Api\Dto\BulkRequest;
@@ -43,6 +45,7 @@ use TP\Middleware\AdminMiddleware;
 use TP\Middleware\CsrfMiddleware;
 use TP\Models\DB;
 use TP\Models\User;
+use TP\Services\CartRules;
 use TP\Services\EventExport;
 use TP\Services\RecurringEvents;
 
@@ -66,6 +69,10 @@ final class EventAdminController
     public function create(Request $request): Response
     {
         $errors = $this->validateEvent($request, true);
+        [$carts, $cartError] = CartRules::limitFromRequest($request, 0);
+        if ($cartError !== null) {
+            $errors['carts'] = $cartError;
+        }
         if ($errors !== []) {
             return $this->invalid($errors);
         }
@@ -81,8 +88,33 @@ final class EventAdminController
             $this->nullable($request, 'priceGuests'),
             self::dateTime($request->getString('registrationClose')),
         );
+        DB::$events->setCarts($eventId, $carts);
 
         return Response::json($this->detail($eventId));
+    }
+
+    /** Admin tournament list: set the description of the selected tournaments at once. */
+    #[Feature('description')]
+    #[Put('/description')]
+    #[Body(BulkDescriptionRequest::class)]
+    #[Returns(EventSummaryDto::class, list: true)]
+    public function setDescriptions(Request $request): Response
+    {
+        $raw = $request->get('eventIds');
+        $numeric = is_array($raw) ? array_filter($raw, 'is_numeric') : [];
+        $ids = array_values(array_unique(array_map('intval', $numeric)));
+        if ($ids === [] || count($numeric) !== count($raw)) {
+            return $this->invalid(['eventIds' => ['key' => 'validation.required', 'params' => ['field' => 'eventIds']]]);
+        }
+        // All or nothing: one unknown id leaves every tournament unchanged
+        if (DB::$events->countExisting($ids) !== count($ids)) {
+            return $this->invalid(['eventIds' => ['key' => 'events.not_found']]);
+        }
+
+        $description = trim($request->getString('description'));
+        DB::$events->setDescriptions($ids, $description === '' ? null : $description);
+
+        return Response::json(array_map(EventSummaryDto::fromEvent(...), DB::$events->all()));
     }
 
     #[Get('/{id}/admin')]
@@ -99,6 +131,11 @@ final class EventAdminController
     {
         return $this->withEvent($params, function (int $id) use ($request) {
             $errors = $this->validateEvent($request, false);
+            $taken = DB::$events->get($id, (int) User::id())->cartsTaken;
+            [$carts, $cartError] = CartRules::limitFromRequest($request, $taken);
+            if ($cartError !== null) {
+                $errors['carts'] = $cartError;
+            }
             if ($errors !== []) {
                 return $this->invalid($errors);
             }
@@ -113,6 +150,7 @@ final class EventAdminController
                 $this->nullable($request, 'priceGuests'),
                 self::dateTime($request->getString('registrationClose')),
             );
+            DB::$events->setCarts($id, $carts);
 
             return Response::json($this->detail($id));
         });
@@ -172,7 +210,27 @@ final class EventAdminController
                 return Response::apiError('events.locked_message', HttpStatus::CONFLICT);
             }
 
-            DB::$events->register($id, $userId, $request->getString('comment'));
+            DB::$events->register($id, $userId, $request->getString('comment'), $request->getBool('cart'));
+
+            return Response::json($this->detail($id));
+        });
+    }
+
+    /** Admins give or take back a cart, also when locked (the limit still applies). */
+    #[Put('/{id}/registrations/{userId}/cart')]
+    #[Body(CartRequest::class)]
+    #[Returns(EventAdminDto::class)]
+    public function setCart(Request $request, array $params): Response
+    {
+        return $this->withEvent($params, function (int $id) use ($request, $params) {
+            $userId = (int) $params['userId'];
+            if (!$this->isRegistered($id, $userId)) {
+                return Response::apiError('auth.not_registered', HttpStatus::NOT_FOUND);
+            }
+            $error = CartRules::take(DB::$events->get($id, (int) User::id()), $userId, $request->getBool('cart'));
+            if ($error !== null) {
+                return $error;
+            }
 
             return Response::json($this->detail($id));
         });

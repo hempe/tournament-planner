@@ -97,9 +97,10 @@ Members act only on their own registration (`/registrations/me`).
 
 | Method | Path | Access | Body | Returns | Errors |
 |---|---|---|---|---|---|
-| GET | `/{id}` | user | – | `EventDetailDto` | 404 `events.not_found` |
-| POST | `/{id}/registrations` | user | `RegisterRequest` | `EventDetailDto` | 404, 409 `events.locked_message` |
+| GET | `/{id}` | user | – | `EventDetailDto` | 404 `events.not_found`; the waitlist comes in promotion order (who moves up next), registered members alphabetically; `comment` on participants and guests only for admins and the "Kommentare lesen" role (`users.comment_reader`), else null; `event.carts` / `event.cartsAvailable` (null when the tournament offers no carts), `myRegistration.cart` |
+| POST | `/{id}/registrations` | user | `RegisterRequest` | `EventDetailDto` | 404, 409 `events.locked_message`; `cart: true` takes a cart if one is left (waitlist too), else the member is registered without one (`myRegistration.cart` false) |
 | PATCH | `/{id}/registrations/me` | user | `CommentRequest` | `EventDetailDto` | 404, 404 `auth.not_registered`, 409 `events.locked_message` |
+| PUT | `/{id}/registrations/me/cart` | user | `CartRequest` | `EventDetailDto` | take (`cart: true`) or give back a cart while open; 404, 404 `auth.not_registered`; 409 `events.locked_message`, `events.no_carts` (none offered), `events.no_cart_left` |
 | DELETE | `/{id}/registrations/me` | user | – | `EventDetailDto` | 404, 409 `events.locked_message` |
 | GET | `/{id}/guest-info` | public | – | `PublicEventDto` | 404 `events.not_found` |
 | POST | `/{id}/guests` | public | `GuestRegistrationRequest` | `204` | 404; 409 `events.locked_message` (non-admins); 422 `validation.failed` + `fields` |
@@ -118,7 +119,10 @@ rejected on locked events unless the caller is an admin; email and handicap are 
 | GET | `/{id}` | user | – | `SocialEventDetailDto` | 404 `social_events.not_found` |
 | POST | `/{id}/registrations` | user | `SocialRegisterRequest` | `SocialEventDetailDto` | 404; 409 `social_events.locked_message`, `social_events.event_full`, `social_events.table_full`; 422 `validation.failed` with `fields.menuId` / `fields.tableId` = `social_events.invalid_menu` / `invalid_table` |
 | PATCH | `/{id}/registrations/me` | user | `SocialRegisterRequest` | `SocialEventDetailDto` | change own menu/table in place; 404, 404 `social_events.not_registered`; 409 `social_events.locked_message`, `social_events.table_full` (own current table never counts as full; no event-full check); 422 as for POST |
-| DELETE | `/{id}/registrations/me` | user | – | `SocialEventDetailDto` | 404; 409 `social_events.locked_message` |
+| DELETE | `/{id}/registrations/me` | user | – | `SocialEventDetailDto` | also removes the guests the member brought; 404; 409 `social_events.locked_message` |
+| POST | `/{id}/registrations/me/guests` | user, `guests` feature | `SocialMemberGuestRequest` | `SocialEventDetailDto` | registered member brings a guest (no email; linked via `guestOfUserId`, listed in `myGuests`); 404, 404 `social_events.not_registered`; 409 `locked_message`, `event_full`, `table_full`; 422 names / menu / table |
+| PATCH | `/{id}/registrations/me/guests/{registrationId}` | user, `guests` feature | `SocialRegisterRequest` | `SocialEventDetailDto` | change menu/table of an own guest (rules as for `PATCH /registrations/me`); 404 for other people's registrations; 409 `locked_message`, `table_full`; 422 |
+| DELETE | `/{id}/registrations/me/guests/{registrationId}` | user, `guests` feature | – | `SocialEventDetailDto` | remove one of the own guests; 404 for other people's registrations; 409 `locked_message` |
 | GET | `/{id}/guest-info` | public | – | `SocialGuestInfoDto` | 404 `social_events.not_found` |
 | POST | `/{id}/guests` | public | `SocialGuestRequest` | `204` | 404; 409 locked (non-admins), full event, full table; 422 validation / invalid menu / invalid table |
 
@@ -144,12 +148,14 @@ generator skips it; the UI links to the URL directly.
 | Route | Body | Returns | Notes / errors |
 |---|---|---|---|
 | `GET /` | – | `EventSummaryDto[]` | all events by date |
-| `POST /` | `EventRequest` | `EventAdminDto` | 422 (name, date, capacity >= 1) |
+| `POST /` | `EventRequest` | `EventAdminDto` | 422 (name, date, capacity >= 1, `carts` empty or a whole number >= 0) |
+| `PUT /description` | `BulkDescriptionRequest` | `EventSummaryDto[]` | `description` feature; sets the description of all `eventIds` in one statement (empty = remove); 422 `fields.eventIds` when empty or when one id is unknown (then nothing changes); returns the whole list |
 | `GET /{id}/admin` | – | `EventAdminDto` | 404 `events.not_found` |
 | `PUT /{id}` | `EventUpdateRequest` | `EventAdminDto` | 404; 422; the date is not editable |
 | `DELETE /{id}` | – | 204 | 404 |
 | `PUT /{id}/lock`, `DELETE /{id}/lock` | – | `EventAdminDto` | lock / unlock |
-| `GET /{id}/export` | – | CSV (`#[RawResponse]`) | CSV file download |
+| `PUT /{id}/registrations/{userId}/cart` | `CartRequest` | `EventAdminDto` | admin gives or takes back a cart, also when locked; the limit still applies (409 `events.no_cart_left`, `events.no_carts`); 404 `auth.not_registered` |
+| `GET /{id}/export` | – | CSV (`#[RawResponse]`) | CSV file download: name, gender, guest, member number, RFEG, timestamp, comment, and "Cart" (Ja/Nein) when the tournament offers carts; cells starting with `=`, `+`, `-`, `@` get a leading `'` so spreadsheets don't run them as formulas |
 | `POST /{id}/registrations/{userId}` | `RegisterRequest` | `EventAdminDto` | 404 event / `users.not_found`; 409 `events.locked_message` |
 | `PATCH /{id}/registrations/{userId}` | `CommentRequest` | `EventAdminDto` | 404 `auth.not_registered`; 409 locked |
 | `DELETE /{id}/registrations/{userId}` | – | `EventAdminDto` | 409 locked; promotes from the waitlist |
@@ -164,11 +170,13 @@ generator skips it; the UI links to the URL directly.
 | Route | Body | Returns | Notes / errors |
 |---|---|---|---|
 | `POST /` | `SocialEventRequest` | `SocialEventAdminDto` | name and date required; 422; `tournamentId` optional |
-| `GET /{id}/admin` | – | `SocialEventAdminDto` | 404 `social_events.not_found`; `menus` / `tables` are the comma-separated edit strings |
+| `GET /{id}/admin` | – | `SocialEventAdminDto` | 404 `social_events.not_found`; `menus` / `tables` are the comma-separated edit strings; `availableUsers` = members not yet registered |
 | `PUT /{id}` | `SocialEventRequest` | `SocialEventAdminDto` | `tournamentId` ignored; 409 with `params` for `social_events.menu_in_use`, `table_in_use`, `table_capacity_too_low` |
 | `DELETE /{id}` | – | 204 | 404 |
 | `PUT /{id}/lock`, `DELETE /{id}/lock` | – | `SocialEventAdminDto` | lock / unlock |
-| `DELETE /{id}/registrations/{registrationId}` | – | `SocialEventAdminDto` | 404 when the registration belongs to another social event |
+| `POST /{id}/registrations/{userId}` | `SocialRegisterRequest` | `SocialEventAdminDto` | register a member, also when locked; 404 `users.not_found`; 409 `social_events.already_registered`, `event_full`, `table_full`; 422 menu required / invalid menu / invalid table |
+| `PATCH /{id}/registrations/{registrationId}` | `SocialRegisterRequest` | `SocialEventAdminDto` | change menu/table of a member or guest registration, also when locked; own current table never counts as full, no event-full check; 404 when the registration belongs to another social event; 409 `table_full`; 422 as above |
+| `DELETE /{id}/registrations/{registrationId}` | – | `SocialEventAdminDto` | removing a member also removes the guests they brought (`guestOf` on each registration names the member); 404 when the registration belongs to another social event |
 
 ### Users (`/api/users`)
 
@@ -179,6 +187,7 @@ generator skips it; the UI links to the URL directly.
 | `GET /{id}` | – | `AdminUserDto` | 404 `users.not_found` |
 | `PUT /{id}` | `UserUpdateRequest` | `AdminUserDto` | empty/missing `password` keeps the old one; 422 as above (own username is fine) |
 | `PUT /{id}/admin`, `DELETE /{id}/admin` | – | `AdminUserDto` | grant / revoke admin |
+| `PUT /{id}/comment-reader`, `DELETE /{id}/comment-reader` | – | `AdminUserDto` | grant / revoke the role "Kommentare lesen" (`commentReader`); checked in the database on every request, so it applies without a new login |
 | `DELETE /{id}` | – | 204 | 409 `errors.forbidden` when an admin deletes themselves |
 
 Optional fields per flavour (`flavor.json` → `features.userFields`): `rfeg`, `memberNumber` (El Faro), `phone`,

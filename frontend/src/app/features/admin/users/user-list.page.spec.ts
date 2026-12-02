@@ -9,7 +9,7 @@ import { UserListPage } from './user-list.page';
 import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../../core/flavor/testing';
 
 function user(id: number, username: string, over: Partial<AdminUserDto> = {}): AdminUserDto {
-  return { id, username, firstName: 'Vor', lastName: `Name${id}`, displayName: `Vor Name${id}`, male: true, isAdmin: false, rfeg: null, memberNumber: null, phone: null, handicap: null, priority: null, nameConflict: false, ...over };
+  return { id, username, firstName: 'Vor', lastName: `Name${id}`, displayName: `Vor Name${id}`, male: true, isAdmin: false, commentReader: false, rfeg: null, memberNumber: null, phone: null, handicap: null, priority: null, nameConflict: false, ...over };
 }
 
 describe('UserListPage', () => {
@@ -33,6 +33,8 @@ describe('UserListPage', () => {
         give_admin_rights: 'Admin-Rechte geben', remove_admin_rights: 'Admin-Rechte entziehen',
         search: 'Benutzer suchen', no_users_found: 'Keine Benutzer gefunden.',
         give_admin_rights_confirm: ':username Admin rechte geben?', remove_admin_rights_confirm: ':username Admin rechte entnehmen?',
+        comment_reader: 'Kommentare lesen', give_comment_reader: 'Darf Kommentare lesen', remove_comment_reader: 'Kommentare lesen entziehen',
+        give_comment_reader_confirm: ':username darf Kommentare lesen?', remove_comment_reader_confirm: ':username Kommentare entziehen?',
         delete_confirm: ':username definitiv löschen?', first_name: 'Vorname', last_name: 'Nachname',
       },
     });
@@ -97,6 +99,22 @@ describe('UserListPage', () => {
     expect(api.put).toHaveBeenCalledWith('/users/2/admin', undefined, undefined);
     expect(row('bert').querySelector('[data-admin-badge]')).not.toBeNull();
     expect(buttonIn(row('bert'), 'Admin-Rechte entziehen')).toBeDefined();
+  });
+
+  it('grants and revokes the "Kommentare lesen" role; admins have no toggle', async () => {
+    const { row, buttonIn, click } = await render();
+    expect(buttonIn(row('anna'), 'Darf Kommentare lesen')).toBeUndefined();
+
+    api.put.mockResolvedValue(user(2, 'bert', { commentReader: true }));
+    await click(buttonIn(row('bert'), 'Darf Kommentare lesen')!);
+    expect(confirm.ask).toHaveBeenCalledWith('Vor Name2 darf Kommentare lesen?');
+    expect(api.put).toHaveBeenCalledWith('/users/2/comment-reader', undefined, undefined);
+    expect(row('bert').querySelector('[data-comment-reader-badge]')?.textContent).toContain('Kommentare lesen');
+
+    api.delete.mockResolvedValue(user(2, 'bert'));
+    await click(buttonIn(row('bert'), 'Kommentare lesen entziehen')!);
+    expect(api.delete).toHaveBeenCalledWith('/users/2/comment-reader', undefined);
+    expect(row('bert').querySelector('[data-comment-reader-badge]')).toBeNull();
   });
 
   it('revokes admin rights after confirming', async () => {

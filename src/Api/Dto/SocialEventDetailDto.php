@@ -16,6 +16,8 @@ final readonly class SocialEventDetailDto
         #[ArrayOf(TableDto::class)] public array $tables,
         public ?SocialRegistrationDto $myRegistration,
         #[ArrayOf(SocialParticipantDto::class)] public array $participants,
+        /** Guests the logged-in member brought. */
+        #[ArrayOf(SocialGuestDto::class)] public array $myGuests,
     ) {
     }
 }

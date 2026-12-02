@@ -12,6 +12,7 @@ final readonly class SocialEventAdminDto
      * @param MenuDto[] $menuOptions
      * @param TableDto[] $tableOptions
      * @param AdminSocialRegistrationDto[] $registrations
+     * @param UserOptionDto[] $availableUsers members not yet registered
      */
     public function __construct(
         public SocialEventSummaryDto $event,
@@ -22,6 +23,7 @@ final readonly class SocialEventAdminDto
         #[ArrayOf(MenuDto::class)] public array $menuOptions,
         #[ArrayOf(TableDto::class)] public array $tableOptions,
         #[ArrayOf(AdminSocialRegistrationDto::class)] public array $registrations,
+        #[ArrayOf(UserOptionDto::class)] public array $availableUsers,
     ) {
     }
 }

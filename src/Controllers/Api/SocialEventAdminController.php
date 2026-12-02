@@ -9,13 +9,16 @@ use TP\Api\Dto\ApiDate;
 use TP\Api\Dto\MenuDto;
 use TP\Api\Dto\SocialEventAdminDto;
 use TP\Api\Dto\SocialEventRequest;
+use TP\Api\Dto\SocialRegisterRequest;
 use TP\Api\Dto\SocialEventSummaryDto;
 use TP\Api\Dto\TableDto;
+use TP\Api\Dto\UserOptionDto;
 use TP\Core\Attributes\Body;
 use TP\Core\Attributes\Delete;
 use TP\Core\Attributes\Feature;
 use TP\Core\Attributes\Get;
 use TP\Core\Attributes\Middleware;
+use TP\Core\Attributes\Patch;
 use TP\Core\Attributes\Post;
 use TP\Core\Attributes\Put;
 use TP\Core\Attributes\Returns;
@@ -28,7 +31,9 @@ use TP\Core\ValidationRule;
 use TP\Middleware\AdminMiddleware;
 use TP\Middleware\CsrfMiddleware;
 use TP\Models\DB;
+use TP\Models\SocialRegistration;
 use TP\Models\User;
+use TP\Services\SocialChoice;
 
 #[Feature('socialEvents')]
 #[RoutePrefix('/api/social-events')]
@@ -129,24 +134,80 @@ final class SocialEventAdminController
         });
     }
 
+    /** Admins register any member, also on a locked event (capacity and table rules still apply). */
+    #[Post('/{id}/registrations/{userId}')]
+    #[Body(SocialRegisterRequest::class)]
+    #[Returns(SocialEventAdminDto::class)]
+    public function registerMember(Request $request, array $params): Response
+    {
+        return $this->withSocialEvent($params, function (int $id) use ($request, $params) {
+            $userId = (int) $params['userId'];
+            if (DB::$users->get($userId) === null) {
+                return Response::apiError('users.not_found', HttpStatus::NOT_FOUND);
+            }
+            if (DB::$socialEvents->getUserRegistration($id, $userId) !== null) {
+                return Response::apiError('social_events.already_registered', HttpStatus::CONFLICT);
+            }
+
+            $choice = SocialChoice::fromRequest($request, $id);
+            if ($choice instanceof Response) {
+                return $choice;
+            }
+
+            DB::$socialEvents->register($id, $userId, $choice->menuId, $choice->tableId);
+
+            return Response::json($this->detail($id));
+        });
+    }
+
+    /** Admins change menu and table of any registration (member or guest), also on a locked event. */
+    #[Patch('/{id}/registrations/{registrationId}')]
+    #[Body(SocialRegisterRequest::class)]
+    #[Returns(SocialEventAdminDto::class)]
+    public function changeRegistration(Request $request, array $params): Response
+    {
+        return $this->withSocialEvent($params, function (int $id) use ($request, $params) {
+            $registration = $this->registration($id, (int) $params['registrationId']);
+            if ($registration === null) {
+                return Response::apiError('social_events.not_found', HttpStatus::NOT_FOUND);
+            }
+
+            $choice = SocialChoice::fromRequest($request, $id, newPerson: false, currentTableId: $registration->tableId);
+            if ($choice instanceof Response) {
+                return $choice;
+            }
+
+            DB::$socialEvents->updateRegistration($registration->id, $choice->menuId, $choice->tableId);
+
+            return Response::json($this->detail($id));
+        });
+    }
+
     #[Delete('/{id}/registrations/{registrationId}')]
     #[Returns(SocialEventAdminDto::class)]
     public function deleteRegistration(Request $request, array $params): Response
     {
         return $this->withSocialEvent($params, function (int $id) use ($params) {
-            $registrationId = (int) $params['registrationId'];
-            $belongs = array_filter(
-                DB::$socialEvents->registrations($id),
-                fn($r) => $r->id === $registrationId
-            ) !== [];
-            if (!$belongs) {
+            $registration = $this->registration($id, (int) $params['registrationId']);
+            if ($registration === null) {
                 return Response::apiError('social_events.not_found', HttpStatus::NOT_FOUND);
             }
 
-            DB::$socialEvents->deleteRegistration($registrationId);
+            DB::$socialEvents->deleteRegistration($registration->id);
 
             return Response::json($this->detail($id));
         });
+    }
+
+    /** The registration with this id, if it belongs to this social event. */
+    private function registration(int $socialEventId, int $registrationId): ?SocialRegistration
+    {
+        foreach (DB::$socialEvents->registrations($socialEventId) as $registration) {
+            if ($registration->id === $registrationId) {
+                return $registration;
+            }
+        }
+        return null;
     }
 
     /** Run `$action($id)` if the social event exists, else 404. */
@@ -191,6 +252,7 @@ final class SocialEventAdminController
             array_map(MenuDto::fromMenu(...), DB::$socialEvents->menus($id)),
             array_map(TableDto::fromTable(...), DB::$socialEvents->tables($id)),
             array_map(AdminSocialRegistrationDto::fromRegistration(...), DB::$socialEvents->registrations($id)),
+            array_map(UserOptionDto::fromUser(...), DB::$socialEvents->availableUsers($id)),
         );
     }
 }

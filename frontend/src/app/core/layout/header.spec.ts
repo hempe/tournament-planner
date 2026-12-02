@@ -27,8 +27,8 @@ describe('Header', () => {
     });
     TestBed.inject(I18n).use('de', {
       app: { name: 'GOLF EL FARO', club_name_line1: 'CLUB DEPORTIVO DE GOLF', club_name_line2: 'EL FARO DE MASPALOMAS' },
-      nav: { home: 'Startseite', events: 'Anlässe', users: 'Benutzer', logout: 'Abmelden' },
-      auth: { login: 'Mitglieder Anmeldung', logout_success: 'Erfolgreich abgemeldet' },
+      nav: { home: 'Startseite', events: 'Anlässe', users: 'Benutzer', logout: 'Logout' },
+      auth: { login: 'Mitglieder Anmeldung', logout_success: 'Erfolgreich ausgeloggt' },
     });
   });
 
@@ -53,7 +53,13 @@ describe('Header', () => {
     const text = fixture.nativeElement.textContent as string;
 
     expect(text).toContain('Mitglieder Anmeldung');
-    expect(text).not.toContain('Abmelden');
+    expect(text).not.toContain('Logout');
+    // Large, solid button for older members (not a small text link)
+    const login = fixture.nativeElement.querySelector('a[data-login]') as HTMLAnchorElement;
+    expect(login.getAttribute('href')).toBe('/login');
+    expect(login.className).toContain('font-semibold');
+    expect(login.className).toContain('bg-primary-foreground');
+    expect(login.closest('div')?.className).toContain('text-lg');
     expect(text).not.toContain('Anlässe');
   });
 
@@ -64,7 +70,7 @@ describe('Header', () => {
     const text = fixture.nativeElement.textContent as string;
 
     expect(text).toContain('Jane Doe');
-    expect(text).toContain('Abmelden');
+    expect(text).toContain('Logout');
     expect(text).not.toContain('Startseite');
     expect(text).not.toContain('Anlässe');
     expect(text).not.toContain('Benutzer');
@@ -88,7 +94,7 @@ describe('Header', () => {
     await fixture.whenStable();
 
     const logout = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-      .find((b) => b.textContent?.trim() === 'Abmelden')!;
+      .find((b) => b.textContent?.trim() === 'Logout')!;
     logout.click();
     await fixture.whenStable();
 

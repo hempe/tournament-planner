@@ -78,6 +78,36 @@ body; the pages own the API call. A 422 is shown under the matching input (`app-
 administration pages write the DTO returned by each mutation back into their `resource`, but re-seed the edit
 form only on load and after its own save, so unsaved edits survive other actions (lock, registrations, …).
 
+"Mitglied hinzufügen" on the tournament and social-event admin pages is `app-member-picker`
+(`features/admin/member-picker/`): search the `availableUsers`, pick one, and the page's own controls
+(comment, or menu/table) are projected next to the picked member. On the social-event admin page
+`app-social-choice-fields` renders the menu/table selects for adding a member and for changing any
+registration's menu/table inline (pencil button per participant); members change their own registration with
+"Ändern" on the social-event detail page.
+There, registered members also bring guests ("Gast hinzufügen": names, menu, table; `guests` feature, unlocked
+events with free seats). Their guests are listed under "Deine Gäste" with change (menu/table, inline) and remove buttons, and the unregister
+dialog names the guests that leave with the member.
+
+On the tournament page the participant list shows each comment under the name when the API sends one (admins
+and the "Kommentare lesen" role); the user list toggles that role next to the admin shield (hidden for admins).
+
+Carts: when a tournament has a cart limit (`event.carts`), the tournament page shows "x von y frei", a "Ich brauche
+ein Cart" checkbox before registering (disabled when none are left) and a reserve/return button under "Deine
+Anmeldung" while open; the admin page has a cart toggle per registration and a cart checkbox for "Mitglied
+hinzufügen". The tournament form has the optional "Carts" field (empty = none offered).
+
+Icons: Lucide (outline) everywhere, except the status icons on the calendar cards (registered, waitlist, locked) and
+the lock in the admin tournament list, which use filled Phosphor icons (`@ng-icons/phosphor-icons/fill`); the
+register action on the cards stays outline.
+
+Admin tournament list (`description` feature): checkboxes per row and "select all" per list; with a selection a
+bar offers "Beschreibung ändern". The inline panel starts with the description of the first selected tournament (by
+date); tournaments whose current description differs are listed as a warning and named again in the confirmation.
+
+Header: the green top bar is deliberately large (56/64 px, 18 px text) because most members are 60+; logged out it
+shows "Mitglieder Anmeldung" as a solid button in the inverse theme colours (`bg-primary-foreground text-primary`),
+logged in the name and an outlined logout button.
+
 ## Rules
 
 - **No RxJS, no HttpClient** in app code (lint error). Use signals, `computed()`, `resource()` and Promises.

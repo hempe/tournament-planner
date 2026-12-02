@@ -28,6 +28,7 @@
     "@fontsource/hind-guntur": "^5.3.0",
     "@ng-icons/core": "^32.2.0",
     "@ng-icons/lucide": "^32.2.0",
+    "@ng-icons/phosphor-icons": "^32.5.0",
     "@spartan-ng/brain": "1.10.0",
     "class-variance-authority": "^0.7.0",
     "cn": "^0.5.2",

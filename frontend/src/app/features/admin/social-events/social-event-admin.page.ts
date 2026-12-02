@@ -2,12 +2,19 @@ import { LoadError } from '../../../shared/ui/load-error';
 import { Component, ErrorHandler, computed, inject, input, resource, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideUserMinus } from '@ng-icons/lucide';
+import { lucidePencil, lucidePlus, lucideUserMinus, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { HlmSpinner } from '@ui/spinner';
 import { ApiClient, ApiError } from '../../../core/api/api-client';
-import { AdminSocialRegistrationDto, SocialEventAdminDto, SocialEventRequest, socialEventAdminApi } from '../../../core/api/generated';
+import {
+  AdminSocialRegistrationDto,
+  SocialEventAdminDto,
+  SocialEventRequest,
+  SocialRegisterRequest,
+  UserOptionDto,
+  socialEventAdminApi,
+} from '../../../core/api/generated';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
 import { Notify } from '../../../core/feedback/notify';
 import { formatDate } from '../../../core/format/dates';
@@ -16,12 +23,29 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { BackLink } from '../../../shared/ui/back-link';
 import { Badge } from '../../../shared/ui/badge';
 import { Page, PageHeader } from '../../../shared/ui/page';
+import { MemberPicker } from '../member-picker/member-picker';
+import { SocialChoiceFields } from '../../social-events/social-choice-fields';
 import { SocialEventForm } from './social-event-form';
 
 @Component({
   selector: 'app-social-event-admin-page',
-  imports: [LoadError, RouterLink, NgIcon, HlmButtonImports, HlmCardImports, HlmSpinner, TranslatePipe, SocialEventForm, BackLink, Badge, Page, PageHeader],
-  providers: [provideIcons({ lucidePlus, lucideUserMinus })],
+  imports: [
+    LoadError,
+    RouterLink,
+    NgIcon,
+    HlmButtonImports,
+    HlmCardImports,
+    HlmSpinner,
+    TranslatePipe,
+    SocialEventForm,
+    SocialChoiceFields,
+    MemberPicker,
+    BackLink,
+    Badge,
+    Page,
+    PageHeader,
+  ],
+  providers: [provideIcons({ lucidePencil, lucidePlus, lucideUserMinus, lucideX })],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
@@ -73,11 +97,50 @@ import { SocialEventForm } from './social-event-form';
                         @if (r.isGuest) {
                           <span appBadge variant="outline">{{ 'guests.guest' | t }}</span>
                         }
+                        @if (r.guestOf) {
+                          <span data-guest-of class="text-xs text-muted-foreground">{{ 'social_events.guest_of' | t: { name: r.guestOf } }}</span>
+                        }
                       </div>
-                      <span class="text-sm text-muted-foreground">
-                        {{ r.tableNumber === null ? ('social_events.libero' | t) : ('social_events.table_number' | t: { number: r.tableNumber }) }}@if (r.menuName) { · {{ r.menuName }} }
-                      </span>
+                      @if (editing() === r.id) {
+                        <div data-edit-choice class="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
+                          <app-social-choice-fields
+                            idPrefix="edit"
+                            [menus]="d.menuOptions"
+                            [tables]="d.tableOptions"
+                            [ownTableId]="r.tableId"
+                            [(menuId)]="editMenuId"
+                            [(tableId)]="editTableId"
+                          />
+                          <div class="flex items-center gap-1">
+                            <button hlmBtn size="sm" type="button" [disabled]="busy() || !choiceComplete(d, editMenuId())" (click)="saveChoice(d, r)">
+                              {{ 'social_events.save' | t }}
+                            </button>
+                            <button hlmBtn variant="ghost" size="icon-sm" type="button" [attr.aria-label]="'actions.cancel' | t" (click)="editing.set(null)">
+                              <ng-icon name="lucideX" />
+                            </button>
+                          </div>
+                        </div>
+                      } @else {
+                        <span class="text-sm text-muted-foreground">
+                          {{ r.tableNumber === null ? ('social_events.libero' | t) : ('social_events.table_number' | t: { number: r.tableNumber }) }}@if (r.menuName) { · {{ r.menuName }} }
+                        </span>
+                      }
                     </div>
+                    @if (editing() !== r.id) {
+                      <button
+                        hlmBtn
+                        variant="ghost"
+                        size="icon-sm"
+                        type="button"
+                        class="shrink-0"
+                        [attr.aria-label]="'social_events.change' | t"
+                        [attr.title]="'social_events.change' | t"
+                        [disabled]="busy()"
+                        (click)="startEditing(r)"
+                      >
+                        <ng-icon name="lucidePencil" />
+                      </button>
+                    }
                     <button
                       hlmBtn
                       variant="ghost"
@@ -95,6 +158,24 @@ import { SocialEventForm } from './social-event-form';
                 }
               </ul>
             }
+          </div>
+        </section>
+
+        <section hlmCard data-add-member>
+          <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.add_member' | t }}</h2></div>
+          <div hlmCardContent>
+            <app-member-picker [users]="d.availableUsers" [(selected)]="selected">
+              <app-social-choice-fields
+                idPrefix="add"
+                [menus]="d.menuOptions"
+                [tables]="d.tableOptions"
+                [(menuId)]="addMenuId"
+                [(tableId)]="addTableId"
+              />
+              <button hlmBtn type="button" [disabled]="busy() || !choiceComplete(d, addMenuId())" (click)="registerMember(d, selected()!)">
+                {{ 'social_events.register' | t }}
+              </button>
+            </app-member-picker>
           </div>
         </section>
       </div>
@@ -124,6 +205,16 @@ export class SocialEventAdminPage {
   });
 
   protected readonly busy = signal(false);
+
+  /** "Mitglied hinzufügen": the picked member and their menu/table ('' = none). */
+  protected readonly selected = signal<UserOptionDto | null>(null);
+  protected readonly addMenuId = signal('');
+  protected readonly addTableId = signal('');
+
+  /** Registration whose menu/table is being changed, and the draft choice. */
+  protected readonly editing = signal<number | null>(null);
+  protected readonly editMenuId = signal('');
+  protected readonly editTableId = signal('');
   protected readonly formError = signal<ApiError | null>(null);
 
   /** Bumped after the form's own save so the form is re-seeded only then (and on load), never by other actions. */
@@ -196,8 +287,52 @@ export class SocialEventAdminPage {
     }
   }
 
+  /** A menu must be chosen when the event has menus. */
+  protected choiceComplete(d: SocialEventAdminDto, menuId: string): boolean {
+    return d.menuOptions.length === 0 || menuId !== '';
+  }
+
+  protected async registerMember(d: SocialEventAdminDto, user: UserOptionDto): Promise<void> {
+    if (!(await this.confirm.ask(this.i18n.t('auth.register_user', { username: user.displayName })))) {
+      return;
+    }
+    await this.run(async () => {
+      const fresh = await socialEventAdminApi(this.api).registerMember(d.event.id, user.id, this.body(this.addMenuId(), this.addTableId()));
+      this.selected.set(null);
+      this.addMenuId.set('');
+      this.addTableId.set('');
+      this.notify.success('events.registration_success');
+      return fresh;
+    });
+  }
+
+  protected startEditing(r: AdminSocialRegistrationDto): void {
+    this.editMenuId.set(r.menuId === null ? '' : String(r.menuId));
+    this.editTableId.set(r.tableId === null ? '' : String(r.tableId));
+    this.editing.set(r.id);
+  }
+
+  protected async saveChoice(d: SocialEventAdminDto, r: AdminSocialRegistrationDto): Promise<void> {
+    await this.run(async () => {
+      const fresh = await socialEventAdminApi(this.api).changeRegistration(d.event.id, r.id, this.body(this.editMenuId(), this.editTableId()));
+      this.editing.set(null);
+      this.notify.success('events.update_success');
+      return fresh;
+    });
+  }
+
+  private body(menuId: string, tableId: string): SocialRegisterRequest {
+    return { menuId: menuId === '' ? null : Number(menuId), tableId: tableId === '' ? null : Number(tableId) };
+  }
+
   protected async removeRegistration(d: SocialEventAdminDto, r: AdminSocialRegistrationDto): Promise<void> {
-    if (!(await this.confirm.ask(this.i18n.t('events.unregister_user_confirm', { name: r.name }), { danger: true }))) {
+    // A member's guests leave with them (the server removes them too), so the dialog names them.
+    const guests = r.isGuest ? [] : d.registrations.filter((g) => g.guestOf === r.name).map((g) => g.name);
+    const message =
+      guests.length > 0
+        ? this.i18n.t('social_events.remove_with_guests_confirm', { name: r.name, names: guests.join(', ') })
+        : this.i18n.t('events.unregister_user_confirm', { name: r.name });
+    if (!(await this.confirm.ask(message, { danger: true }))) {
       return;
     }
     await this.run(async () => {

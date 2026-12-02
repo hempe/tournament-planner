@@ -44,7 +44,7 @@ menus and tables, no waitlist).
 - **Middleware** — `AuthMiddleware` (401 for anonymous), `AdminMiddleware` (403), `CsrfMiddleware` (every API controller).
 - **Errors** — API errors are `{ "error": "<i18n key>", "fields": {...}, "params": {...} }`; the frontend translates the keys.
 - **Database** — repositories behind `src/Models/DB.php` (`DB::$events`, `DB::$users`, `DB::$guests`, `DB::$socialEvents`).
-  Session-based auth (`User::loggedIn()`, `User::admin()`).
+  Session-based auth (`User::loggedIn()`, `User::admin()`; role "Kommentare lesen" via `User::canReadComments()`).
 - **i18n** — `frontend/src/i18n/{de,en,es}.json`, read by the frontend and by PHP (copied to `resources/i18n/` in `dist/`).
   All user-facing text goes through a key; never hardcode German in code or templates. Keys are checked by `npm run check:i18n`.
 - **Build/deploy** — `build.sh` builds into a version folder `app/<version>/` and splits the output into two manual
@@ -71,7 +71,7 @@ Every change is tested, no exceptions:
 - Cross-cutting, routing, `.htaccess`, build or deploy changes also need `npm run e2e` (and an E2E spec when behavior is new).
 - All tests must pass; pre-existing failures are acceptable, new ones are not.
 - Never run PHPUnit in parallel (shared test DB `TP_test`) — also not alongside `npm run e2e`.
-- Current counts: 467 PHPUnit tests, 310 Vitest tests, 72 Playwright tests (62 El Faro on desktop + iPhone 13, 10 Amigos on desktop + dark-mode iPhone 13). PHP coverage must stay >= 85 %.
+- Current counts: 518 PHPUnit tests, 349 Vitest tests, 80 Playwright tests (70 El Faro on desktop + iPhone 13, 10 Amigos on desktop + dark-mode iPhone 13). PHP coverage must stay >= 85 %.
 - Test DB: `TP_test`, admin seeded as `admin` / `Admin123!`. `IntegrationTestCase::request()` resets `$_GET`/`$_POST` on every call.
   Details: [docs/TESTING.md](docs/TESTING.md).
 

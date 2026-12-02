@@ -7,8 +7,10 @@ namespace TP\Controllers\Api;
 use TP\Api\Dto\MenuDto;
 use TP\Api\Dto\SocialEventDetailDto;
 use TP\Api\Dto\SocialEventSummaryDto;
+use TP\Api\Dto\SocialGuestDto;
 use TP\Api\Dto\SocialGuestInfoDto;
 use TP\Api\Dto\SocialGuestRequest;
+use TP\Api\Dto\SocialMemberGuestRequest;
 use TP\Api\Dto\SocialParticipantDto;
 use TP\Api\Dto\SocialRegisterRequest;
 use TP\Api\Dto\SocialRegistrationDto;
@@ -31,7 +33,9 @@ use TP\Core\ValidationRule;
 use TP\Middleware\AuthMiddleware;
 use TP\Middleware\CsrfMiddleware;
 use TP\Models\DB;
+use TP\Models\SocialRegistration;
 use TP\Models\User;
+use TP\Services\SocialChoice;
 
 #[Feature('socialEvents')]
 #[RoutePrefix('/api/social-events')]
@@ -70,19 +74,12 @@ final class SocialEventsController
             return Response::json($this->detail($id, $userId));
         }
 
-        $hasMenus = DB::$socialEvents->menus($id) !== [];
-        $menuId = $hasMenus ? $this->optionalInt($request, 'menuId') : null;
-        if ($hasMenus && $menuId === null) {
-            return $this->invalidField('menuId', 'social_events.invalid_menu');
-        }
-        $tableId = $this->optionalInt($request, 'tableId');
-
-        $error = $this->checkChoice($id, $menuId, $tableId);
-        if ($error !== null) {
-            return $error;
+        $choice = SocialChoice::fromRequest($request, $id);
+        if ($choice instanceof Response) {
+            return $choice;
         }
 
-        DB::$socialEvents->register($id, $userId, $menuId, $tableId);
+        DB::$socialEvents->register($id, $userId, $choice->menuId, $choice->tableId);
 
         return Response::json($this->detail($id, $userId));
     }
@@ -108,22 +105,139 @@ final class SocialEventsController
             return Response::apiError('social_events.not_registered', HttpStatus::NOT_FOUND);
         }
 
-        $hasMenus = DB::$socialEvents->menus($id) !== [];
-        $menuId = $hasMenus ? $this->optionalInt($request, 'menuId') : null;
-        if ($hasMenus && $menuId === null) {
-            return $this->invalidField('menuId', 'social_events.invalid_menu');
+        $choice = SocialChoice::fromRequest($request, $id, newPerson: false, currentTableId: $current->tableId);
+        if ($choice instanceof Response) {
+            return $choice;
         }
-        $tableId = $this->optionalInt($request, 'tableId');
 
-        // A change adds nobody: skip the event-full check, and the own table never counts as full.
-        $error = $this->checkChoice($id, $menuId, $tableId, newPerson: false, currentTableId: $current->tableId);
+        DB::$socialEvents->updateRegistration($current->id, $choice->menuId, $choice->tableId);
+
+        return Response::json($this->detail($id, $userId));
+    }
+
+    /** A registered member brings a guest (linked to them; removed when they unregister). */
+    #[Feature('guests')]
+    #[Post('/{id}/registrations/me/guests')]
+    #[Middleware(AuthMiddleware::class)]
+    #[Body(SocialMemberGuestRequest::class)]
+    #[Returns(SocialEventDetailDto::class)]
+    public function addOwnGuest(Request $request, array $params): Response
+    {
+        $id = (int) $params['id'];
+        $userId = (int) User::id();
+
+        $error = $this->ownRegistrationError($id, $userId);
         if ($error !== null) {
             return $error;
         }
 
-        DB::$socialEvents->updateRegistration($id, $userId, $menuId, $tableId);
+        $validation = $request->validate([
+            new ValidationRule('firstName', ['required', 'string', 'max' => 255]),
+            new ValidationRule('lastName', ['required', 'string', 'max' => 255]),
+        ]);
+        if (!$validation->isValid) {
+            return Response::apiError('validation.failed', HttpStatus::UNPROCESSABLE_ENTITY, $validation->fieldErrors());
+        }
+
+        $choice = SocialChoice::fromRequest($request, $id);
+        if ($choice instanceof Response) {
+            return $choice;
+        }
+
+        DB::$socialEvents->registerGuest(
+            $id,
+            trim($request->getString('firstName')),
+            trim($request->getString('lastName')),
+            '',
+            $choice->menuId,
+            $choice->tableId,
+            $userId,
+        );
 
         return Response::json($this->detail($id, $userId));
+    }
+
+    /** The member removes a guest they brought. */
+    #[Feature('guests')]
+    #[Delete('/{id}/registrations/me/guests/{registrationId}')]
+    #[Middleware(AuthMiddleware::class)]
+    #[Returns(SocialEventDetailDto::class)]
+    public function removeOwnGuest(Request $request, array $params): Response
+    {
+        $id = (int) $params['id'];
+        $userId = (int) User::id();
+
+        $error = $this->ownRegistrationError($id, $userId);
+        if ($error !== null) {
+            return $error;
+        }
+
+        $guest = $this->ownGuest($id, $userId, (int) $params['registrationId']);
+        if ($guest === null) {
+            return Response::apiError('social_events.not_found', HttpStatus::NOT_FOUND);
+        }
+
+        DB::$socialEvents->deleteRegistration($guest->id);
+
+        return Response::json($this->detail($id, $userId));
+    }
+
+    /** The member changes menu and table of a guest they brought (same rules as changing the own registration). */
+    #[Feature('guests')]
+    #[Patch('/{id}/registrations/me/guests/{registrationId}')]
+    #[Middleware(AuthMiddleware::class)]
+    #[Body(SocialRegisterRequest::class)]
+    #[Returns(SocialEventDetailDto::class)]
+    public function changeOwnGuest(Request $request, array $params): Response
+    {
+        $id = (int) $params['id'];
+        $userId = (int) User::id();
+
+        $error = $this->ownRegistrationError($id, $userId);
+        if ($error !== null) {
+            return $error;
+        }
+
+        $guest = $this->ownGuest($id, $userId, (int) $params['registrationId']);
+        if ($guest === null) {
+            return Response::apiError('social_events.not_found', HttpStatus::NOT_FOUND);
+        }
+
+        $choice = SocialChoice::fromRequest($request, $id, newPerson: false, currentTableId: $guest->tableId);
+        if ($choice instanceof Response) {
+            return $choice;
+        }
+
+        DB::$socialEvents->updateRegistration($guest->id, $choice->menuId, $choice->tableId);
+
+        return Response::json($this->detail($id, $userId));
+    }
+
+    /** A guest this member brought to this social event, by registration id. */
+    private function ownGuest(int $socialEventId, int $userId, int $registrationId): ?SocialRegistration
+    {
+        foreach (DB::$socialEvents->guestsOf($socialEventId, $userId) as $guest) {
+            if ($guest->id === $registrationId) {
+                return $guest;
+            }
+        }
+        return null;
+    }
+
+    /** 404 unknown event, 409 locked, 404 when the member is not registered; null when all is fine. */
+    private function ownRegistrationError(int $id, int $userId): ?Response
+    {
+        $socialEvent = DB::$socialEvents->get($id, $userId);
+        if ($socialEvent === null) {
+            return Response::apiError('social_events.not_found', HttpStatus::NOT_FOUND);
+        }
+        if ($socialEvent->isLocked) {
+            return Response::apiError('social_events.locked_message', HttpStatus::CONFLICT);
+        }
+        if (DB::$socialEvents->getUserRegistration($id, $userId) === null) {
+            return Response::apiError('social_events.not_registered', HttpStatus::NOT_FOUND);
+        }
+        return null;
     }
 
     #[Delete('/{id}/registrations/me')]
@@ -206,12 +320,9 @@ final class SocialEventsController
             return Response::apiError('errors.too_many_requests', HttpStatus::TOO_MANY_REQUESTS);
         }
 
-        $menuId = $hasMenus ? $this->optionalInt($request, 'menuId') : null;
-        $tableId = $this->optionalInt($request, 'tableId');
-
-        $error = $this->checkChoice($id, $menuId, $tableId);
-        if ($error !== null) {
-            return $error;
+        $choice = SocialChoice::fromRequest($request, $id);
+        if ($choice instanceof Response) {
+            return $choice;
         }
 
         DB::$socialEvents->registerGuest(
@@ -219,8 +330,8 @@ final class SocialEventsController
             $request->getString('firstName'),
             $request->getString('lastName'),
             $request->getString('email'),
-            $menuId,
-            $tableId,
+            $choice->menuId,
+            $choice->tableId,
         );
 
         return Response::noContent();
@@ -233,44 +344,6 @@ final class SocialEventsController
             return $request->getString('email') === '' ? ['string'] : ['email', 'max' => 255];
         }
         return ['required', 'email', 'max' => 255];
-    }
-
-    private function optionalInt(Request $request, string $key): ?int
-    {
-        return $request->has($key) && $request->getString($key) !== '' ? $request->getInt($key) : null;
-    }
-
-    private function invalidField(string $field, string $key): Response
-    {
-        return Response::apiError('validation.failed', HttpStatus::UNPROCESSABLE_ENTITY, [
-            $field => ['key' => $key],
-        ]);
-    }
-
-    /**
-     * Menu/table ownership and capacity checks shared by member and guest registration.
-     */
-    private function checkChoice(
-        int $socialEventId,
-        ?int $menuId,
-        ?int $tableId,
-        bool $newPerson = true,
-        ?int $currentTableId = null,
-    ): ?Response
-    {
-        if ($menuId !== null && !DB::$socialEvents->menuBelongsToEvent($menuId, $socialEventId)) {
-            return $this->invalidField('menuId', 'social_events.invalid_menu');
-        }
-        if ($tableId !== null && !DB::$socialEvents->tableBelongsToEvent($tableId, $socialEventId)) {
-            return $this->invalidField('tableId', 'social_events.invalid_table');
-        }
-        if ($newPerson && DB::$socialEvents->isFull($socialEventId)) {
-            return Response::apiError('social_events.event_full', HttpStatus::CONFLICT);
-        }
-        if ($tableId !== null && $tableId !== $currentTableId && DB::$socialEvents->isTableFull($tableId)) {
-            return Response::apiError('social_events.table_full', HttpStatus::CONFLICT);
-        }
-        return null;
     }
 
     private function detail(int $id, int $userId): ?SocialEventDetailDto
@@ -290,6 +363,7 @@ final class SocialEventsController
             array_map(TableDto::fromTable(...), DB::$socialEvents->tables($id)),
             $mine === null ? null : SocialRegistrationDto::fromRegistration($mine),
             array_map(SocialParticipantDto::fromRegistration(...), DB::$socialEvents->registrations($id)),
+            array_map(SocialGuestDto::fromRegistration(...), DB::$socialEvents->guestsOf($id, $userId)),
         );
     }
 }

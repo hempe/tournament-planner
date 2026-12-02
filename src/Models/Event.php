@@ -7,6 +7,7 @@ namespace TP\Models;
 final class Event
 {
     public readonly int $available;
+    public readonly ?int $cartsAvailable;
 
     public function __construct(
         public readonly int $id,
@@ -24,8 +25,13 @@ final class Event
         public readonly ?string $registrationClose = null,
         /** Locked by an admin (isLocked is also true when the date or deadline passed). */
         public readonly bool $manuallyLocked = false,
+        /** Number of carts, null when the tournament offers none. */
+        public readonly ?int $carts = null,
+        /** Carts held by registrations (waitlist included). */
+        public readonly int $cartsTaken = 0,
     ) {
         $this->available = $capacity - $joined;
+        $this->cartsAvailable = $carts === null ? null : max(0, $carts - $cartsTaken);
     }
 
 }

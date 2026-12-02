@@ -42,10 +42,19 @@ class MemberDtoTest extends TestCase
             [
                 'id' => 5, 'name' => 'Cup', 'date' => '2099-06-01', 'capacity' => 20, 'joined' => 18,
                 'waitlist' => 3, 'available' => 2, 'isLocked' => false, 'userState' => RegistrationState::Waitlist,
-                'manuallyLocked' => false,
+                'manuallyLocked' => false, 'carts' => null, 'cartsAvailable' => null, 'description' => 'desc',
             ],
             get_object_vars($dto)
         );
+    }
+
+    public function testCartsAvailableNeverGoesBelowZero(): void
+    {
+        $withFree = new Event(5, false, '2099-06-01', 'Cup', 20, 0, 0, 0, carts: 10, cartsTaken: 4);
+        $over = new Event(6, false, '2099-06-01', 'Cup', 20, 0, 0, 0, carts: 2, cartsTaken: 3);
+
+        $this->assertSame(6, EventSummaryDto::fromEvent($withFree)->cartsAvailable);
+        $this->assertSame(0, EventSummaryDto::fromEvent($over)->cartsAvailable);
     }
 
     public function testSocialEventSummaryFromSocialEvent(): void

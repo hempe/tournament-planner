@@ -137,7 +137,30 @@
         "more_matches": ":count resultados más – afina la búsqueda",
         "all_members_registered": "Todos los socios ya están inscritos.",
         "edit_comment": "Editar comentario",
-        "handicap_short": "HCP"
+        "handicap_short": "HCP",
+        "cart": "Buggy",
+        "need_cart": "Necesito un buggy",
+        "carts": "Buggies",
+        "carts_hint": "Déjalo vacío si no se ofrecen buggies.",
+        "carts_available": ":available de :total libres",
+        "no_carts": "Este torneo no ofrece buggies.",
+        "no_cart_left": "No quedan buggies.",
+        "registered_without_cart": "Inscrito – lamentablemente no quedaba ningún buggy.",
+        "carts_below_taken": "Ya hay :count personas con buggy.",
+        "take_cart": "Reservar buggy",
+        "return_cart": "Devolver el buggy",
+        "has_cart": "Con buggy",
+        "no_cart_reserved": "Sin buggy reservado",
+        "select_all": "Seleccionar todo",
+        "selected_count": "1 torneo seleccionado|:count torneos seleccionados",
+        "clear_selection": "Quitar selección",
+        "bulk_description": "Cambiar descripción",
+        "bulk_description_title": "Descripción para 1 torneo|Descripción para :count torneos",
+        "bulk_description_differs": "El texto viene de «:name». Estos torneos tienen otra descripción que se reemplazará:",
+        "bulk_description_apply": "Aplicar a 1 torneo|Aplicar a :count torneos",
+        "bulk_description_confirm": "¿Reemplazar la descripción de 1 torneo?|¿Reemplazar la descripción de :count torneos?",
+        "bulk_description_confirm_differs": "Atención: se perderá otra descripción en: :names.",
+        "bulk_description_success": "Descripciones actualizadas"
     },
     "users": {
         "title": "Usuarios",
@@ -184,7 +207,12 @@
         "handicap": "Hándicap",
         "priority": "Prioridad (menor = primero de la lista de espera)",
         "priority_short": "Prio",
-        "name_conflict": "Mismo nombre que otro usuario: no es posible iniciar sesión con el nombre, solo con el usuario."
+        "name_conflict": "Mismo nombre que otro usuario: no es posible iniciar sesión con el nombre, solo con el usuario.",
+        "comment_reader": "Lee comentarios",
+        "give_comment_reader": "Puede leer comentarios",
+        "remove_comment_reader": "Quitar lectura de comentarios",
+        "give_comment_reader_confirm": "¿Permitir a :username leer los comentarios de todas las inscripciones?",
+        "remove_comment_reader_confirm": "¿Quitar a :username el permiso de leer comentarios?"
     },
     "validation": {
         "required": "El campo :field es obligatorio.",
@@ -338,7 +366,15 @@
         "table_capacity_too_low": "La mesa :number ya tiene :registered participante(s) inscrito(s). La nueva capacidad de :capacity es demasiado baja.",
         "guest_register_success": "Invitado inscrito correctamente.",
         "change": "Cambiar",
-        "not_registered": "No estás inscrito en este evento."
+        "not_registered": "No estás inscrito en este evento.",
+        "already_registered": "Este miembro ya está inscrito en el evento.",
+        "your_guests": "Tus invitados",
+        "remove_guest": "Quitar invitado",
+        "remove_guest_confirm": "¿Quitar a :name?",
+        "unregister_with_guests_confirm": "¿Seguro que quieres darte de baja? Tus invitados (:names) también se darán de baja.",
+        "remove_with_guests_confirm": "¿Dar de baja a :name? Sus invitados (:names) también se darán de baja.",
+        "guest_of": "Invitado de :name",
+        "change_guest": "Cambiar invitado"
     },
     "time": {
         "just_now": "Justo ahora",

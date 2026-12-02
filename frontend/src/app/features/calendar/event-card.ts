@@ -3,7 +3,8 @@ import { Features } from '../../core/flavor/flavor';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideHourglass, lucideLock, lucideUserCheck, lucideUserPlus } from '@ng-icons/lucide';
+import { lucideUserPlus } from '@ng-icons/lucide';
+import { phosphorHourglassFill, phosphorLockFill, phosphorUserCheckFill } from '@ng-icons/phosphor-icons/fill';
 import { HlmButtonImports } from '@ui/button';
 import { EventSummaryDto } from '../../core/api/generated';
 import { parseApiDate } from '../../core/format/dates';
@@ -13,7 +14,8 @@ import { RegistrationFlow } from '../events/registration-flow';
 @Component({
   selector: 'app-event-card',
   imports: [NgTemplateOutlet, RouterLink, NgIcon, HlmButtonImports, TranslatePipe],
-  providers: [provideIcons({ lucideUserCheck, lucideHourglass, lucideUserPlus, lucideLock })],
+  // Status icons (registered, waitlist, locked) are filled (Phosphor); the register action stays outline
+  providers: [provideIcons({ phosphorUserCheckFill, phosphorHourglassFill, phosphorLockFill, lucideUserPlus })],
   template: `
     <ng-template #body>
       <span class="block font-medium [overflow-wrap:anywhere] hyphens-auto">{{ event().name }}</span>
@@ -31,20 +33,20 @@ import { RegistrationFlow } from '../events/registration-flow';
     <ng-template #icons>
       @switch (state()) {
           @case ('registered') {
-            <ng-icon name="lucideUserCheck" size="18" [attr.aria-label]="'events.registered' | t" />
+            <ng-icon name="phosphorUserCheckFill" size="18" [attr.aria-label]="'events.registered' | t" />
             @if (event().isLocked) {
-              <ng-icon name="lucideLock" size="16" [attr.aria-label]="'events.locked' | t" />
+              <ng-icon name="phosphorLockFill" size="16" [attr.aria-label]="'events.locked' | t" />
             }
           }
           @case ('waitlist') {
-            <ng-icon name="lucideHourglass" size="18" [attr.aria-label]="'events.on_waitlist' | t" />
+            <ng-icon name="phosphorHourglassFill" size="18" [attr.aria-label]="'events.on_waitlist' | t" />
             @if (event().isLocked) {
-              <ng-icon name="lucideLock" size="16" [attr.aria-label]="'events.locked' | t" />
+              <ng-icon name="phosphorLockFill" size="16" [attr.aria-label]="'events.locked' | t" />
             }
           }
           @case ('closed') {
             @if (event().isLocked) {
-              <ng-icon name="lucideLock" size="16" [attr.aria-label]="'events.locked' | t" />
+              <ng-icon name="phosphorLockFill" size="16" [attr.aria-label]="'events.locked' | t" />
             }
           }
           @case ('open') {

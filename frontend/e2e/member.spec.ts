@@ -77,6 +77,63 @@ test('changing the table of an existing dinner registration keeps the registrati
   await expect(page.locator('[data-registration]')).toContainText('Pasta');
 });
 
+test('a member brings a guest to the dinner, removes them, and unregistering removes the guest too', async ({ page }) => {
+  await page.goto('/social-events/2');
+  const card = page.locator('[data-registration]');
+  const addGuest = async () => {
+    await card.getByRole('button', { name: 'Gast hinzufügen' }).click();
+    const form = card.locator('[data-guest-form]');
+    await form.getByLabel('Vorname').fill('Maria');
+    await form.getByLabel('Nachname').fill('Muster');
+    await form.getByLabel('Menü').selectOption({ label: 'Pasta' });
+    await form.getByRole('button', { name: 'Gast hinzufügen' }).click();
+    await expect(card.locator('[data-my-guests]')).toContainText('Maria Muster');
+  };
+
+  await addGuest();
+  await page.reload();
+  await expect(card.locator('[data-my-guests]')).toContainText('Maria Muster');
+  await expect(page.locator('[data-participants]')).toContainText('Maria Muster');
+
+  const guest = card.locator('[data-guest]');
+  await expect(guest).toContainText('Kein Wunsch');
+  await guest.getByRole('button', { name: 'Gast ändern' }).click();
+  await guest.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Tisch 1' });
+  await guest.getByRole('button', { name: 'Speichern' }).click();
+  await expect(guest).toContainText('Tisch 1');
+  await page.reload();
+  await expect(card.locator('[data-guest]')).toContainText('Tisch 1');
+
+  await card.locator('[data-guest]').getByRole('button', { name: 'Gast abmelden' }).click();
+  await confirmDialog(page);
+  await expect(card.locator('[data-my-guests]')).toHaveCount(0);
+
+  await addGuest();
+  await card.getByRole('button', { name: 'Anlass abmelden' }).click();
+  await expect(page.getByRole('alertdialog')).toContainText('Maria Muster');
+  await confirmDialog(page);
+  await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeVisible();
+  await expect(page.locator('[data-participants]')).not.toContainText('Maria Muster');
+});
+
+test('a member registers with the last cart, gives it back and takes it again', async ({ page }) => {
+  await page.goto('/events/7');
+  await expect(page.locator('[data-carts]')).toContainText('1 von 1 frei');
+  await page.getByLabel('Ich brauche ein Cart').check();
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await confirmDialog(page);
+  await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
+  await expect(page.locator('[data-my-cart]')).toContainText('Mit Cart');
+  await expect(page.locator('[data-carts]')).toContainText('0 von 1 frei');
+
+  await page.getByRole('button', { name: 'Cart zurückgeben' }).click();
+  await expect(page.locator('[data-my-cart]')).toContainText('Kein Cart reserviert');
+  await page.reload();
+  await expect(page.locator('[data-carts]')).toContainText('1 von 1 frei');
+  await page.getByRole('button', { name: 'Cart reservieren' }).click();
+  await expect(page.locator('[data-my-cart]')).toContainText('Mit Cart');
+});
+
 test('registering for a full tournament puts the member on the waitlist', async ({ page }) => {
   await page.goto('/events/2');
   await page.getByRole('button', { name: 'Warteliste', exact: true }).click();

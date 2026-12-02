@@ -82,6 +82,23 @@ abstract class IntegrationTestCase extends TestCase
         $conn->query("CREATE DATABASE $dbName");
         $conn->select_db($dbName);
 
+        self::runSchema($conn);
+
+        $conn->close();
+
+        // Initialize DB singleton
+        DB::initialize();
+
+        // Seed admin user
+        self::seedAdminUser();
+    }
+
+    /**
+     * Runs database/init.sql statement by statement (it is idempotent, so tests may run it again
+     * to check upgrades of an existing database).
+     */
+    protected static function runSchema(\mysqli $conn): void
+    {
         // Load schema
         $schema = file_get_contents(__DIR__ . '/../../database/init.sql');
 
@@ -115,14 +132,6 @@ abstract class IntegrationTestCase extends TestCase
                 );
             }
         }
-
-        $conn->close();
-
-        // Initialize DB singleton
-        DB::initialize();
-
-        // Seed admin user
-        self::seedAdminUser();
     }
 
     /**

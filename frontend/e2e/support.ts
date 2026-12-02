@@ -26,7 +26,7 @@ export async function login(page: Page, user: { username: string; password: stri
   await page.getByLabel('Benutzername').fill(user.username);
   await page.getByLabel('Passwort').fill(user.password);
   await page.getByRole('button', { name: 'Mitglieder Anmeldung' }).click();
-  await expect(page.getByRole('button', { name: 'Abmelden' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
 }
 
 /** Confirms the open confirmation dialog (default action label "Bestätigen"). */

@@ -137,7 +137,30 @@
         "more_matches": ":count more matches – refine the search",
         "all_members_registered": "All members are already registered.",
         "edit_comment": "Edit comment",
-        "handicap_short": "HCP"
+        "handicap_short": "HCP",
+        "cart": "Cart",
+        "need_cart": "I need a cart",
+        "carts": "Carts",
+        "carts_hint": "Leave empty if no carts are offered.",
+        "carts_available": ":available of :total free",
+        "no_carts": "This tournament offers no carts.",
+        "no_cart_left": "No carts are left.",
+        "registered_without_cart": "Registered – unfortunately no cart was left.",
+        "carts_below_taken": ":count people already have a cart.",
+        "take_cart": "Reserve a cart",
+        "return_cart": "Give back the cart",
+        "has_cart": "With cart",
+        "no_cart_reserved": "No cart reserved",
+        "select_all": "Select all",
+        "selected_count": "1 tournament selected|:count tournaments selected",
+        "clear_selection": "Clear selection",
+        "bulk_description": "Change description",
+        "bulk_description_title": "Description for 1 tournament|Description for :count tournaments",
+        "bulk_description_differs": "The text comes from “:name”. These tournaments have a different description that will be replaced:",
+        "bulk_description_apply": "Apply to 1 tournament|Apply to :count tournaments",
+        "bulk_description_confirm": "Replace the description of 1 tournament?|Replace the description of :count tournaments?",
+        "bulk_description_confirm_differs": "Note: a different description will be lost for: :names.",
+        "bulk_description_success": "Descriptions updated"
     },
     "users": {
         "title": "Users",
@@ -184,7 +207,12 @@
         "handicap": "Handicap",
         "priority": "Priority (lower = first off the waitlist)",
         "priority_short": "Prio",
-        "name_conflict": "Same name as another user – logging in by name is then not possible, only with the username."
+        "name_conflict": "Same name as another user – logging in by name is then not possible, only with the username.",
+        "comment_reader": "Reads comments",
+        "give_comment_reader": "May read comments",
+        "remove_comment_reader": "Revoke reading comments",
+        "give_comment_reader_confirm": "Allow :username to read the comments of all registrations?",
+        "remove_comment_reader_confirm": "Revoke “reads comments” from :username?"
     },
     "validation": {
         "required": "The :field field is required.",
@@ -338,7 +366,15 @@
         "table_capacity_too_low": "Table :number already has :registered registered participant(s). The new capacity of :capacity is too low.",
         "guest_register_success": "Guest registered successfully.",
         "change": "Change",
-        "not_registered": "You are not registered for this event."
+        "not_registered": "You are not registered for this event.",
+        "already_registered": "This member is already registered for the event.",
+        "your_guests": "Your guests",
+        "remove_guest": "Remove guest",
+        "remove_guest_confirm": "Remove :name?",
+        "unregister_with_guests_confirm": "Really unregister? Your guests (:names) will be removed as well.",
+        "remove_with_guests_confirm": "Remove :name? The guests they brought (:names) will be removed as well.",
+        "guest_of": "Guest of :name",
+        "change_guest": "Change guest"
     },
     "time": {
         "just_now": "Just now",

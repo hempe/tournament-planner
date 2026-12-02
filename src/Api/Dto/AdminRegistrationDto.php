@@ -17,6 +17,7 @@ final readonly class AdminRegistrationDto
         public string $registeredAt,
         public ?string $rfeg,
         public ?string $memberNumber,
+        public bool $cart,
     ) {
     }
 
@@ -31,6 +32,7 @@ final readonly class AdminRegistrationDto
             (string) ApiDate::dateTime($r->timestamp),
             $r->rfeg,
             $r->memberNumber,
+            $r->cart,
         );
     }
 }

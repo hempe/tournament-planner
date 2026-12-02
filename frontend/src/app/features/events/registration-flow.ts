@@ -19,17 +19,23 @@ export class RegistrationFlow {
   private readonly i18n = inject(I18n);
   private readonly router = inject(Router);
 
+  /** With `cart` the member asks for one of the limited carts; if none is left they are registered without. */
   async register(
     eventId: number,
     comment: string,
     event?: { available: number; isLocked: boolean },
+    cart = false,
   ): Promise<EventDetailDto | null> {
     const full = event !== undefined && event.available <= 0;
     if (!(await this.confirm.ask(this.i18n.t(full ? 'events.join_waitlist' : 'events.register_confirm')))) {
       return null;
     }
-    const detail = await eventsApi(this.api).register(eventId, { comment });
-    this.notify.success('events.registration_success');
+    const detail = await eventsApi(this.api).register(eventId, { comment, cart });
+    if (cart && !detail.myRegistration?.cart) {
+      this.notify.info('events.registered_without_cart');
+    } else {
+      this.notify.success('events.registration_success');
+    }
     await this.offerDinner(detail);
     return detail;
   }

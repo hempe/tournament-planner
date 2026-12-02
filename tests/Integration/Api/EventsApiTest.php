@@ -74,7 +74,7 @@ class EventsApiTest extends IntegrationTestCase
 
         $this->assertSame(200, $response->statusCode);
         $data = $response->json();
-        $this->assertSame(['state' => 'registered', 'comment' => 'Mit Trolley'], $data['myRegistration']);
+        $this->assertSame(['state' => 'registered', 'comment' => 'Mit Trolley', 'cart' => false], $data['myRegistration']);
         $this->assertSame(1, $data['event']['joined']);
         $this->assertSame('registered', $data['event']['userState']);
     }
@@ -246,5 +246,22 @@ class EventsApiTest extends IntegrationTestCase
 
         \TP\Core\Flavor::override(['userFields' => ['handicap']]);
         $this->assertSame(12.4, $this->json('GET', "/api/events/{$eventId}")->json()['participants'][0]['handicap']);
+    }
+
+    public function testRegisteringTwiceKeepsOneRegistration(): void
+    {
+        // The old Amigos app inserted a second row on a reload or double click; the unique key + upsert prevent that
+        $userId = DB::$users->create('twice', 'Pass123!', firstName: 'Tim', lastName: 'Twice');
+        $eventId = DB::$events->add('Cup', '2099-06-01', 2);
+        $this->apiLoginAs('twice', 'Pass123!');
+
+        $first = $this->json('POST', "/api/events/{$eventId}/registrations", ['comment' => 'eins']);
+        $second = $this->json('POST', "/api/events/{$eventId}/registrations", ['comment' => 'zwei']);
+
+        $this->assertSame(200, $first->statusCode);
+        $this->assertSame(200, $second->statusCode);
+        $mine = array_values(array_filter(DB::$events->registrations($eventId), fn($r) => $r->userId === $userId));
+        $this->assertCount(1, $mine);
+        $this->assertSame(1, $second->json()['event']['joined']);
     }
 }

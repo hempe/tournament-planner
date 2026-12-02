@@ -223,6 +223,35 @@ class EventAdminApiTest extends IntegrationTestCase
         $this->assertSame(404, $this->json('GET', '/api/events/99999/export')->statusCode);
     }
 
+    public function testExportHasACommentColumnForMembersAndGuests(): void
+    {
+        $userId = $this->member();
+        $eventId = DB::$events->add('Cup', '2099-06-01', 5);
+        DB::$events->register($eventId, $userId, 'Bringe "Schläger" mit');
+        DB::$guests->add($eventId, true, 'Gus', 'Guest', null, null, 'Vegetarier');
+        $this->admin();
+
+        $lines = explode("\r\n", $this->json('GET', "/api/events/{$eventId}/export")->body);
+
+        $this->assertStringEndsWith(',"Kommentar"', $lines[0]);
+        $this->assertStringEndsWith(',"Bringe ""Schläger"" mit"', $lines[1]);
+        $this->assertStringEndsWith(',"Vegetarier"', $lines[2]);
+    }
+
+    public function testExportNeutralisesSpreadsheetFormulas(): void
+    {
+        $userId = $this->member();
+        $eventId = DB::$events->add('Cup', '2099-06-01', 5);
+        DB::$events->register($eventId, $userId, '=HYPERLINK("http://x")');
+        DB::$guests->add($eventId, true, 'Gus', 'Guest', null, null, '+41 79 000 00 00');
+        $this->admin();
+
+        $lines = explode("\r\n", $this->json('GET', "/api/events/{$eventId}/export")->body);
+
+        $this->assertStringEndsWith(',"\'=HYPERLINK(""http://x"")"', $lines[1]);
+        $this->assertStringEndsWith(',"\'+41 79 000 00 00"', $lines[2]);
+    }
+
     public function testAdminRegistersAnotherUser(): void
     {
         $userId = $this->member();

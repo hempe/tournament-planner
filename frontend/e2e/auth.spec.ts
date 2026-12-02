@@ -6,7 +6,7 @@ test.beforeEach(() => resetDatabase());
 test('anonymous visitors see a login link and no logout button', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Mitglieder Anmeldung' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abmelden' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Logout' })).toHaveCount(0);
 });
 
 test('wrong credentials show an error and keep the user on the login page', async ({ page }) => {
@@ -23,10 +23,10 @@ test('login and logout', async ({ page }) => {
   await expect(page).toHaveURL('/');
   await expect(page.locator('header')).toContainText('Max Muster');
 
-  await page.getByRole('button', { name: 'Abmelden' }).click();
-  await expect(toast(page, 'Erfolgreich abgemeldet')).toBeVisible();
+  await page.getByRole('button', { name: 'Logout' }).click();
+  await expect(toast(page, 'Erfolgreich ausgeloggt')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Mitglieder Anmeldung' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abmelden' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Logout' })).toHaveCount(0);
 });
 
 test('a protected page redirects to the login and returns after signing in', async ({ page }) => {

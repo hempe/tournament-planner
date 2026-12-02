@@ -10,7 +10,7 @@ import { EventAdminPage } from './event-admin.page';
 import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../../core/flavor/testing';
 
 function reg(userId: number, name: string, male: boolean, state: 'registered' | 'waitlist', comment = ''): AdminRegistrationDto {
-  return { userId, name, male, state, comment, registeredAt: '2099-05-01T10:30:00', rfeg: null, memberNumber: null };
+  return { userId, name, male, state, comment, registeredAt: '2099-05-01T10:30:00', rfeg: null, memberNumber: null, cart: false };
 }
 
 function guest(id: number, firstName: string, male: boolean): AdminGuestDto {
@@ -19,7 +19,7 @@ function guest(id: number, firstName: string, male: boolean): AdminGuestDto {
 
 function dto(over: Partial<EventAdminDto> = {}, eventOver: Partial<EventAdminDto['event']> = {}): EventAdminDto {
   return {
-    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', ...eventOver },
+    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, ...eventOver },
     mixed: false,
     description: 'Beschreibung X',
     priceMembers: 'CHF 50',
@@ -63,6 +63,7 @@ describe('EventAdminPage', () => {
       nav: { back: 'Zurück' },
       validation: { required: 'Das Feld :field ist erforderlich.' },
       events: {
+        cart: 'Cart', carts: 'Carts', carts_available: ':available von :total frei', take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben',
         name: 'Name', date: 'Datum', max_participants: 'Max. Teilnehmer', play_together: 'Gemischt', description: 'Beschreibung',
         price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste', registration_close: 'Anmeldeschluss', save: 'Speichern',
         lock: 'Sperren', unlock: 'Entsperren', lock_confirm: 'Termin sperren?', unlock_confirm: 'Termin entsperren?',
@@ -154,7 +155,7 @@ describe('EventAdminPage', () => {
     await click(buttonIn(addMember(), 'Anmelden'));
 
     expect(confirm.ask).toHaveBeenCalledWith('Egon anmelden?');
-    expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: 'hi' }, undefined);
+    expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: 'hi', cart: false }, undefined);
     expect(notify.success).toHaveBeenCalledWith('events.registration_success');
     expect(addMember().textContent).toContain('Alle Mitglieder sind bereits angemeldet.');
     expect(el.querySelector('[data-row]')?.textContent).toContain('Egon');
@@ -212,6 +213,55 @@ describe('EventAdminPage', () => {
 
     expect(api.post).not.toHaveBeenCalled();
     expect(addMember().querySelector('[data-selected]')?.textContent).toContain('Egon');
+  });
+
+  describe('carts', () => {
+    const withCarts = (available: number, regs = dto().registrations) => dto({ registrations: regs }, { carts: 2, cartsAvailable: available });
+
+    it('no cart controls when the tournament offers none', async () => {
+      const { el } = await render();
+
+      expect(el.querySelector('[data-cart-toggle]')).toBeNull();
+      expect(el.querySelector('[data-carts]')).toBeNull();
+    });
+
+    it('shows free carts, the cart badge, and toggles a cart per registration', async () => {
+      const anna = { ...reg(11, 'Anna', true, 'registered', 'c1'), cart: true };
+      api.get.mockResolvedValue(withCarts(1, [anna, reg(12, 'Berta', false, 'registered')]));
+      api.put.mockResolvedValue(withCarts(0, [anna, { ...reg(12, 'Berta', false, 'registered'), cart: true }]));
+      const { el, row, iconIn, click } = await render();
+
+      expect(el.querySelector('[data-carts]')?.textContent).toContain('1 von 2 frei');
+      expect(row('Anna').querySelector('[data-cart-badge]')).not.toBeNull();
+      await click(iconIn(row('Berta'), 'Cart reservieren'));
+
+      expect(api.put).toHaveBeenCalledWith('/events/3/registrations/12/cart', { cart: true }, undefined);
+      expect(row('Berta').querySelector('[data-cart-badge]')).not.toBeNull();
+    });
+
+    it('taking a cart is disabled when none are left, giving one back is not', async () => {
+      const anna = { ...reg(11, 'Anna', true, 'registered', 'c1'), cart: true };
+      api.get.mockResolvedValue(withCarts(0, [anna, reg(12, 'Berta', false, 'registered')]));
+      const { row, iconIn } = await render();
+
+      expect((iconIn(row('Berta'), 'Cart reservieren') as HTMLButtonElement).disabled).toBe(true);
+      expect((iconIn(row('Anna'), 'Cart zurückgeben') as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it('adds a member with a cart', async () => {
+      api.get.mockResolvedValue(withCarts(2));
+      api.post.mockResolvedValue(withCarts(1));
+      const { fixture, addMember, buttonIn, click, pick } = await render();
+
+      await pick('egon');
+      const box = addMember().querySelector<HTMLInputElement>('[data-add-cart]')!;
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      await click(buttonIn(addMember(), 'Anmelden'));
+
+      expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: '', cart: true }, undefined);
+    });
   });
 
   it('unregisters after confirming with the name', async () => {
@@ -315,7 +365,7 @@ describe('EventAdminPage', () => {
 
     expect(api.put).toHaveBeenCalledWith(
       '/events/3',
-      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00' },
+      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('events.update_success');

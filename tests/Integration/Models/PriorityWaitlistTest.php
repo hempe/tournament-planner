@@ -59,6 +59,25 @@ class PriorityWaitlistTest extends IntegrationTestCase
         $this->assertSame(['Vip Vip', 1], $this->states($eventId)[0]);
     }
 
+    public function testTimeOrderWaitlistIsListedByWhoMovesUpNext(): void
+    {
+        // El Faro: first come, first served; the registered list stays alphabetical
+        $zed = $this->user('Zed', null);
+        $amy = $this->user('Amy', null);
+        $yan = $this->user('Yan', null);
+        $bob = $this->user('Bob', null);
+        $cat = $this->user('Cat', null);
+        $eventId = $this->eventWith(2, [$zed, $amy, $yan, $bob, $cat]);
+
+        $this->assertSame(
+            [['Amy Amy', 1], ['Zed Zed', 1], ['Yan Yan', 2], ['Bob Bob', 2], ['Cat Cat', 2]],
+            $this->states($eventId)
+        );
+
+        DB::$events->unregister($eventId, $zed);
+        $this->assertSame([['Amy Amy', 1], ['Yan Yan', 1], ['Bob Bob', 2], ['Cat Cat', 2]], $this->states($eventId));
+    }
+
     public function testCapacityReductionDemotesLowestPriorityFirst(): void
     {
         Flavor::override(['waitlistOrder' => 'priority']);

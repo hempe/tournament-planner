@@ -16,16 +16,25 @@ import { TranslatePipe } from '../i18n/translate.pipe';
     <header class="border-b border-border bg-background">
       <!-- Green bar as on www.golfelfaro.es: account actions in white -->
       <div class="bg-primary text-primary-foreground">
-        <div class="flex h-10 items-center justify-end gap-1 px-[10px] text-sm md:h-12">
+        <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->
+        <div class="flex h-14 items-center justify-end gap-2 px-[10px] text-lg md:h-16">
           @if (session.loggedIn()) {
-            <span data-user-name class="max-w-[14rem] truncate pt-[0.3em] opacity-90">{{ session.user()?.displayName }}</span>
-            <span class="mx-2 h-4 w-px bg-white/40" aria-hidden="true"></span>
-            <button type="button" class="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-white/15" (click)="logout()">
-              <ng-icon name="lucideLogOut" size="16" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.logout' | t }}</span>
+            <span data-user-name class="max-w-[50vw] truncate pt-[0.3em] font-medium md:max-w-[20rem]">{{ session.user()?.displayName }}</span>
+            <button
+              type="button"
+              data-logout
+              class="flex items-center gap-2 rounded-md border-2 border-primary-foreground/80 px-3 py-1.5 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
+              (click)="logout()"
+            >
+              <ng-icon name="lucideLogOut" size="22" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.logout' | t }}</span>
             </button>
           } @else {
-            <a routerLink="/login" class="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-white/15">
-              <ng-icon name="lucideLogIn" size="16" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'auth.login' | t }}</span>
+            <a
+              routerLink="/login"
+              data-login
+              class="flex items-center gap-2 rounded-md bg-primary-foreground px-4 py-2 font-semibold text-primary shadow-sm hover:bg-primary-foreground/90 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
+            >
+              <ng-icon name="lucideLogIn" size="22" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'auth.login' | t }}</span>
             </a>
           }
         </div>

@@ -16,24 +16,28 @@ function dto(over: Partial<SocialEventAdminDto> = {}, eventOver: Partial<SocialE
     registrationClose: '2099-05-30T12:00:00',
     menus: 'Fleisch, Fisch',
     tables: '10, 8',
-    menuOptions: [{ id: 1, name: 'Fleisch' }],
-    tableOptions: [{ id: 1, number: 1, capacity: 10, available: 9 }],
-    registrations: [
-      { id: 21, name: 'Anna Muster', email: null, isGuest: false, menuName: 'Fleisch', tableNumber: 1 },
-      { id: 22, name: 'Gus Guest', email: 'gus@example.com', isGuest: true, menuName: null, tableNumber: null },
+    menuOptions: [{ id: 1, name: 'Fleisch' }, { id: 2, name: 'Fisch' }],
+    tableOptions: [
+      { id: 1, number: 1, capacity: 10, available: 9 },
+      { id: 2, number: 2, capacity: 8, available: 0 },
     ],
+    registrations: [
+      { id: 21, name: 'Anna Muster', email: null, isGuest: false, menuId: 1, menuName: 'Fleisch', tableId: 1, tableNumber: 1, guestOf: null },
+      { id: 22, name: 'Gus Guest', email: 'gus@example.com', isGuest: true, menuId: null, menuName: null, tableId: null, tableNumber: null, guestOf: null },
+    ],
+    availableUsers: [{ id: 30, displayName: 'Egon Beispiel' }],
     ...over,
   };
 }
 
 describe('SocialEventAdminPage', () => {
-  let api: Record<'get' | 'put' | 'post' | 'delete', ReturnType<typeof vi.fn>>;
+  let api: Record<'get' | 'put' | 'post' | 'patch' | 'delete', ReturnType<typeof vi.fn>>;
   let confirm: { ask: ReturnType<typeof vi.fn> };
   let notify: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let navigate: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    api = { get: vi.fn().mockResolvedValue(dto()), put: vi.fn(), post: vi.fn(), delete: vi.fn() };
+    api = { get: vi.fn().mockResolvedValue(dto()), put: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
     confirm = { ask: vi.fn().mockResolvedValue(true) };
     notify = { success: vi.fn(), error: vi.fn() };
     TestBed.configureTestingModule({
@@ -49,13 +53,18 @@ describe('SocialEventAdminPage', () => {
       nav: { back: 'Zurück' },
       validation: { required: 'Das Feld :field ist erforderlich.' },
       guests: { guest: 'Gast' },
-      events: { delete_success: 'Anlass gelöscht', lock_success: 'Gesperrt', unlock_success: 'Entsperrt', update_success: 'Aktualisiert', unregistration_success: 'Abgemeldet', unregister_user_confirm: ':name abmelden?', locked: 'Gesperrt', no_participants: 'Noch keine Anmeldungen.' },
+      auth: { register_user: ':username anmelden?' },
+      actions: { cancel: 'Abbrechen' },
+      events: { delete_success: 'Anlass gelöscht', lock_success: 'Gesperrt', unlock_success: 'Entsperrt', update_success: 'Aktualisiert', unregistration_success: 'Abgemeldet', unregister_user_confirm: ':name abmelden?', locked: 'Gesperrt', no_participants: 'Noch keine Anmeldungen.',
+        registration_success: 'Angemeldet', add_member: 'Mitglied hinzufügen', search_member: 'Mitglied suchen',
+        all_members_registered: 'Alle Mitglieder sind bereits angemeldet.', no_member_found: 'Kein Mitglied gefunden.' },
       social_events: {
         libero: 'Kein Wunsch',
         name: 'Name', date: 'Datum', description: 'Beschreibung', registration_close: 'Anmeldeschluss', menus: 'Menüoptionen', menus_hint: 'Menü-Hinweis',
         tables: 'Tische', tables_hint: 'Tisch-Hinweis', save: 'Speichern', lock: 'Sperren', unlock: 'Entsperren', lock_confirm: 'Anlass sperren?',
         unlock_confirm: 'Anlass entsperren?', delete: 'Löschen', delete_confirm: 'Anlass dauerhaft löschen?', participants: 'Teilnehmer',
         add_guest: 'Gast hinzufügen', unregister: 'Anlass abmelden', table_number: 'Tisch :number', not_found: 'Anlass nicht gefunden',
+        change: 'Ändern', register: 'Anmelden', guest_of: 'Gast von :name', remove_with_guests_confirm: ':name abmelden? Gäste (:names) auch.', menu: 'Menü', table: 'Tisch', select_menu: 'Menü auswählen',
       },
       navigation: { home: 'Startseite' },
     });
@@ -82,7 +91,20 @@ describe('SocialEventAdminPage', () => {
       el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
       await fixture.whenStable();
     };
-    return { fixture, el, buttonIn, click, type, submit };
+    const choose = (id: string, value: string) => {
+      const select = el.querySelector<HTMLSelectElement>(`#${id}`)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    };
+    const addMember = () => el.querySelector<HTMLElement>('[data-add-member]')!;
+    const pick = async (query: string) => {
+      const search = addMember().querySelector<HTMLInputElement>('[data-member-search]')!;
+      search.value = query;
+      search.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      await click(addMember().querySelector<HTMLElement>('[data-match]')!);
+    };
+    return { fixture, el, buttonIn, click, type, submit, choose, addMember, pick };
   }
 
   it('renders the header, the form in edit mode and the participants', async () => {
@@ -213,5 +235,125 @@ describe('SocialEventAdminPage', () => {
     const { el } = await render();
 
     expect(el.textContent).toContain('Anlass nicht gefunden');
+  });
+  describe('add member', () => {
+    it('picks a member, requires a menu, registers with menu and table after confirming', async () => {
+      api.post.mockResolvedValue(dto({ availableUsers: [] }));
+      const { fixture, el, buttonIn, click, choose, addMember, pick } = await render();
+
+      await pick('egon');
+      expect(addMember().querySelector('[data-selected]')?.textContent).toContain('Egon Beispiel');
+      const register = buttonIn(addMember(), 'Anmelden');
+      expect(register.disabled).toBe(true);
+      expect(el.querySelector<HTMLSelectElement>('#add-table')!.querySelector<HTMLOptionElement>('option[value="2"]')!.disabled).toBe(true);
+
+      choose('add-menu', '2');
+      choose('add-table', '1');
+      await fixture.whenStable();
+      expect(register.disabled).toBe(false);
+      await click(register);
+
+      expect(confirm.ask).toHaveBeenCalledWith('Egon Beispiel anmelden?');
+      expect(api.post).toHaveBeenCalledWith('/social-events/4/registrations/30', { menuId: 2, tableId: 1 }, undefined);
+      expect(notify.success).toHaveBeenCalledWith('events.registration_success');
+      expect(addMember().textContent).toContain('Alle Mitglieder sind bereits angemeldet.');
+    });
+
+    it('without menus the member can be registered right away; libero sends tableId null', async () => {
+      api.get.mockResolvedValue(dto({ menuOptions: [] }));
+      api.post.mockResolvedValue(dto());
+      const { el, buttonIn, click, addMember, pick } = await render();
+
+      await pick('egon');
+      expect(el.querySelector('#add-menu')).toBeNull();
+      await click(buttonIn(addMember(), 'Anmelden'));
+
+      expect(api.post).toHaveBeenCalledWith('/social-events/4/registrations/30', { menuId: null, tableId: null }, undefined);
+    });
+
+    it('does not register when the confirmation is cancelled', async () => {
+      confirm.ask.mockResolvedValue(false);
+      const { fixture, buttonIn, click, choose, addMember, pick } = await render();
+
+      await pick('egon');
+      choose('add-menu', '1');
+      await fixture.whenStable();
+      await click(buttonIn(addMember(), 'Anmelden'));
+
+      expect(api.post).not.toHaveBeenCalled();
+      expect(addMember().querySelector('[data-selected]')).not.toBeNull();
+    });
+  });
+
+  describe('change a registration', () => {
+    it('opens prefilled selects; the own full table stays selectable', async () => {
+      api.get.mockResolvedValue(
+        dto({ registrations: [{ ...dto().registrations[0], tableId: 2, tableNumber: 2 }, dto().registrations[1]] }),
+      );
+      const { el, click } = await render();
+      const row = el.querySelector<HTMLElement>('[data-participant]')!;
+
+      await click(row.querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
+
+      expect(el.querySelector<HTMLSelectElement>('#edit-menu')!.value).toBe('1');
+      expect(el.querySelector<HTMLSelectElement>('#edit-table')!.value).toBe('2');
+      expect(el.querySelector<HTMLOptionElement>('#edit-table option[value="2"]')!.disabled).toBe(false);
+    });
+
+    it('saves a guest registration with PATCH and closes the editor', async () => {
+      const changed = { ...dto().registrations[1], menuId: 2, menuName: 'Fisch', tableId: 1, tableNumber: 1 };
+      api.patch.mockResolvedValue(dto({ registrations: [dto().registrations[0], changed] }));
+      const { fixture, el, buttonIn, click, choose } = await render();
+      const guestRow = () => el.querySelectorAll<HTMLElement>('[data-participant]')[1];
+
+      await click(guestRow().querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
+      expect(buttonIn(guestRow(), 'Speichern').disabled).toBe(true);
+      choose('edit-menu', '2');
+      choose('edit-table', '1');
+      await fixture.whenStable();
+      await click(buttonIn(guestRow(), 'Speichern'));
+
+      expect(api.patch).toHaveBeenCalledWith('/social-events/4/registrations/22', { menuId: 2, tableId: 1 }, undefined);
+      expect(notify.success).toHaveBeenCalledWith('events.update_success');
+      expect(el.querySelector('[data-edit-choice]')).toBeNull();
+      expect(guestRow().textContent).toContain('Fisch');
+    });
+
+    it('cancel closes the editor without saving', async () => {
+      const { el, click } = await render();
+      const row = el.querySelector<HTMLElement>('[data-participant]')!;
+
+      await click(row.querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
+      await click(row.querySelector<HTMLElement>('button[aria-label="Abbrechen"]')!);
+
+      expect(el.querySelector('[data-edit-choice]')).toBeNull();
+      expect(api.patch).not.toHaveBeenCalled();
+    });
+
+    it('a 409 (table full) reaches the toast and keeps the editor open', async () => {
+      api.patch.mockRejectedValue(new ApiError(409, 'social_events.table_full'));
+      const { el, buttonIn, click } = await render();
+      const row = el.querySelector<HTMLElement>('[data-participant]')!;
+
+      await click(row.querySelector<HTMLElement>('button[aria-label="Ändern"]')!);
+      await click(buttonIn(row, 'Speichern'));
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(notify.error).toHaveBeenCalledWith('social_events.table_full', {});
+      expect(el.querySelector('[data-edit-choice]')).not.toBeNull();
+    });
+  });
+  it('a guest brought by a member shows who brought them; removing the member names their guests', async () => {
+    const maria = { id: 23, name: 'Maria Muster', email: null, isGuest: true, menuId: 1, menuName: 'Fleisch', tableId: null, tableNumber: null, guestOf: 'Anna Muster' };
+    api.get.mockResolvedValue(dto({ registrations: [...dto().registrations, maria] }));
+    api.delete.mockResolvedValue(dto({ registrations: [dto().registrations[1]] }));
+    const { el, click } = await render();
+    const rows = el.querySelectorAll<HTMLElement>('[data-participant]');
+
+    expect(rows[2].querySelector('[data-guest-of]')?.textContent).toContain('Gast von Anna Muster');
+    expect(rows[1].querySelector('[data-guest-of]')).toBeNull();
+
+    await click(rows[0].querySelector<HTMLElement>('button[aria-label="Anlass abmelden"]')!);
+    expect(confirm.ask).toHaveBeenCalledWith('Anna Muster abmelden? Gäste (Maria Muster) auch.', { danger: true });
   });
 });

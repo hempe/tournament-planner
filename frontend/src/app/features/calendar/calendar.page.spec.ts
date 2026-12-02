@@ -12,7 +12,7 @@ import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../core/flavo
 
 function ev(id: number, name: string, over: Partial<EventSummaryDto> = {}): EventSummaryDto {
   return {
-    id, name, date: '2099-06-05', capacity: 10, joined: 3, waitlist: 0, available: 5, isLocked: false, manuallyLocked: false,
+    id, name, date: '2099-06-05', capacity: 10, joined: 3, waitlist: 0, available: 5, isLocked: false, manuallyLocked: false, carts: null, cartsAvailable: null, description: null,
     userState: 'none', ...over,
   };
 }
@@ -150,6 +150,17 @@ describe('CalendarPage', () => {
     expect(el.textContent).toContain('Abendessen');
     expect(card('Abendessen').querySelector('a')?.getAttribute('href')).toBe('/social-events/9');
     expect(card('Abendessen').textContent).toContain('15 Plätze verfügbar');
+  });
+
+  it('member: status icons are filled (registered, waitlist, locked); the register icon stays outline', async () => {
+    loggedIn.set(true);
+    const { card } = await render();
+    const icon = (name: string, label: string) => card(name).querySelector(`ng-icon[aria-label="${label}"]`)?.getAttribute('name');
+
+    expect(icon('Registriert', 'Angemeldet')).toBe('phosphorUserCheckFill');
+    expect(icon('Wartend', 'Auf Warteliste')).toBe('phosphorHourglassFill');
+    expect(icon('Gesperrt', 'Gesperrt')).toBe('phosphorLockFill');
+    expect(card('Offen').querySelector('ng-icon')?.getAttribute('name')).toBe('lucideUserPlus');
   });
 
   it('phone list: shows an empty state for a month without events', async () => {

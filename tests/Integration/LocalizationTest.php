@@ -62,7 +62,10 @@ class LocalizationTest extends IntegrationTestCase
         $translator->setLocale('de');
         $this->assertEquals('Anlässe', __('nav.events'));
         $this->assertEquals('Benutzer', __('nav.users'));
-        $this->assertEquals('Abmelden', __('nav.logout'));
+        // "Logout", not "Abmelden": members confused logging out with unregistering from a tournament
+        $this->assertEquals('Logout', __('nav.logout'));
+        $this->assertEquals('Erfolgreich ausgeloggt', __('auth.logout_success'));
+        $this->assertNotEquals(__('auth.logout_success'), __('events.unregistration_success'), 'Logout and unregister messages must differ');
         $this->assertEquals('Turnier abmelden', __('events.unregister'));
         $this->assertNotEquals(__('nav.logout'), __('events.unregister'), 'Tournament unregister must not look like logout');
         $this->assertEquals('Anlass abmelden', __('social_events.unregister'));

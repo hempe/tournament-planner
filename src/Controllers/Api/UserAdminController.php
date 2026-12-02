@@ -132,6 +132,26 @@ final class UserAdminController
         });
     }
 
+    #[Put('/{id}/comment-reader')]
+    #[Returns(AdminUserDto::class)]
+    public function grantCommentReader(Request $request, array $params): Response
+    {
+        return $this->withUser($params, function (User $user) {
+            DB::$users->setCommentReader($user->id, true);
+            return Response::json($this->dto(DB::$users->get($user->id)));
+        });
+    }
+
+    #[Delete('/{id}/comment-reader')]
+    #[Returns(AdminUserDto::class)]
+    public function revokeCommentReader(Request $request, array $params): Response
+    {
+        return $this->withUser($params, function (User $user) {
+            DB::$users->setCommentReader($user->id, false);
+            return Response::json($this->dto(DB::$users->get($user->id)));
+        });
+    }
+
     #[Delete('/{id}')]
     public function delete(Request $request, array $params): Response
     {

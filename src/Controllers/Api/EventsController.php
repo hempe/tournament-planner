@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TP\Controllers\Api;
 
 use TP\Api\Dto\ApiDate;
+use TP\Api\Dto\CartRequest;
 use TP\Api\Dto\CommentRequest;
 use TP\Api\Dto\EventDetailDto;
 use TP\Api\Dto\EventSummaryDto;
@@ -22,6 +23,7 @@ use TP\Core\Attributes\Get;
 use TP\Core\Attributes\Middleware;
 use TP\Core\Attributes\Patch;
 use TP\Core\Attributes\Post;
+use TP\Core\Attributes\Put;
 use TP\Core\Attributes\Returns;
 use TP\Core\Attributes\RoutePrefix;
 use TP\Core\HttpStatus;
@@ -34,6 +36,7 @@ use TP\Middleware\CsrfMiddleware;
 use TP\Models\DB;
 use TP\Models\EventRegistration;
 use TP\Models\User;
+use TP\Services\CartRules;
 
 #[RoutePrefix('/api/events')]
 #[Middleware(CsrfMiddleware::class)]
@@ -68,7 +71,36 @@ final class EventsController
             return Response::apiError('events.locked_message', HttpStatus::CONFLICT);
         }
 
-        DB::$events->register($eventId, $userId, $request->getString('comment'));
+        // Without a free cart the member is registered without one (the response shows it)
+        DB::$events->register($eventId, $userId, $request->getString('comment'), $request->getBool('cart'));
+
+        return Response::json($this->detail($eventId, $userId));
+    }
+
+    /** Take or give back a cart while the tournament is not locked. */
+    #[Put('/{id}/registrations/me/cart')]
+    #[Middleware(AuthMiddleware::class)]
+    #[Body(CartRequest::class)]
+    #[Returns(EventDetailDto::class)]
+    public function setCart(Request $request, array $params): Response
+    {
+        $eventId = (int) $params['id'];
+        $userId = (int) User::id();
+
+        $event = DB::$events->get($eventId, $userId);
+        if ($event === null) {
+            return Response::apiError('events.not_found', HttpStatus::NOT_FOUND);
+        }
+        if ($event->isLocked) {
+            return Response::apiError('events.locked_message', HttpStatus::CONFLICT);
+        }
+        if ($this->myRegistration($eventId, $userId) === null) {
+            return Response::apiError('auth.not_registered', HttpStatus::NOT_FOUND);
+        }
+        $error = CartRules::take($event, $userId, $request->getBool('cart'));
+        if ($error !== null) {
+            return $error;
+        }
 
         return Response::json($this->detail($eventId, $userId));
     }
@@ -216,6 +248,7 @@ final class EventsController
             }
         }
         $social = DB::$socialEvents->getForTournament($eventId);
+        $withComments = User::canReadComments();
 
         return new EventDetailDto(
             EventSummaryDto::fromEvent($event),
@@ -224,8 +257,8 @@ final class EventsController
             $event->priceGuests,
             ApiDate::dateTime($event->registrationClose),
             $mine,
-            array_map(ParticipantDto::fromRegistration(...), $registrations),
-            array_map(GuestNameDto::fromGuest(...), DB::$guests->allForEvent($eventId)),
+            array_map(fn($r) => ParticipantDto::fromRegistration($r, $withComments), $registrations),
+            array_map(fn($g) => GuestNameDto::fromGuest($g, $withComments), DB::$guests->allForEvent($eventId)),
             $social === null ? null : SocialEventSummaryDto::fromSocialEvent($social),
         );
     }

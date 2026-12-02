@@ -43,6 +43,34 @@ test('bulk create with preview', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'E2E Bulk' })).toHaveCount(saturdays);
 });
 
+test('limit the carts of a tournament in the form', async ({ page }) => {
+  await page.goto('/events/5/admin');
+  await page.getByLabel('Carts').fill('8');
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(toast(page, 'Anlass erfolgreich aktualisiert')).toBeVisible();
+  await expect(page.locator('[data-carts]')).toContainText('8 von 8 frei');
+  await page.reload();
+  await expect(page.getByLabel('Carts')).toHaveValue('8');
+});
+
+test('set the description of several tournaments at once', async ({ page }) => {
+  await page.goto('/events');
+  await page.getByRole('checkbox', { name: 'E2E Turnier', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'E2E Admin', exact: true }).check();
+  await expect(page.locator('[data-selection-bar]')).toContainText('2 Turniere ausgewählt');
+  await page.getByRole('button', { name: 'Beschreibung ändern' }).click();
+  await page.locator('#bulk-description').fill('Kanonenstart 9 Uhr');
+  await page.getByRole('button', { name: 'Für 2 Turniere übernehmen' }).click();
+  await confirmDialog(page);
+  await expect(toast(page, 'Beschreibungen aktualisiert')).toBeVisible();
+  await expect(page.locator('[data-selection-bar]')).toHaveCount(0);
+
+  for (const id of [1, 5]) {
+    await page.goto(`/events/${id}`);
+    await expect(page.getByText('Kanonenstart 9 Uhr')).toBeVisible();
+  }
+});
+
 test('lock and unlock an event', async ({ page }) => {
   await page.goto('/events/5/admin');
   await page.getByRole('button', { name: 'Sperren', exact: true }).click();
@@ -66,6 +94,51 @@ test('export the participants as CSV', async ({ page }) => {
   for await (const chunk of stream) chunks.push(chunk as Buffer);
   const csv = Buffer.concat(chunks).toString('utf8');
   expect(csv).toContain('Olga Other');
+  expect(csv).toContain('"Bringe Schläger mit"');
+});
+
+test('a member with "Kommentare lesen" sees the comments on the tournament page', async ({ page }) => {
+  await page.goto('/users');
+  const max = page.locator('[data-user]', { hasText: 'Max Muster' });
+  await max.getByRole('button', { name: 'Darf Kommentare lesen' }).click();
+  await confirmDialog(page);
+  await expect(max.locator('[data-comment-reader-badge]')).toBeVisible();
+
+  await page.context().clearCookies();
+  await login(page, USERS.member);
+  await page.goto('/events/2');
+  await expect(page.locator('[data-participants] [data-comment]')).toHaveText('Bringe Schläger mit');
+
+  await page.context().clearCookies();
+  await login(page, USERS.other);
+  await page.goto('/events/2');
+  await expect(page.locator('[data-participants]')).toContainText('Olga Other');
+  await expect(page.locator('[data-participants] [data-comment]')).toHaveCount(0);
+});
+
+test('add a member to a dinner with menu and table, then change a registration', async ({ page }) => {
+  await page.goto('/social-events/1/admin');
+  const add = page.locator('[data-add-member]');
+  await add.getByLabel('Mitglied suchen').fill('olga');
+  await add.locator('[data-match]').first().click();
+  await add.getByLabel('Menü').selectOption({ label: 'Fisch' });
+  await add.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Tisch 2' });
+  await add.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await confirmDialog(page);
+  await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
+  const olga = page.locator('[data-participant]', { hasText: 'Olga' });
+  await expect(olga).toContainText('Tisch 2');
+  await expect(olga).toContainText('Fisch');
+
+  await page.goto('/social-events/2/admin');
+  const max = page.locator('[data-participant]', { hasText: 'Max' });
+  await expect(max).toContainText('Tisch 1');
+  await max.getByRole('button', { name: 'Ändern' }).click();
+  await max.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Kein Wunsch' });
+  await max.getByRole('button', { name: 'Speichern' }).click();
+  await expect(toast(page, 'Anlass erfolgreich aktualisiert')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-participant]', { hasText: 'Max' })).toContainText('Kein Wunsch');
 });
 
 test('create a user', async ({ page }) => {

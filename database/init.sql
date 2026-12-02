@@ -59,12 +59,22 @@ ALTER TABLE events ADD COLUMN IF NOT EXISTS price_guests VARCHAR(100) NULL;
 ALTER TABLE events MODIFY COLUMN price_members VARCHAR(100) NULL;
 ALTER TABLE events MODIFY COLUMN price_guests VARCHAR(100) NULL;
 ALTER TABLE events ADD COLUMN IF NOT EXISTS registration_close DATETIME NULL;
+-- Limited carts: events.carts NULL = the tournament offers none, event_users.cart = the member holds one (waitlist too)
+ALTER TABLE events ADD COLUMN IF NOT EXISTS carts INT NULL;
+ALTER TABLE event_users ADD COLUMN IF NOT EXISTS cart BOOLEAN NOT NULL DEFAULT 0;
 -- Amigos flavour fields (unused by El Faro): phone and handicap admin-only, prio = waitlist priority (lower first)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(255) NULL;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS handicap DECIMAL(4,1) NULL;
 ALTER TABLE users MODIFY COLUMN handicap DECIMAL(4,1) NULL;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS prio INT NULL;
--- Older databases (the Amigos app) lack the key the registration upsert relies on
+-- Role "Kommentare lesen": sees everyone's registration comments on the tournament page
+ALTER TABLE users ADD COLUMN IF NOT EXISTS comment_reader BOOLEAN NOT NULL DEFAULT 0;
+-- Older databases (the Amigos app) lack the key the registration upsert relies on.
+-- Without it a reload or double click registered a member twice: keep each member's earliest registration
+-- per tournament (it holds their place) and remove the later copies, else adding the key fails.
+-- Does nothing once the key exists.
+DELETE later FROM event_users AS later
+JOIN event_users AS earlier ON earlier.userId = later.userId AND earlier.eventId = later.eventId AND earlier.id < later.id;
 ALTER TABLE event_users ADD UNIQUE KEY IF NOT EXISTS unique_user_event (userId, eventId);
 
 CREATE TABLE IF NOT EXISTS social_events (
@@ -111,3 +121,6 @@ CREATE TABLE IF NOT EXISTS social_registrations (
 );
 
 ALTER TABLE social_registrations MODIFY COLUMN IF EXISTS menuId INT NULL;
+-- Guests a member brought: they go away with the member's registration (and with the user)
+ALTER TABLE social_registrations ADD COLUMN IF NOT EXISTS guestOfUserId INT NULL;
+ALTER TABLE social_registrations ADD CONSTRAINT FK_SREG_GUEST_OF FOREIGN KEY IF NOT EXISTS (guestOfUserId) REFERENCES users(id) ON DELETE CASCADE;

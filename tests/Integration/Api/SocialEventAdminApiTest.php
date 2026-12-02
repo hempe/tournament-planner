@@ -55,6 +55,8 @@ class SocialEventAdminApiTest extends IntegrationTestCase
         $this->assertSame(403, $this->json('PUT', "/api/social-events/{$id}/lock")->statusCode);
         $this->assertSame(403, $this->json('DELETE', "/api/social-events/{$id}/lock")->statusCode);
         $this->assertSame(403, $this->json('DELETE', "/api/social-events/{$id}/registrations/1")->statusCode);
+        $this->assertSame(403, $this->json('POST', "/api/social-events/{$id}/registrations/1", ['menuId' => null, 'tableId' => null])->statusCode);
+        $this->assertSame(403, $this->json('PATCH', "/api/social-events/{$id}/registrations/1", ['menuId' => null, 'tableId' => null])->statusCode);
     }
 
     public function testCreateLinkedToTournamentAndStandalone(): void
@@ -217,5 +219,224 @@ class SocialEventAdminApiTest extends IntegrationTestCase
         $response = $this->json('DELETE', "/api/social-events/{$id}/registrations/{$registrationId}");
         $this->assertSame(200, $response->statusCode);
         $this->assertSame([], $response->json()['registrations']);
+    }
+
+    private function member(string $name = 'jane', string $first = 'Jane', string $last = 'Doe'): int
+    {
+        return DB::$users->create($name, 'Pass123!', firstName: $first, lastName: $last);
+    }
+
+    private function menuId(int $id, int $index = 0): int
+    {
+        return DB::$socialEvents->menus($id)[$index]->id;
+    }
+
+    private function tableId(int $id, int $index = 0): int
+    {
+        return DB::$socialEvents->tables($id)[$index]->id;
+    }
+
+    public function testAdminDetailListsMembersNotYetRegistered(): void
+    {
+        $janeId = $this->member();
+        $bobId = $this->member('bob', 'Bob', 'Builder');
+        $id = $this->socialEvent();
+        DB::$socialEvents->register($id, $janeId, $this->menuId($id), null);
+        DB::$socialEvents->registerGuest($id, 'Gina', 'Guest', '', $this->menuId($id), null);
+        $this->admin();
+
+        $available = $this->json('GET', "/api/social-events/{$id}/admin")->json()['availableUsers'];
+
+        $ids = array_column($available, 'id');
+        $this->assertContains($bobId, $ids);
+        $this->assertNotContains($janeId, $ids);
+        $this->assertSame('Bob Builder', $available[array_search($bobId, $ids, true)]['displayName']);
+    }
+
+    public function testAdminRegistersMemberWithMenuAndTable(): void
+    {
+        $janeId = $this->member();
+        $id = $this->socialEvent();
+        $this->admin();
+
+        $response = $this->json('POST', "/api/social-events/{$id}/registrations/{$janeId}", [
+            'menuId' => $this->menuId($id, 1),
+            'tableId' => $this->tableId($id, 1),
+        ]);
+
+        $this->assertSame(200, $response->statusCode);
+        $registration = DB::$socialEvents->getUserRegistration($id, $janeId);
+        $this->assertSame('Fleisch', $registration->menuName);
+        $this->assertSame(2, $registration->tableNumber);
+        $this->assertNotContains($janeId, array_column($response->json()['availableUsers'], 'id'));
+        $row = $response->json()['registrations'][0];
+        $this->assertSame($this->menuId($id, 1), $row['menuId']);
+        $this->assertSame($this->tableId($id, 1), $row['tableId']);
+    }
+
+    public function testAdminRegistersMemberOnLockedEvent(): void
+    {
+        $janeId = $this->member();
+        $id = $this->socialEvent();
+        DB::$socialEvents->lock($id);
+        $this->admin();
+
+        $response = $this->json('POST', "/api/social-events/{$id}/registrations/{$janeId}", ['menuId' => $this->menuId($id), 'tableId' => null]);
+
+        $this->assertSame(200, $response->statusCode);
+        $this->assertNotNull(DB::$socialEvents->getUserRegistration($id, $janeId));
+    }
+
+    public function testAdminRegisterMemberRules(): void
+    {
+        $janeId = $this->member();
+        $bobId = $this->member('bob', 'Bob', 'Builder');
+        $id = $this->socialEvent('Fisch,Fleisch', '1');
+        $other = $this->socialEvent();
+        DB::$socialEvents->register($id, $bobId, $this->menuId($id), $this->tableId($id));
+        $this->admin();
+        $url = "/api/social-events/{$id}/registrations/{$janeId}";
+
+        $noMenu = $this->json('POST', $url, ['menuId' => null, 'tableId' => null]);
+        $this->assertSame(422, $noMenu->statusCode);
+        $this->assertSame('social_events.invalid_menu', $noMenu->json()['fields']['menuId']['key']);
+
+        $foreignTable = $this->json('POST', $url, ['menuId' => $this->menuId($id), 'tableId' => $this->tableId($other)]);
+        $this->assertSame(422, $foreignTable->statusCode);
+        $this->assertSame('social_events.invalid_table', $foreignTable->json()['fields']['tableId']['key']);
+
+        $full = $this->json('POST', $url, ['menuId' => $this->menuId($id), 'tableId' => null]);
+        $this->assertSame(409, $full->statusCode);
+        $this->assertSame(['error' => 'social_events.event_full'], $full->json());
+
+        $twice = $this->json('POST', "/api/social-events/{$id}/registrations/{$bobId}", ['menuId' => $this->menuId($id), 'tableId' => null]);
+        $this->assertSame(409, $twice->statusCode);
+        $this->assertSame(['error' => 'social_events.already_registered'], $twice->json());
+
+        $unknownUser = $this->json('POST', "/api/social-events/{$id}/registrations/999999", ['menuId' => $this->menuId($id), 'tableId' => null]);
+        $this->assertSame(404, $unknownUser->statusCode);
+        $this->assertSame(['error' => 'users.not_found'], $unknownUser->json());
+
+        $unknownEvent = $this->json('POST', "/api/social-events/999999/registrations/{$janeId}", ['menuId' => null, 'tableId' => null]);
+        $this->assertSame(404, $unknownEvent->statusCode);
+
+        $this->assertCount(1, DB::$socialEvents->registrations($id));
+    }
+
+    public function testAdminRegisterMemberOnFullTableIs409(): void
+    {
+        $janeId = $this->member();
+        $bobId = $this->member('bob', 'Bob', 'Builder');
+        $id = $this->socialEvent('', '1,4');
+        DB::$socialEvents->register($id, $bobId, null, $this->tableId($id, 0));
+        $this->admin();
+
+        $response = $this->json('POST', "/api/social-events/{$id}/registrations/{$janeId}", ['menuId' => null, 'tableId' => $this->tableId($id, 0)]);
+
+        $this->assertSame(409, $response->statusCode);
+        $this->assertSame(['error' => 'social_events.table_full'], $response->json());
+    }
+
+    public function testAdminChangesMemberAndGuestRegistrations(): void
+    {
+        $janeId = $this->member();
+        $id = $this->socialEvent();
+        DB::$socialEvents->register($id, $janeId, $this->menuId($id, 0), null);
+        DB::$socialEvents->registerGuest($id, 'Gina', 'Guest', '', $this->menuId($id, 0), null);
+        $this->admin();
+
+        foreach (DB::$socialEvents->registrations($id) as $registration) {
+            $response = $this->json('PATCH', "/api/social-events/{$id}/registrations/{$registration->id}", [
+                'menuId' => $this->menuId($id, 1),
+                'tableId' => $this->tableId($id, 0),
+            ]);
+            $this->assertSame(200, $response->statusCode);
+        }
+
+        foreach (DB::$socialEvents->registrations($id) as $registration) {
+            $this->assertSame('Fleisch', $registration->menuName);
+            $this->assertSame(1, $registration->tableNumber);
+        }
+        $this->assertCount(2, DB::$socialEvents->registrations($id));
+    }
+
+    public function testAdminChangesRegistrationOnLockedAndFullEvent(): void
+    {
+        $janeId = $this->member();
+        $id = $this->socialEvent('', '1');
+        DB::$socialEvents->register($id, $janeId, null, $this->tableId($id));
+        DB::$socialEvents->lock($id);
+        $registrationId = DB::$socialEvents->getUserRegistration($id, $janeId)->id;
+        $this->admin();
+
+        $keep = $this->json('PATCH', "/api/social-events/{$id}/registrations/{$registrationId}", ['menuId' => null, 'tableId' => $this->tableId($id)]);
+        $this->assertSame(200, $keep->statusCode);
+
+        $libero = $this->json('PATCH', "/api/social-events/{$id}/registrations/{$registrationId}", ['menuId' => null, 'tableId' => null]);
+        $this->assertSame(200, $libero->statusCode);
+        $this->assertNull(DB::$socialEvents->getUserRegistration($id, $janeId)->tableNumber);
+    }
+
+    public function testAdminChangeRegistrationRules(): void
+    {
+        $janeId = $this->member();
+        $bobId = $this->member('bob', 'Bob', 'Builder');
+        $id = $this->socialEvent('Fisch,Fleisch', '1,4');
+        $other = $this->socialEvent();
+        DB::$socialEvents->register($id, $bobId, $this->menuId($id), $this->tableId($id, 0));
+        DB::$socialEvents->register($id, $janeId, $this->menuId($id), null);
+        DB::$socialEvents->register($other, $janeId, $this->menuId($other), null);
+        $registrationId = DB::$socialEvents->getUserRegistration($id, $janeId)->id;
+        $foreignRegistrationId = DB::$socialEvents->getUserRegistration($other, $janeId)->id;
+        $this->admin();
+        $url = "/api/social-events/{$id}/registrations/{$registrationId}";
+
+        $fullTable = $this->json('PATCH', $url, ['menuId' => $this->menuId($id), 'tableId' => $this->tableId($id, 0)]);
+        $this->assertSame(409, $fullTable->statusCode);
+        $this->assertSame(['error' => 'social_events.table_full'], $fullTable->json());
+
+        $noMenu = $this->json('PATCH', $url, ['menuId' => null, 'tableId' => null]);
+        $this->assertSame(422, $noMenu->statusCode);
+
+        $foreign = $this->json('PATCH', "/api/social-events/{$id}/registrations/{$foreignRegistrationId}", ['menuId' => $this->menuId($id), 'tableId' => null]);
+        $this->assertSame(404, $foreign->statusCode);
+        $this->assertSame(['error' => 'social_events.not_found'], $foreign->json());
+
+        $this->assertNull(DB::$socialEvents->getUserRegistration($id, $janeId)->tableNumber);
+    }
+
+    public function testAdminSeesWhoBroughtAGuestAndRemovingTheMemberRemovesTheirGuests(): void
+    {
+        $janeId = $this->member();
+        $id = $this->socialEvent();
+        DB::$socialEvents->register($id, $janeId, $this->menuId($id), null);
+        DB::$socialEvents->registerGuest($id, 'Maria', 'Doe', '', $this->menuId($id), null, $janeId);
+        DB::$socialEvents->registerGuest($id, 'Solo', 'Guest', 'solo@example.com', $this->menuId($id), null);
+        $this->admin();
+
+        $rows = $this->json('GET', "/api/social-events/{$id}/admin")->json()['registrations'];
+        $byName = array_column($rows, 'guestOf', 'name');
+        ksort($byName);
+        $this->assertSame(['Jane Doe' => null, 'Maria Doe' => 'Jane Doe', 'Solo Guest' => null], $byName);
+
+        $janeRegistration = DB::$socialEvents->getUserRegistration($id, $janeId)->id;
+        $response = $this->json('DELETE', "/api/social-events/{$id}/registrations/{$janeRegistration}");
+
+        $this->assertSame(200, $response->statusCode);
+        $this->assertSame(['Solo Guest'], array_column($response->json()['registrations'], 'name'));
+    }
+
+    public function testAdminRemovingAGuestKeepsTheMember(): void
+    {
+        $janeId = $this->member();
+        $id = $this->socialEvent();
+        DB::$socialEvents->register($id, $janeId, $this->menuId($id), null);
+        DB::$socialEvents->registerGuest($id, 'Maria', 'Doe', '', $this->menuId($id), null, $janeId);
+        $maria = DB::$socialEvents->guestsOf($id, $janeId)[0]->id;
+        $this->admin();
+
+        $response = $this->json('DELETE', "/api/social-events/{$id}/registrations/{$maria}");
+
+        $this->assertSame(['Jane Doe'], array_column($response->json()['registrations'], 'name'));
     }
 }

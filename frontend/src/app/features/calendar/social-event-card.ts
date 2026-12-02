@@ -1,7 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck, lucideLock, lucidePlus } from '@ng-icons/lucide';
+import { lucidePlus } from '@ng-icons/lucide';
+import { phosphorCheckCircleFill, phosphorLockFill } from '@ng-icons/phosphor-icons/fill';
 import { SocialEventSummaryDto } from '../../core/api/generated';
 import { parseApiDate } from '../../core/format/dates';
 import { ChoicePipe } from '../../core/i18n/choice.pipe';
@@ -12,7 +13,8 @@ import { socialStatus } from '../social-events/social-status';
 @Component({
   selector: 'app-social-event-card',
   imports: [RouterLink, NgIcon, TranslatePipe, ChoicePipe],
-  providers: [provideIcons({ lucideCheck, lucidePlus, lucideLock })],
+  // Status icons are filled (Phosphor) like on the tournament cards; the register action stays outline
+  providers: [provideIcons({ phosphorCheckCircleFill, phosphorLockFill, lucidePlus })],
   template: `
     <div data-card [attr.data-state]="state()" class="relative rounded-md text-sm" [class]="stateClasses()">
       <a [routerLink]="['/social-events', event().id]" class="block p-2">
@@ -31,9 +33,9 @@ import { socialStatus } from '../social-events/social-status';
         <span class="absolute right-2 bottom-1.5 flex items-center gap-1">
           @switch (state()) {
             @case ('registered') {
-              <ng-icon name="lucideCheck" size="18" [attr.aria-label]="'social_events.registered' | t" />
+              <ng-icon name="phosphorCheckCircleFill" size="18" [attr.aria-label]="'social_events.registered' | t" />
               @if (event().isLocked) {
-                <ng-icon name="lucideLock" size="16" [attr.aria-label]="'events.locked' | t" />
+                <ng-icon name="phosphorLockFill" size="16" [attr.aria-label]="'events.locked' | t" />
               }
             }
             @case ('open') {
@@ -41,7 +43,7 @@ import { socialStatus } from '../social-events/social-status';
             }
             @default {
               @if (event().isLocked) {
-                <ng-icon name="lucideLock" size="16" [attr.aria-label]="'events.locked' | t" />
+                <ng-icon name="phosphorLockFill" size="16" [attr.aria-label]="'events.locked' | t" />
               }
             }
           }

@@ -3,7 +3,7 @@ import { Features } from '../../../core/flavor/flavor';
 import { Component, computed, inject, input, resource, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePencil, lucidePlus, lucideSearch, lucideTrash2, lucideUserMinus, lucideX } from '@ng-icons/lucide';
+import { lucideCar, lucidePencil, lucidePlus, lucideTrash2, lucideUserMinus, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { HlmInputImports } from '@ui/input';
@@ -28,10 +28,9 @@ import { Badge } from '../../../shared/ui/badge';
 import { Page, PageHeader } from '../../../shared/ui/page';
 import { SocialEventRow } from '../../social-events/social-event-row';
 import { EventForm } from './event-form';
-import { filterMembers } from './member-search';
+import { MemberPicker } from '../member-picker/member-picker';
 
 /** Matches shown below the member search. */
-const MAX_MATCHES = 8;
 
 interface RegistrationGroup {
   /** Heading key. */
@@ -49,7 +48,7 @@ interface GuestGroup {
 
 @Component({
   selector: 'app-event-admin-page',
-  imports: [LoadError, 
+  imports: [LoadError, MemberPicker, 
     RouterLink,
     NgIcon,
     HlmButtonImports,
@@ -64,7 +63,7 @@ interface GuestGroup {
     PageHeader,
     SocialEventRow,
   ],
-  providers: [provideIcons({ lucidePencil, lucidePlus, lucideSearch, lucideTrash2, lucideUserMinus, lucideX })],
+  providers: [provideIcons({ lucideCar, lucidePencil, lucidePlus, lucideTrash2, lucideUserMinus, lucideX })],
   template: `
     @if (detail.hasValue()) {
       @let d = detail.value();
@@ -104,6 +103,11 @@ interface GuestGroup {
         <section hlmCard data-registrations>
           <div hlmCardHeader>
             <h2 hlmCardTitle>{{ 'events.registrations' | t }} ({{ d.event.joined }}/{{ d.event.capacity }})</h2>
+            @if (d.event.carts !== null) {
+              <p data-carts class="text-sm text-muted-foreground">
+                {{ 'events.carts' | t }}: {{ 'events.carts_available' | t: { available: d.event.cartsAvailable ?? 0, total: d.event.carts } }}
+              </p>
+            }
           </div>
           <div hlmCardContent class="flex flex-col gap-4">
             @for (g of groups(); track g.key + g.waitlist) {
@@ -118,6 +122,9 @@ interface GuestGroup {
                         <div class="flex min-w-0 flex-1 flex-col pt-[0.3em]">
                           <div class="flex flex-wrap items-baseline gap-x-2">
                             <span data-name class="font-medium">{{ r.name }}</span>
+                            @if (r.cart) {
+                              <span appBadge variant="outline" data-cart-badge>{{ 'events.cart' | t }}</span>
+                            }
                             <span class="text-xs text-muted-foreground">{{ formatDateTime(r.registeredAt) }}</span>
                           </div>
                           @if (editing() === r.userId) {
@@ -142,6 +149,22 @@ interface GuestGroup {
                           }
                         </div>
                         <div class="flex shrink-0 gap-0.5">
+                          @if (d.event.carts !== null) {
+                            <button
+                              hlmBtn
+                              variant="ghost"
+                              size="icon-sm"
+                              type="button"
+                              data-cart-toggle
+                              [class.text-primary]="r.cart"
+                              [attr.aria-label]="(r.cart ? 'events.return_cart' : 'events.take_cart') | t"
+                              [attr.title]="(r.cart ? 'events.return_cart' : 'events.take_cart') | t"
+                              [disabled]="busy() || (!r.cart && d.event.cartsAvailable === 0)"
+                              (click)="toggleCart(r)"
+                            >
+                              <ng-icon name="lucideCar" />
+                            </button>
+                          }
                           @if (editing() !== r.userId) {
                             <button
                               hlmBtn
@@ -184,63 +207,32 @@ interface GuestGroup {
         <section hlmCard data-add-member>
           <div hlmCardHeader><h2 hlmCardTitle>{{ 'events.add_member' | t }}</h2></div>
           <div hlmCardContent class="flex flex-col gap-2">
-            @if (d.availableUsers.length === 0) {
-              <p class="text-muted-foreground">{{ 'events.all_members_registered' | t }}</p>
-            } @else if (selected(); as user) {
-              <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <span data-selected class="inline-flex h-9 items-center gap-1 rounded-md border bg-muted/50 pr-1 pl-2.5 text-sm sm:max-w-[16rem]">
-                  <span class="truncate pt-[0.3em] font-medium">{{ user.displayName }}</span>
-                  <button hlmBtn variant="ghost" size="icon-xs" type="button" class="ml-auto" [attr.aria-label]="'actions.cancel' | t" (click)="clearSelection()">
-                    <ng-icon name="lucideX" />
-                  </button>
-                </span>
-                <input
-                  hlmInput
-                  class="sm:flex-1"
-                  [attr.aria-label]="'events.comment' | t"
-                  [attr.placeholder]="'events.comment' | t"
-                  [value]="addComment()"
-                  (input)="addComment.set($any($event.target).value)"
-                />
-                <button hlmBtn type="button" [disabled]="busy()" (click)="registerUser(d, user.id, user.displayName)">
-                  {{ (d.event.available > 0 ? 'events.register' : 'events.waitlist') | t }}
-                </button>
-              </div>
-            } @else {
-              <div class="relative">
-                <ng-icon name="lucideSearch" class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <input
-                  hlmInput
-                  class="pl-8"
-                  data-member-search
-                  autocomplete="off"
-                  [attr.aria-label]="'events.search_member' | t"
-                  [attr.placeholder]="'events.search_member' | t"
-                  [value]="query()"
-                  (input)="query.set($any($event.target).value)"
-                  (keydown.enter)="selectFirstMatch()"
-                />
-              </div>
-              @if (query().trim()) {
-                @let found = matches();
-                @if (found.users.length === 0) {
-                  <p class="px-2.5 text-sm text-muted-foreground">{{ 'events.no_member_found' | t }}</p>
-                } @else {
-                  <ul data-matches class="flex flex-col">
-                    @for (u of found.users; track u.id) {
-                      <li>
-                        <button type="button" data-match class="w-full rounded-md px-2.5 pt-[calc(0.375rem+0.2em)] pb-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none" (click)="select(u)">
-                          {{ u.displayName }}
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                  @if (found.more > 0) {
-                    <p class="px-2.5 text-xs text-muted-foreground">{{ 'events.more_matches' | t: { count: found.more } }}</p>
-                  }
-                }
+            <app-member-picker [users]="d.availableUsers" [(selected)]="selected">
+              <input
+                hlmInput
+                class="sm:flex-1"
+                [attr.aria-label]="'events.comment' | t"
+                [attr.placeholder]="'events.comment' | t"
+                [value]="addComment()"
+                (input)="addComment.set($any($event.target).value)"
+              />
+              @if (d.event.carts !== null) {
+                <label class="flex shrink-0 items-center gap-2 text-sm" [class.text-muted-foreground]="d.event.cartsAvailable === 0">
+                  <input
+                    type="checkbox"
+                    data-add-cart
+                    class="size-4 accent-primary"
+                    [disabled]="d.event.cartsAvailable === 0"
+                    [checked]="addCart()"
+                    (change)="addCart.set($any($event.target).checked)"
+                  />
+                  {{ 'events.cart' | t }}
+                </label>
               }
-            }
+              <button hlmBtn type="button" [disabled]="busy()" (click)="registerUser(d, selected()!.id, selected()!.displayName)">
+                {{ (d.event.available > 0 ? 'events.register' : 'events.waitlist') | t }}
+              </button>
+            </app-member-picker>
           </div>
         </section>
 
@@ -341,13 +333,10 @@ export class EventAdminPage {
   /** User id of the registration whose comment is being edited. */
   protected readonly editing = signal<number | null>(null);
 
-  /** "Mitglied hinzufügen": search text, the picked member and the comment for the registration. */
-  protected readonly query = signal('');
+  /** "Mitglied hinzufügen": the picked member and the comment for the registration. */
   protected readonly selected = signal<UserOptionDto | null>(null);
   protected readonly addComment = signal('');
-  protected readonly matches = computed(() =>
-    filterMembers(this.detail.hasValue() ? this.detail.value().availableUsers : [], this.query(), MAX_MATCHES),
-  );
+  protected readonly addCart = signal(false);
 
   /** Bumped after the form's own save so the form is re-seeded only then (and on load), never by other actions. */
   private readonly seedVersion = signal(0);
@@ -365,6 +354,7 @@ export class EventAdminPage {
       priceMembers: d.priceMembers,
       priceGuests: d.priceGuests,
       registrationClose: d.registrationClose,
+      carts: d.event.carts,
     };
   });
 
@@ -464,21 +454,6 @@ export class EventAdminPage {
     }
   }
 
-  protected select(user: UserOptionDto): void {
-    this.selected.set(user);
-  }
-
-  protected selectFirstMatch(): void {
-    const first = this.matches().users[0];
-    if (first) {
-      this.select(first);
-    }
-  }
-
-  protected clearSelection(): void {
-    this.selected.set(null);
-    this.addComment.set('');
-  }
 
   protected async registerUser(d: EventAdminDto, userId: number, name: string): Promise<void> {
     const key = d.event.available > 0 ? 'auth.register_user' : 'auth.register_user_waitlist';
@@ -486,12 +461,19 @@ export class EventAdminPage {
       return;
     }
     await this.run(async () => {
-      const fresh = await eventAdminApi(this.api).register(this.id(), userId, { comment: this.addComment() });
-      this.clearSelection();
-      this.query.set('');
+      const cart = this.addCart() && d.event.carts !== null;
+      const fresh = await eventAdminApi(this.api).register(this.id(), userId, { comment: this.addComment(), cart });
+      this.selected.set(null);
+      this.addComment.set('');
+      this.addCart.set(false);
       this.notify.success('events.registration_success');
       return fresh;
     });
+  }
+
+  /** Admins give or take back a cart, also when locked (the server keeps the limit). */
+  protected async toggleCart(r: AdminRegistrationDto): Promise<void> {
+    await this.run(() => eventAdminApi(this.api).setCart(this.id(), r.userId, { cart: !r.cart }));
   }
 
   protected cancelEdit(r: AdminRegistrationDto): void {

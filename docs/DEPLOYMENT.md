@@ -126,6 +126,10 @@ logins, passwords, events, registrations, priorities, phones and handicaps are k
 1. [ ] **Backup:** phpMyAdmin → Export of the database (SQL), and download all old files via FTP. Keep both.
 2. [ ] **Dry run on your machine** with that export (Docker needed; prints only counts and the name check list):
    `bin/amigos-dry-run.sh /path/to/export.sql`. It must end with `Dry run OK.` (counts before = after).
+   `double_registrations_to_remove` shows how many double registrations of the old app (reload / double click, no
+   unique key) `init.sql` will delete: each member keeps their earliest registration per tournament. After the
+   cut-over, open the affected tournaments once: a removed copy may have held a spot that now belongs to the
+   waitlist (it moves up with the next registration change).
 3. [ ] **`.env`** on the server (see above), with the database settings from the old
    `private/credential.live.php` and `APP_ENV=production`.
 4. [ ] **phpMyAdmin → SQL:** run `database/init.sql` (without its first two lines `CREATE DATABASE` / `USE`, the

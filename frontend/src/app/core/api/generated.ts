@@ -23,6 +23,7 @@ export interface AdminRegistrationDto {
   registeredAt: string;
   rfeg: string | null;
   memberNumber: string | null;
+  cart: boolean;
 }
 
 export interface AdminSocialRegistrationDto {
@@ -30,8 +31,11 @@ export interface AdminSocialRegistrationDto {
   name: string;
   email: string | null;
   isGuest: boolean;
+  menuId: number | null;
   menuName: string | null;
+  tableId: number | null;
   tableNumber: number | null;
+  guestOf: string | null;
 }
 
 export interface AdminUserDto {
@@ -42,6 +46,7 @@ export interface AdminUserDto {
   displayName: string;
   male: boolean;
   isAdmin: boolean;
+  commentReader: boolean;
   rfeg: string | null;
   memberNumber: string | null;
   phone: string | null;
@@ -52,6 +57,11 @@ export interface AdminUserDto {
 
 export interface BulkCreateRequest {
   events: BulkEventDto[];
+}
+
+export interface BulkDescriptionRequest {
+  eventIds: number[];
+  description: string | null;
 }
 
 export interface BulkEventDto {
@@ -91,6 +101,10 @@ export interface CalendarDto {
   month: string;
   events: EventSummaryDto[];
   socialEvents: SocialEventSummaryDto[];
+}
+
+export interface CartRequest {
+  cart: boolean;
 }
 
 export interface ClientErrorReport {
@@ -138,6 +152,7 @@ export interface EventRequest {
   priceMembers: string | null;
   priceGuests: string | null;
   registrationClose: string | null;
+  carts: number | null;
 }
 
 export interface EventSummaryDto {
@@ -151,6 +166,9 @@ export interface EventSummaryDto {
   isLocked: boolean;
   userState: RegistrationState;
   manuallyLocked: boolean;
+  carts: number | null;
+  cartsAvailable: number | null;
+  description: string | null;
 }
 
 export interface EventUpdateRequest {
@@ -161,11 +179,13 @@ export interface EventUpdateRequest {
   priceMembers: string | null;
   priceGuests: string | null;
   registrationClose: string | null;
+  carts: number | null;
 }
 
 export interface GuestNameDto {
   firstName: string;
   lastName: string;
+  comment: string | null;
 }
 
 export interface GuestRegistrationRequest {
@@ -191,12 +211,14 @@ export interface MenuDto {
 export interface MyRegistrationDto {
   state: RegistrationState;
   comment: string;
+  cart: boolean;
 }
 
 export interface ParticipantDto {
   name: string;
   state: RegistrationState;
   handicap: number | null;
+  comment: string | null;
 }
 
 export interface PublicEventDto {
@@ -212,6 +234,7 @@ export interface PublicEventDto {
 
 export interface RegisterRequest {
   comment: string;
+  cart: boolean | null;
 }
 
 export type RegistrationState = 'none' | 'registered' | 'waitlist';
@@ -229,6 +252,7 @@ export interface SocialEventAdminDto {
   menuOptions: MenuDto[];
   tableOptions: TableDto[];
   registrations: AdminSocialRegistrationDto[];
+  availableUsers: UserOptionDto[];
 }
 
 export interface SocialEventDetailDto {
@@ -239,6 +263,7 @@ export interface SocialEventDetailDto {
   tables: TableDto[];
   myRegistration: SocialRegistrationDto | null;
   participants: SocialParticipantDto[];
+  myGuests: SocialGuestDto[];
 }
 
 export interface SocialEventRequest {
@@ -263,6 +288,15 @@ export interface SocialEventSummaryDto {
   userRegistered: boolean;
 }
 
+export interface SocialGuestDto {
+  id: number;
+  name: string;
+  menuId: number | null;
+  menuName: string | null;
+  tableId: number | null;
+  tableNumber: number | null;
+}
+
 export interface SocialGuestInfoDto {
   event: SocialEventSummaryDto;
   description: string | null;
@@ -277,6 +311,13 @@ export interface SocialGuestRequest {
   menuId: number | null;
   tableId: number | null;
   website: string | null;
+}
+
+export interface SocialMemberGuestRequest {
+  firstName: string;
+  lastName: string;
+  menuId: number | null;
+  tableId: number | null;
 }
 
 export interface SocialParticipantDto {
@@ -374,6 +415,8 @@ export function eventAdminApi(api: ApiClient) {
       api.get<EventSummaryDto[]>('/events', options),
     create: (body: EventRequest, options?: RequestOptions): Promise<EventAdminDto> =>
       api.post<EventAdminDto>('/events', body, options),
+    setDescriptions: (body: BulkDescriptionRequest, options?: RequestOptions): Promise<EventSummaryDto[]> =>
+      api.put<EventSummaryDto[]>('/events/description', body, options),
     show: (id: number | string, options?: RequestOptions): Promise<EventAdminDto> =>
       api.get<EventAdminDto>(`/events/${encodeURIComponent(id)}/admin`, options),
     update: (id: number | string, body: EventUpdateRequest, options?: RequestOptions): Promise<EventAdminDto> =>
@@ -386,6 +429,8 @@ export function eventAdminApi(api: ApiClient) {
       api.delete<EventAdminDto>(`/events/${encodeURIComponent(id)}/lock`, options),
     register: (id: number | string, userId: number | string, body: RegisterRequest, options?: RequestOptions): Promise<EventAdminDto> =>
       api.post<EventAdminDto>(`/events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(userId)}`, body, options),
+    setCart: (id: number | string, userId: number | string, body: CartRequest, options?: RequestOptions): Promise<EventAdminDto> =>
+      api.put<EventAdminDto>(`/events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(userId)}/cart`, body, options),
     updateComment: (id: number | string, userId: number | string, body: CommentRequest, options?: RequestOptions): Promise<EventAdminDto> =>
       api.patch<EventAdminDto>(`/events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(userId)}`, body, options),
     unregister: (id: number | string, userId: number | string, options?: RequestOptions): Promise<EventAdminDto> =>
@@ -409,6 +454,8 @@ export function eventsApi(api: ApiClient) {
       api.get<EventDetailDto>(`/events/${encodeURIComponent(id)}`, options),
     register: (id: number | string, body: RegisterRequest, options?: RequestOptions): Promise<EventDetailDto> =>
       api.post<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations`, body, options),
+    setCart: (id: number | string, body: CartRequest, options?: RequestOptions): Promise<EventDetailDto> =>
+      api.put<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations/me/cart`, body, options),
     updateComment: (id: number | string, body: CommentRequest, options?: RequestOptions): Promise<EventDetailDto> =>
       api.patch<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations/me`, body, options),
     unregister: (id: number | string, options?: RequestOptions): Promise<EventDetailDto> =>
@@ -434,6 +481,10 @@ export function socialEventAdminApi(api: ApiClient) {
       api.put<SocialEventAdminDto>(`/social-events/${encodeURIComponent(id)}/lock`, undefined, options),
     unlock: (id: number | string, options?: RequestOptions): Promise<SocialEventAdminDto> =>
       api.delete<SocialEventAdminDto>(`/social-events/${encodeURIComponent(id)}/lock`, options),
+    registerMember: (id: number | string, userId: number | string, body: SocialRegisterRequest, options?: RequestOptions): Promise<SocialEventAdminDto> =>
+      api.post<SocialEventAdminDto>(`/social-events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(userId)}`, body, options),
+    changeRegistration: (id: number | string, registrationId: number | string, body: SocialRegisterRequest, options?: RequestOptions): Promise<SocialEventAdminDto> =>
+      api.patch<SocialEventAdminDto>(`/social-events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(registrationId)}`, body, options),
     deleteRegistration: (id: number | string, registrationId: number | string, options?: RequestOptions): Promise<SocialEventAdminDto> =>
       api.delete<SocialEventAdminDto>(`/social-events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(registrationId)}`, options),
   };
@@ -447,6 +498,12 @@ export function socialEventsApi(api: ApiClient) {
       api.post<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations`, body, options),
     changeRegistration: (id: number | string, body: SocialRegisterRequest, options?: RequestOptions): Promise<SocialEventDetailDto> =>
       api.patch<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations/me`, body, options),
+    addOwnGuest: (id: number | string, body: SocialMemberGuestRequest, options?: RequestOptions): Promise<SocialEventDetailDto> =>
+      api.post<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations/me/guests`, body, options),
+    removeOwnGuest: (id: number | string, registrationId: number | string, options?: RequestOptions): Promise<SocialEventDetailDto> =>
+      api.delete<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations/me/guests/${encodeURIComponent(registrationId)}`, options),
+    changeOwnGuest: (id: number | string, registrationId: number | string, body: SocialRegisterRequest, options?: RequestOptions): Promise<SocialEventDetailDto> =>
+      api.patch<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations/me/guests/${encodeURIComponent(registrationId)}`, body, options),
     unregister: (id: number | string, options?: RequestOptions): Promise<SocialEventDetailDto> =>
       api.delete<SocialEventDetailDto>(`/social-events/${encodeURIComponent(id)}/registrations/me`, options),
     guestInfo: (id: number | string, options?: RequestOptions): Promise<SocialGuestInfoDto> =>
@@ -470,6 +527,10 @@ export function userAdminApi(api: ApiClient) {
       api.put<AdminUserDto>(`/users/${encodeURIComponent(id)}/admin`, undefined, options),
     revokeAdmin: (id: number | string, options?: RequestOptions): Promise<AdminUserDto> =>
       api.delete<AdminUserDto>(`/users/${encodeURIComponent(id)}/admin`, options),
+    grantCommentReader: (id: number | string, options?: RequestOptions): Promise<AdminUserDto> =>
+      api.put<AdminUserDto>(`/users/${encodeURIComponent(id)}/comment-reader`, undefined, options),
+    revokeCommentReader: (id: number | string, options?: RequestOptions): Promise<AdminUserDto> =>
+      api.delete<AdminUserDto>(`/users/${encodeURIComponent(id)}/comment-reader`, options),
     delete: (id: number | string, options?: RequestOptions): Promise<void> =>
       api.delete<void>(`/users/${encodeURIComponent(id)}`, options),
   };
