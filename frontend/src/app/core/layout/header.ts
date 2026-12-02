@@ -25,14 +25,16 @@ import { TranslatePipe } from '../i18n/translate.pipe';
           <!-- Phones only (app convention, an installed PWA has no browser back button); desktop keeps the page's own
                "‹ Zurück" next to the content. Same target as that link. -->
           @if (back.current(); as target) {
-            <a
-              data-top-back
-              [routerLink]="target.link"
-              [queryParams]="target.queryParams"
-              class="mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
-            >
-              <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
-            </a>
+            <!-- While the page has an editor open, "Zurück" is a button that closes it (same look) -->
+            @if (back.intercepting()) {
+              <button type="button" data-top-back [class]="backClasses" (click)="back.handleBack()">
+                <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
+              </button>
+            } @else {
+              <a data-top-back [routerLink]="target.link" [queryParams]="target.queryParams" [class]="backClasses">
+                <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
+              </a>
+            }
           }
           @if (session.loggedIn()) {
             <!-- Next to "Zurück" there is no room for the name on phones: it gives way (desktop: no "Zurück" in the bar) -->
@@ -115,6 +117,9 @@ export class Header {
   protected readonly back = inject(BackTarget);
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
+
+  protected readonly backClasses =
+    'mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
 
   protected async logout(): Promise<void> {
     await this.session.logout();

@@ -1,6 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { ApiClient, ApiError } from '../../core/api/api-client';
 import { SocialEventDetailDto } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
@@ -372,6 +372,27 @@ describe('SocialEventDetailPage', () => {
       expect(el.querySelector('form')).toBeNull();
       expect(el.textContent).toContain('Fleisch');
       expect(el.textContent).toContain('Tisch 1');
+    });
+
+    it('"Zurück" while editing closes the editor like "Abbrechen" and stays on the page', async () => {
+      api.get.mockResolvedValue(registered());
+      const { fixture, el, button } = await render();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
+
+      button('Menü / Tisch ändern')!.click();
+      await fixture.whenStable();
+      expect(el.querySelector('form')).not.toBeNull();
+      // the cancel button is a visible (outline) button, not bare text
+      expect(button('Abbrechen')!.getAttribute('data-variant') ?? button('Abbrechen')!.className).toContain('border-border');
+
+      const back = el.querySelector<HTMLElement>('[data-back-link]')!;
+      expect(back.tagName).toBe('BUTTON');
+      back.click();
+      await fixture.whenStable();
+
+      expect(el.querySelector('form')).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(el.querySelector('[data-back-link]')?.getAttribute('href')).toBe('/?month=2099-06');
     });
 
     it('cancel discards the changes', async () => {

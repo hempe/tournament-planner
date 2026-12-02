@@ -139,7 +139,7 @@ import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
             @if (!editingDescription()) {
               <button hlmBtn size="sm" type="button" (click)="startDescription()">{{ 'events.bulk_description' | t }}</button>
             }
-            <button hlmBtn variant="ghost" size="sm" type="button" (click)="clearSelection()">{{ 'events.clear_selection' | t }}</button>
+            <button hlmBtn variant="outline" size="sm" type="button" (click)="clearSelection()">{{ 'events.clear_selection' | t }}</button>
           </div>
           @if (editingDescription()) {
             <section data-description-panel class="flex flex-col gap-3 rounded-lg border bg-background p-3 shadow-xs">
@@ -172,7 +172,7 @@ import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
                 <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="savingDescription()" (click)="saveDescription()">
                   {{ 'events.bulk_description_apply' | tc: selectedEvents().length }}
                 </button>
-                <button hlmBtn variant="ghost" type="button" class="w-full sm:w-auto" (click)="editingDescription.set(false)">{{ 'actions.cancel' | t }}</button>
+                <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" (click)="editingDescription.set(false)">{{ 'actions.cancel' | t }}</button>
               </div>
             </section>
           }

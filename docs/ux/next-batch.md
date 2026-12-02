@@ -42,7 +42,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C12 larger checkboxes | ✅ | `a2f049f` |
 | Tournament page redesign (concept, faded crest) | ⏳ | after the batch |
 | *Extra:* "Zurück" from a dinner opened via its tournament | ✅ | back to the tournament (`06e98fd`) |
-| *Extra:* "Zurück" while editing closes the editor; "Abbrechen" with a border | ⏳ | being tested |
+| *Extra:* "Zurück" while editing closes the editor; "Abbrechen" with a border | ✅ | dinner page; all labelled buttons outline instead of bare text (see next commit) |
 
 ## Decisions (review with the product owner, 2026-12-02)
 

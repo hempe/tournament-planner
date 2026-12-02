@@ -18,23 +18,31 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
   // Desktop only: on phones the same link sits top left in the green bar (app convention), never both
   host: { class: 'hidden sm:block' },
   template: `
-    <a
-      data-back-link
-      [routerLink]="link()"
-      [queryParams]="queryParams()"
-      class="-ml-1 inline-flex h-11 items-center gap-1 rounded-md pr-2 text-base text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <ng-icon name="lucideChevronLeft" class="shrink-0 text-base" aria-hidden="true" />
-      <span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
-    </a>
+    <!-- While the page has an editor open, "Zurück" is a button that closes it (same look) -->
+    @if (back.intercepting()) {
+      <button type="button" data-back-link [class]="classes" (click)="back.handleBack()">
+        <ng-icon name="lucideChevronLeft" class="shrink-0 text-base" aria-hidden="true" />
+        <span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
+      </button>
+    } @else {
+      <a data-back-link [routerLink]="link()" [queryParams]="queryParams()" [class]="classes">
+        <ng-icon name="lucideChevronLeft" class="shrink-0 text-base" aria-hidden="true" />
+        <span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
+      </a>
+    }
   `,
 })
 export class BackLink {
   readonly link = input.required<string | readonly (string | number)[]>();
   readonly queryParams = input<Record<string, string> | null>(null);
 
+  protected readonly back = inject(BackTarget);
+
+  protected readonly classes =
+    '-ml-1 inline-flex h-11 items-center gap-1 rounded-md pr-2 text-base text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
+
   constructor() {
-    const back = inject(BackTarget);
+    const back = this.back;
     let registered: BackTargetValue | null = null;
     effect(() => {
       registered = { link: this.link(), queryParams: this.queryParams() };

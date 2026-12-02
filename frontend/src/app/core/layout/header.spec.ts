@@ -195,4 +195,22 @@ describe('Header', () => {
     await fixture.whenStable();
     expect(login().classList.contains('hidden')).toBe(true);
   });
+
+  it('top bar "Zurück" closes an open editor instead of navigating while the page intercepts it', async () => {
+    const back = TestBed.inject(BackTarget);
+    back.set({ link: '/', queryParams: null });
+    const close = vi.fn();
+    back.intercept(close);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const link = () => fixture.nativeElement.querySelector('[data-top-back]') as HTMLElement;
+
+    expect(link().tagName).toBe('BUTTON');
+    link().click();
+    expect(close).toHaveBeenCalledTimes(1);
+
+    back.release();
+    await fixture.whenStable();
+    expect(link().getAttribute('href')).toBe('/');
+  });
 });

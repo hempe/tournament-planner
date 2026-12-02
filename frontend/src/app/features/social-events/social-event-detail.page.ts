@@ -1,5 +1,5 @@
 import { LoadError } from '../../shared/ui/load-error';
-import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, resource, signal } from '@angular/core';
 import { FormField, form, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@ui/button';
@@ -10,6 +10,7 @@ import { HlmSpinner } from '@ui/spinner';
 import { ApiClient, ApiError } from '../../core/api/api-client';
 import { SocialEventDetailDto, SocialGuestDto, SocialRegistrationDto, TableDto, socialEventsApi } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
+import { BackTarget } from '../../core/layout/back-target';
 import { Features } from '../../core/flavor/flavor';
 import { ConfirmService } from '../../core/feedback/confirm.service';
 import { Notify } from '../../core/feedback/notify';
@@ -150,7 +151,7 @@ import { tableOptionLabel } from './table-option';
                               <button hlmBtn type="button" class="w-full sm:w-auto sm:min-w-28" [disabled]="busy()" (click)="saveGuest(g)">
                                 {{ 'social_events.save' | t }}
                               </button>
-                              <button hlmBtn variant="ghost" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="editingGuest.set(null)">
+                              <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="editingGuest.set(null)">
                                 {{ 'actions.cancel' | t }}
                               </button>
                             </div>
@@ -210,7 +211,7 @@ import { tableOptionLabel } from './table-option';
                     <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="addGuest()">
                       {{ 'social_events.add_guest' | t }}
                     </button>
-                    <button hlmBtn variant="ghost" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="addingGuest.set(false)">
+                    <button hlmBtn variant="outline" type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="addingGuest.set(false)">
                       {{ 'actions.cancel' | t }}
                     </button>
                   </div>
@@ -273,7 +274,7 @@ import { tableOptionLabel } from './table-option';
                   {{ (editing() ? 'social_events.save' : 'social_events.register') | t }}
                 </button>
                 @if (editing()) {
-                  <button hlmBtn variant="ghost" type="button" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()" (click)="cancelEditing()">
+                  <button hlmBtn variant="outline" type="button" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()" (click)="cancelEditing()">
                     {{ 'actions.cancel' | t }}
                   </button>
                 }
@@ -345,6 +346,25 @@ export class SocialEventDetailPage {
 
   /** The logged-in member's own row is highlighted in the participant list. */
   protected readonly ownName = computed(() => this.session.user()?.displayName ?? null);
+  private readonly back = inject(BackTarget);
+  /** Any editor open (own menu/table, add or change a guest): "Zurück" closes it like "Abbrechen". */
+  private readonly editorOpen = computed(() => this.editing() || this.addingGuest() || this.editingGuest() !== null);
+  private readonly backInterceptor = effect(() => {
+    if (this.editorOpen()) {
+      this.back.intercept(() => this.closeEditors());
+    } else {
+      this.back.release();
+    }
+  });
+  private readonly releaseOnDestroy = inject(DestroyRef).onDestroy(() => this.back.release());
+
+  protected closeEditors(): void {
+    if (this.editing()) {
+      this.cancelEditing();
+    }
+    this.addingGuest.set(false);
+    this.editingGuest.set(null);
+  }
   /** Participants per table (by number, with seats taken / capacity), then "Kein Wunsch". */
   protected readonly tableGroups = computed(() => {
     const d = this.current();

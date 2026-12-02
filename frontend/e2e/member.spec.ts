@@ -175,3 +175,15 @@ test('"Zurück" on a dinner opened from its tournament leads back to the tournam
   await back.click();
   await expect(page).toHaveURL(/\/\?month=2099-06$/);
 });
+
+test('"Zurück" while changing menu/table closes the form and stays on the dinner page', async ({ page }) => {
+  await page.goto('/social-events/2');
+  const card = page.locator('[data-registration]');
+  await card.getByRole('button', { name: 'Menü / Tisch ändern' }).click();
+  await expect(card.getByRole('button', { name: 'Speichern' })).toBeVisible();
+
+  // while the form is open, "Zurück" is a button that closes it
+  await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await expect(card.getByRole('button', { name: 'Speichern' })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/social-events\/2$/);
+});

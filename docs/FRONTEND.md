@@ -126,7 +126,9 @@ logged in the name and an outlined logout button. Back navigation: on phones (be
 top left in the bar (app convention; an installed PWA has no browser back button) and the page's own back link is
 hidden; on desktop only the page's `app-back-link` above the title shows. Both lead to the same target: the page's
 `app-back-link` registers it with `BackTarget` (`core/layout/back-target.ts`) — the logical parent, not browser
-history. Next to the bar's "Zurück" the member name is hidden; below 360 px the login button uses 16 px text so it
+history. While a page has an editor open (dinner page: own menu/table, adding or changing a guest) it calls
+`BackTarget.intercept(close)`: both "Zurück" links then close the editor like "Abbrechen" instead of leaving the page.
+Next to the bar's "Zurück" the member name is hidden; below 360 px the login button uses 16 px text so it
 stays on one line. On `/login` itself the bar's login button is hidden (`routerLinkActive="hidden"`).
 Login page: after a failed login, a hint below the error from the flavour text `auth.credentials_hint` (El Faro:
 "Benutzername und Passwort stehen auf deiner Mitgliedskarte." – members cannot change their password; empty in the
@@ -179,7 +181,7 @@ icon-only actions, visible labels above fields (not placeholders only), and no s
 Button placement: on phones action buttons are full width and stacked (main action on top); from `sm` up they sit
 on the right — row actions on the same line as the row's text, form buttons bottom-right with the main action last
 (`sm:flex-row-reverse`), card action rows `sm:justify-end`.
-Icon-only ghost buttons (`size="icon-sm"` with `aria-label`/`title`) are acceptable only in admin lists.
+Icon-only ghost buttons (`size="icon-sm"` with `aria-label`/`title`) are acceptable only in admin lists. Buttons with a text label are never `ghost` (bare text): "Abbrechen" and other secondary actions use `outline`.
 Checkboxes use the shared classes in `shared/forms/checkbox.ts` (`CHECKBOX_CLASSES` 24 px in a
 `CHECKBOX_LABEL_CLASSES` 44 px label row; `ROW_CHECKBOX_CLASSES` 20 px for table row selection); selects start with
 "Bitte wählen" (`actions.please_select`) instead of an empty option.

@@ -116,7 +116,7 @@ import { SocialEventForm } from './social-event-form';
                             <button hlmBtn size="sm" type="button" [disabled]="busy() || !choiceComplete(d, editMenuId())" (click)="saveChoice(d, r)">
                               {{ 'social_events.save' | t }}
                             </button>
-                            <button hlmBtn variant="ghost" size="sm" type="button" (click)="editing.set(null)">
+                            <button hlmBtn variant="outline" size="sm" type="button" (click)="editing.set(null)">
                               {{ 'actions.cancel' | t }}
                             </button>
                           </div>
