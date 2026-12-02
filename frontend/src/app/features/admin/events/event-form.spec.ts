@@ -56,6 +56,13 @@ describe('EventForm', () => {
     expect(el.textContent).toContain('Das Feld Max. Teilnehmer muss mindestens 1 sein.');
   });
 
+  it('the description field explains new lines (Enter) and asks for normal case instead of capitals', async () => {
+    const { el } = await render();
+
+    expect(el.querySelector('#description')?.getAttribute('aria-describedby')).toBe('description-hint');
+    expect(el.querySelector('#description-hint')?.textContent).toContain('events.description_hint');
+  });
+
   it('the carts field is sent as a number, and empty as null', async () => {
     const { type, submit, saved } = await render({ mode: 'create' });
 

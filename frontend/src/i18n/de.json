@@ -202,7 +202,8 @@
         "remove_registration": "Aus dem Turnier entfernen",
         "filter_all_days": "Alle Tage",
         "dinner": "Gesellschaftlicher Anlass",
-        "no_dinner": "Kein gesellschaftlicher Anlass zu diesem Turnier."
+        "no_dinner": "Kein gesellschaftlicher Anlass zu diesem Turnier.",
+        "description_hint": "Tipp: Mit Enter beginnt eine neue Zeile – das liest sich auf dem Handy viel besser. Bitte nicht alles in Grossbuchstaben schreiben, normale Schreibweise ist leichter zu lesen."
     },
     "users": {
         "title": "Benutzer",

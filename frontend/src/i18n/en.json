@@ -202,7 +202,8 @@
         "remove_registration": "Remove from the tournament",
         "filter_all_days": "All days",
         "dinner": "Social event",
-        "no_dinner": "No social event for this tournament."
+        "no_dinner": "No social event for this tournament.",
+        "description_hint": "Tip: press Enter to start a new line – much easier to read on a phone. Please do not write everything in capital letters; normal case is easier to read."
     },
     "users": {
         "title": "Users",

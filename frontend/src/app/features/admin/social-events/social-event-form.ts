@@ -52,7 +52,8 @@ interface FormModel {
       </div>
       <div class="flex flex-col gap-2">
         <label hlmLabel for="description">{{ 'social_events.description' | t }}</label>
-        <textarea hlmInput id="description" rows="3" class="h-auto" [formField]="socialForm.description"></textarea>
+        <textarea hlmInput id="description" rows="4" class="h-auto" aria-describedby="description-hint" [formField]="socialForm.description"></textarea>
+        <p data-description-hint id="description-hint" class="text-sm text-muted-foreground">{{ 'events.description_hint' | t }}</p>
         <app-field-error field="description" label="social_events.description" [error]="error()" />
       </div>
       <div class="flex flex-col gap-2">

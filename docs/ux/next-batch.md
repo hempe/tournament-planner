@@ -26,7 +26,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | B7 login help | ✅ | eye button, member-card hint after a failed login (El Faro) (`04251d2`, `65fa8fc`) |
 | B8 guest form details | ✅ | "Bitte wählen", "E-Mail", handicap hint (`a2f049f`) |
 | B9 "Heute" in the calendar | ✅ | only shown away from the current month (`ec7819f`) |
-| B10 ALL CAPS texts | 🗣 | product owner talks to the admin |
+| B10 ALL CAPS texts | 🗣 + ✅ | product owner talks to the admin; every description field now has a hint: Enter for new lines (shown as written, `white-space: pre-line`), no ALL CAPS |
 | B11 no dead taps (greyed out + explain on tap) | ✅ | "Turnier/Anlass abmelden" while locked, cart when none left → info dialog; "Kommentar speichern" only after a change |
 | C1 list shows states, lock on edit page | ✅ | status chips, no row icons; lock/unlock in the selection bar or on the tournament page |
 | C2 registrations first on admin pages | ✅ | "Mitglied hinzufügen" first, registrations, form collapsed (tournament and dinner) |

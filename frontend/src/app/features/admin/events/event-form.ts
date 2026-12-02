@@ -74,7 +74,8 @@ interface FormModel {
       @if (features.has('description')) {
         <div class="flex flex-col gap-2">
           <label hlmLabel for="description">{{ 'events.description' | t }}</label>
-          <textarea hlmInput id="description" rows="3" class="h-auto" [formField]="eventForm.description"></textarea>
+          <textarea hlmInput id="description" rows="4" class="h-auto" aria-describedby="description-hint" [formField]="eventForm.description"></textarea>
+          <p data-description-hint id="description-hint" class="text-sm text-muted-foreground">{{ 'events.description_hint' | t }}</p>
           <app-field-error field="description" label="events.description" [error]="error()" />
         </div>
       }

@@ -156,8 +156,10 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
                 class="h-auto"
                 [attr.aria-label]="'events.description' | t"
                 [value]="descriptionDraft()"
+                aria-describedby="description-hint"
                 (input)="descriptionDraft.set($any($event.target).value)"
               ></textarea>
+              <p data-description-hint id="description-hint" class="text-sm text-muted-foreground">{{ 'events.description_hint' | t }}</p>
               <div class="flex flex-col gap-2 sm:flex-row-reverse">
                 <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="savingDescription()" (click)="saveDescription()">
                   {{ 'events.bulk_description_apply' | tc: selectedEvents().length }}
