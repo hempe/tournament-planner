@@ -10,10 +10,11 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 
 ## A. Carried over (open points from the last round)
 
-| # | Prio | Item |
-|---|---|---|
-| A1 | P2 | **Desktop button placement on the other screens.** Only the social-event page was changed to "actions on the right" on desktop. Check and align: tournament page (`event-detail`), guest registration (tournament + social event), event form, bulk create, description panel in the event list, guest edit, social-event form, user form. Rule (docs/FRONTEND.md): row actions on the row's line, form buttons bottom-right with the main action last. |
-| A2 | P1 | **Desktop body text is ~14 px, buttons 16 px.** Labels, list rows, participant names, table cells are `text-sm` on desktop (see `member-event-registered-desktop.jpg`, `admin-event-list-desktop.jpg`). Raise the base to 16 px (also fixes buttons looking bigger than the text around them); keep 14 px only for secondary meta (timestamps). |
+| # | Prio | Item | Screenshot |
+|---|---|---|---|
+| A1 | P2 | **Desktop button placement on the other screens.** Only the social-event page was changed to "actions on the right" on desktop. Check and align: tournament page (`event-detail`), guest registration (tournament + social event), event form, bulk create, description panel in the event list, guest edit, social-event form, user form. Rule (docs/FRONTEND.md): row actions on the row's line, form buttons bottom-right with the main action last. | – |
+| A2 | P1 | **Desktop body text is ~14 px, buttons 16 px.** Labels, list rows, participant names, table cells are `text-sm` on desktop (see `member-event-registered-desktop.jpg`, `admin-event-list-desktop.jpg`). Raise the base to 16 px (also fixes buttons looking bigger than the text around them); keep 14 px only for secondary meta (timestamps). | `*-desktop.jpg` |
+| A3 | P1 | **Contrast of the club green fails WCAG.** White on `#87b723` (green bar, open-tournament cards, every primary button) and `#87b723` text on white (active admin tab, links) are **2.38 : 1** – AA needs 4.5 : 1 for normal text. For older eyes this is the single biggest readability problem. Keep the lime as an accent (bars, borders, icons, the logo) and use a darker shade of the same green for anything carrying text: `#4f7410` gives 5.47 : 1 with white. Same check for the Amigos theme. | all |
 
 ## B. Member screens (new findings)
 
@@ -80,12 +81,32 @@ enjoy opening:
 10. **Footer "GOLF EL FARO · dev"** and the empty white area at the bottom of every phone page (150 px bottom padding)
     look unfinished; the version belongs in a small "Über" line or the account menu.
 
-Concept screenshots for D (calendar and tournament page, phone) are in `2026-12-02/concept-*.png` once made –
-they are mock-ups, not implemented.
+### Concept (mock-up, not implemented)
+
+Static HTML mock-ups in [`concept/`](concept/) (open in a browser from the repo; they use the club font and crest
+from `frontend/`), rendered for iPhone 13:
+
+| Start page | Start page, scrolled | Tournament | Tournament, scrolled |
+|---|---|---|---|
+| ![](2026-12-02/concept-calendar-phone.jpg) | ![](2026-12-02/concept-calendar-phone-scrolled.jpg) | ![](2026-12-02/concept-event-phone.jpg) | ![](2026-12-02/concept-event-phone-scrolled.jpg) |
+
+Compare with `member-calendar-phone.jpg` and `member-event-registered-phone.jpg`. What changed:
+
+- **Darker club green for everything with text** (A3), lime only for progress bars and accents.
+- **Compact app bar** with crest and initials avatar (account menu: name, Logout); **bottom tab bar** "Kalender /
+  Meine Termine / Profil" (admins get "Verwaltung").
+- **"Deine nächsten Termine"** strip at the top – own registrations and dinner seat at a glance (B1).
+- **Calendar rows:** big day number + weekday, white cards with an occupancy bar, own registration with a green
+  edge and "Du bist angemeldet" (filled user-check kept), one clear "+ Anmelden" per open tournament, full ones
+  amber with "Auf die Warteliste", dinners in a calm teal instead of strong blue, "Heute" button (B9).
+- **Tournament page:** header band with the date and name, a **status card** ("Du bist angemeldet – abmelden bis
+  …", B2), info rows with icons, **"51 von 80 Plätzen"** bar (B4), participants with initials avatars and a "Du"
+  chip (B3), actions in a **fixed bottom bar** ("Turnier abmelden" / "Kommentar").
+- Sentence case for names (would need the admins to enter them that way, or a display-name field).
 
 ## Suggested order
 
-1. P1 quick wins: B1, B2, C1, C3, A2 (one batch, visible to everyone).
+1. P1 quick wins: A3 (contrast), A2, B1, B2, C1, C3 (one batch, visible to everyone).
 2. Admin restructuring: C2, C4, C5, C7, C9.
 3. Visual refresh (D1–D5, D8) as its own branch with before/after screenshots for the club.
 4. Polish: the P3 items, D6, D7, D9, D10.
