@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: #fff; padding: 16px 16px 110px; }
+  h3 { font-size: 15px; color: var(--ink2); margin: 4px 4px 8px; font-weight: 600; }
+  .card { border: 1px solid var(--line); border-radius: 14px; box-shadow: none; padding: 4px 16px; }
+  .r { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .r:last-child { border-bottom: 0; }
+  .r svg { color: var(--g700); flex: none; margin-top: 2px; }
+  .r small { display: block; font-size: 14px; color: var(--ink2); }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; padding: 12px 16px 26px; box-shadow: 0 -6px 20px rgba(0,0,0,.10); }
+  .sheet .btn { height: 54px; border-radius: 12px; }
+  .note { font-size: 14px; color: var(--ink2); margin: 10px 4px 0; }
+</style></head><body>
+<h3 class="t">A – Details als Zeilen mit Symbolen</h3>
+<div class="card">
+  <div class="r"><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm56 112h-56a8 8 0 0 1-8-8V72a8 8 0 0 1 16 0v48h48a8 8 0 0 1 0 16Z"/></svg><div class="t">Kanonenstart 9:00</div></div>
+  <div class="r"><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm16 152h-24a40 40 0 0 1-38.1-28H72a8 8 0 0 1 0-16h8v-8h-8a8 8 0 0 1 0-16h9.9A40 40 0 0 1 120 80h24a8 8 0 0 1 0 16h-24a24 24 0 0 0-21.2 12.8H128a8 8 0 0 1 0 16H96.3c0 1.1-.3 2.1-.3 3.2s.2 2.1.3 3.2H128a8 8 0 0 1 0 16H98.8A24 24 0 0 0 120 160h24a8 8 0 0 1 0 16Z"/></svg><div class="t">Mitglieder 45 € · Gäste 60 €</div></div>
+  <div class="r"><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16Zm0 48H48V48h24v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24Z"/></svg><div class="t"><small>Anmeldeschluss</small>Do, 10. Dezember, 18:00</div></div>
+  <div class="r"><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor"><path d="M240 104h-16.4L190.3 40.3A16 16 0 0 0 176 32H80a16 16 0 0 0-14.3 8.8L32.4 104H16a8 8 0 0 0 0 16h8v80a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-16h96v16a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-80h8a8 8 0 0 0 0-16ZM80 152H56a8 8 0 0 1 0-16h24a8 8 0 0 1 0 16Zm120 0h-24a8 8 0 0 1 0-16h24a8 8 0 0 1 0 16ZM50.2 104 80 48h96l29.8 56Z"/></svg><div class="t">Carts: 3 von 12 frei</div></div>
+</div>
+<p class="note t">Statt „Beschreibung / Preis für Mitglieder / Preis für Gäste …“ als Überschrift-Wert-Paare: halb so hoch, die Symbole helfen beim Wiederfinden.</p>
+
+<h3 class="t" style="margin-top:22px">B – Hauptaktion fest am unteren Rand</h3>
+<p class="note t" style="margin-top:0">Noch nicht angemeldet: „Anmelden“ ist immer mit dem Daumen erreichbar, auch weit unten in der Teilnehmerliste. Angemeldet: dort steht „Turnier abmelden“ (gesperrt: ausgegraut, erklärt beim Tippen).</p>
+<div class="sheet"><button class="btn primary t">Anmelden</button></div>
+</body></html>
