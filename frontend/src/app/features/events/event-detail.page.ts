@@ -13,7 +13,7 @@ import { ConfirmService } from '../../core/feedback/confirm.service';
 import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { SentenceBreaksPipe } from '../../shared/text/sentence-breaks';
+import { Description } from '../../shared/text/description';
 import { BackLink } from '../../shared/ui/back-link';
 import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
@@ -29,7 +29,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
 
 @Component({
   selector: 'app-event-detail-page',
-  imports: [SentenceBreaksPipe, LoadError, 
+  imports: [Description, LoadError, 
     RouterLink,
     HlmButtonImports,
     HlmCardImports,
@@ -65,7 +65,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
               @if (d.description) {
                 <div>
                   <dt>{{ 'events.description' | t }}</dt>
-                  <dd class="whitespace-pre-line">{{ d.description | sentenceBreaks }}</dd>
+                  <dd><app-description [text]="d.description" /></dd>
                 </div>
               }
               @if (d.priceMembers) {

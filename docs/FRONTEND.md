@@ -243,7 +243,7 @@ the end, away from "Sperren" and "Exportieren" in the header.
 User list (admins): the whole row opens the user (no pencil/trash icons), A–Z chips filter by the first letter of the
 last name (the list's sort key) and combine with the search, name conflicts show a "Doppelter Name" chip. Deleting a
 user lives in its own section at the end of the user edit page.
-Descriptions are shown with `| sentenceBreaks` (`shared/text/sentence-breaks.ts`) and `white-space: pre-line`: a full
-stop followed by whitespace starts a new paragraph (an empty line in between) – display only, the stored text is unchanged; not after a single letter
-("z. B."), a digit ("3. Dezember") or a common abbreviation ("inkl.", "ca.", "Nr." …). Line breaks the admin types
-stay as they are.
+Descriptions are shown with `<app-description [text]>` (`shared/text/`): one sentence per paragraph – a full stop
+followed by whitespace starts a new paragraph, with about half a line of space in between (chosen over a full empty
+line) – display only, the stored text is unchanged; not after a single letter ("z. B."), a digit ("3. Dezember") or a
+common abbreviation ("inkl.", "ca.", "Nr." …). Line breaks the admin types stay inside a paragraph.

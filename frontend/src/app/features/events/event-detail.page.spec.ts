@@ -244,8 +244,10 @@ describe('EventDetailPage', () => {
     const { el } = await render();
 
     const dd = Array.from(el.querySelectorAll('dd')).find((d) => d.textContent?.includes('Vorgabewirksam'))!;
-    expect(dd.textContent).toBe('Vorgabewirksam.\n\nMitglieder haben Vorrang, z. B. vor Gästen.');
-    expect(dd.className).toContain('whitespace-pre-line');
+    expect(Array.from(dd.querySelectorAll('app-description p')).map((p) => p.textContent)).toEqual([
+      'Vorgabewirksam.',
+      'Mitglieder haben Vorrang, z. B. vor Gästen.',
+    ]);
   });
 
   it('shows an empty state without participants', async () => {

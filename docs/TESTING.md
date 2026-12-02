@@ -143,7 +143,7 @@ Three layers; run all of them for cross-cutting changes.
 | Layer | Command | Count |
 |---|---|---|
 | PHPUnit (API, core, models, security) | `composer test` | 520 tests |
-| Vitest (Angular unit/component tests) | `cd frontend && npm test` | 393 tests in 49 files |
+| Vitest (Angular unit/component tests) | `cd frontend && npm test` | 395 tests in 50 files |
 | Playwright E2E (Apache + MariaDB in Docker) | `cd frontend && npm run e2e` | 84 tests: 74 El Faro (desktop + iPhone 13) + 10 against an Amigos build (desktop + dark-mode iPhone 13) |
 
 **Flavours:** PHPUnit and Vitest always run as El Faro; each switch is tested in both states within the same run

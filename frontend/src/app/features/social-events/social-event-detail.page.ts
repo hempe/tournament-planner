@@ -17,7 +17,7 @@ import { Notify } from '../../core/feedback/notify';
 import { formatDate, formatDateTime } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { SentenceBreaksPipe } from '../../shared/text/sentence-breaks';
+import { Description } from '../../shared/text/description';
 import { SELECT_CLASSES } from '../../shared/forms/select';
 import { BackLink } from '../../shared/ui/back-link';
 import { LockedNotice } from '../../shared/ui/locked-notice';
@@ -31,7 +31,7 @@ import { tableOptionLabel } from './table-option';
 
 @Component({
   selector: 'app-social-event-detail-page',
-  imports: [SentenceBreaksPipe, LoadError, 
+  imports: [Description, LoadError, 
     FormField,
     RouterLink,
     HlmButtonImports,
@@ -67,7 +67,7 @@ import { tableOptionLabel } from './table-option';
               @if (d.description) {
                 <div>
                   <dt>{{ 'social_events.description' | t }}</dt>
-                  <dd class="whitespace-pre-line">{{ d.description | sentenceBreaks }}</dd>
+                  <dd><app-description [text]="d.description" /></dd>
                 </div>
               }
               @if (d.registrationClose) {
