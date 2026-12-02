@@ -13,7 +13,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | Item | Decision |
 |---|---|
 | A1, A2 | **Do.** |
-| A3 | **Example made** – [`concept-a3-contrast.jpg`](2026-12-02/concept-a3-contrast.jpg) (today vs darker green, normal and with simulated age-related vision). Decide after looking at it. The calendar cards are excluded either way. |
+| A3 | **Do (decided after the example):** darker green for everything that carries text – neither white nor black reads well on the lime. Calendar cards excluded. Previously: **Example made** – [`concept-a3-contrast.jpg`](2026-12-02/concept-a3-contrast.jpg) (today vs darker green, normal and with simulated age-related vision). Decide after looking at it. The calendar cards are excluded either way. |
 | B1 | **No.** Members are used to the calendar colours (pale green = registered, strong green = open) and complained when only the registered icon changed. Calendar card colours and the filled registered icons stay. |
 | B2 | **Do, as part of a new design** (status card on the tournament page); colours may follow later. |
 | B3, B4, B5, B6, B8, B9 | **Do.** |
@@ -23,8 +23,8 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C2 | **Do.** |
 | C3 | **Do, like C1:** no delete in the header next to "Sperren". Delete on the edit page in a separate section, and/or as a bulk action: select with the existing checkboxes, "Löschen" in the selection bar on top of the list (next to "Beschreibung ändern"). |
 | C4 | **Do.** |
-| C5 | **Needs mock-ups** (ideas for showing full / waitlist in the admin list). |
-| C6 | **Needs mock-ups and discussion:** compare the old app with the new one (e.g. timestamp as a column). |
+| C5 | **Mock-ups ready** – [`concept-c5-desktop.jpg`](2026-12-02/concept-c5-desktop.jpg), [`concept-c5-phone.jpg`](2026-12-02/concept-c5-phone.jpg) ([`concept/c5-event-list.html`](concept/c5-event-list.html)): A occupancy bar + chips only for exceptions, **B (recommended)** one status chip per row (Offen / Fast voll · 2 frei / Voll · Warteliste 8 / Gesperrt) + "51 / 80", selection bar replacing the table header (Beschreibung ändern · Sperren · Löschen), C "29 frei" as the big number with month groups and filter chips (filters worth adding to B). To decide. |
+| C6 | **Mock-ups ready** – [`concept-c6-desktop.jpg`](2026-12-02/concept-c6-desktop.jpg), [`concept-c6-phone.jpg`](2026-12-02/concept-c6-phone.jpg) ([`concept/c6-registrations.html`](concept/c6-registrations.html)). Old app (branch `main`): one card per group (Herren, Damen, Warteliste…), columns Benutzer · Kommentar · remove icon, the time only as small relative text under the name ("10 Tage 3 Std."), comment editable in the row, members added from a "Nicht angemeldet" card listing everyone. Variants: A compact table Name · Angemeldet am ("22.11. 17:07") · Kommentar · "Ändern"/"Entfernen"; **B (recommended)** grouped list (name, comment, small time right, only "Ändern"), member search + "Mitglied hinzufügen" on top, jump chips to the groups, waitlist with its place number, removing inside the "Anmeldung ändern" dialog. To decide. |
 | C7 | **Do.** |
 | C8 | **No.** There is no seating order, and admins have not complained about the comma lists. |
 | C9, C10, C12 | **Do.** |

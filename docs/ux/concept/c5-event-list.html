@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C5 – Anlässe-Liste (Admin)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { font-size: 16px; }
+  .desk { width: 1280px; padding: 28px 40px 48px; }
+  h1 { font-size: 26px; font-weight: 700; }
+  .lead { color: var(--ink2); margin: 6px 0 4px; max-width: 980px; }
+  .variant { margin-top: 34px; }
+  .variant > h2 { font-size: 21px; font-weight: 700; }
+  .variant > p { color: var(--ink2); margin: 2px 0 12px; max-width: 1050px; }
+  .tag { display: inline-flex; align-items: center; line-height: 1; height: 24px; padding: .3em 9px 0; border-radius: 6px; background: var(--g700); color: #fff; font-size: 13px; font-weight: 600; margin-right: 8px; vertical-align: 3px; }
+  .tag.rec { background: #8a5a00; }
+
+  /* page head of the mocked screen */
+  .screen { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px 24px; }
+  .shead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .shead .title { font-size: 24px; font-weight: 700; flex: 1; }
+  .shead .sub { font-size: 15px; color: var(--ink2); font-weight: 500; margin-left: 10px; }
+  .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: .3em 16px 0; line-height: 1; border-radius: 10px; font: inherit; font-weight: 600; font-size: 16px; border: 1.5px solid #d6dbcc; background: #fff; color: var(--ink); white-space: nowrap; }
+  .b.primary { background: var(--g700); border-color: var(--g700); color: #fff; }
+  .b.danger { color: var(--red); border-color: #ecc9cf; }
+  .b.onDark { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+  .b.onDark.danger { background: #fff; color: var(--red); border-color: #fff; }
+  .b.link { border-color: transparent; background: transparent; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* table */
+  .tbl { background: #fff; border-radius: 14px; box-shadow: 0 1px 2px rgba(30,40,10,.06), 0 4px 14px rgba(30,40,10,.05); overflow: hidden; }
+  .row { display: grid; align-items: center; column-gap: 16px; padding: 0 20px; min-height: 58px; border-top: 1px solid var(--line); }
+  .row.hd { min-height: 46px; border-top: 0; font-size: 14px; font-weight: 600; color: var(--ink2); background: #fafbf7; }
+  .row.sel { background: var(--g50); }
+  .row .date { color: var(--ink2); white-space: nowrap; }
+  .row .name { font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .right { text-align: right; justify-self: end; }
+  .cb { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #b9c0ad; background: #fff; display: grid; place-items: center; }
+  .cb.on { background: var(--g700); border-color: var(--g700); }
+  .cb.mixed { background: var(--g700); border-color: var(--g700); }
+  .cb.on::after { content: ''; width: 11px; height: 6px; border: 2.5px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .cb.mixed::after { content: ''; width: 10px; height: 2.5px; background: #fff; border-radius: 2px; }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: .3em 11px 0; line-height: 1; border-radius: 99px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .chip svg { margin-top: -.3em; flex: none; }
+  .c-open { background: var(--g100); color: var(--g700); }
+  .c-near { background: #fdf0d5; color: #7a4f00; }
+  .c-full { background: #fbe3e6; color: var(--red); }
+  .c-wait { background: #fff; color: var(--red); border: 1.5px solid #ecc9cf; }
+  .c-lock { background: #eceee8; color: #454c40; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .meter { display: flex; align-items: center; gap: 12px; }
+  .meter .bar { flex: 1; height: 10px; }
+  .bar > i.near { background: #d99a12; }
+  .bar > i.full { background: var(--red); }
+  .bar.locked { background: #eceee8; } .bar.locked > i { background: #9aa192; }
+  .slim { height: 5px; margin-top: 5px; width: 84px; }
+
+  /* selection bar */
+  .selbar { display: flex; align-items: center; gap: 10px; background: var(--g900); color: #fff; padding: 10px 20px; min-height: 62px; }
+  .selbar .count { font-weight: 700; font-size: 17px; margin-right: 10px; }
+  .selbar .sp { flex: 1; }
+
+  /* variant C */
+  .filters { display: flex; gap: 8px; margin-bottom: 12px; }
+  .fchip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: .3em 14px 0; line-height: 1; border-radius: 99px; background: #fff; border: 1.5px solid #d6dbcc; font-weight: 600; font-size: 15px; }
+  .fchip b { font-weight: 700; color: var(--ink2); }
+  .fchip.on { background: var(--g700); border-color: var(--g700); color: #fff; } .fchip.on b { color: #fff; }
+  .month { padding: 16px 20px 8px; font-size: 14px; font-weight: 700; color: var(--ink2); letter-spacing: .03em; border-top: 1px solid var(--line); background: #fafbf7; }
+  .month:first-child { border-top: 0; }
+  .rowc { position: relative; }
+  .rowc::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 5px; border-radius: 0 4px 4px 0; background: var(--stripe, transparent); }
+  .dtile { width: 52px; height: 52px; border-radius: 10px; background: #f1f3ec; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; padding-top: .3em; }
+  .dtile small { font-size: 12px; color: var(--ink2); font-weight: 600; }
+  .dtile b { font-size: 20px; margin-top: 2px; }
+  .free { text-align: right; line-height: 1.15; }
+  .free b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .free small { display: block; font-size: 14px; color: var(--ink2); }
+  .free.full b { color: var(--red); }
+  .free.near b { color: #7a4f00; }
+  .meta { font-size: 14px; color: var(--ink2); }
+
+  .note { margin-top: 10px; font-size: 15px; color: var(--ink2); }
+  .note b { color: var(--ink); }
+
+  /* phone */
+  .phone { display: none; }
+  body.ph .desk { display: none; } body.ph .phone { display: block; }
+  body.ph { background: var(--bg); padding-bottom: 150px; }
+  .phone .appbar .title { font-size: 19px; }
+  .pwrap { padding: 16px; }
+  .pwrap .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .pwrap .top h1 { font-size: 24px; }
+  .pfilters { display: flex; gap: 6px; overflow: hidden; margin-bottom: 12px; }
+  .pfilters .fchip { height: 36px; font-size: 14px; padding: .3em 12px 0; }
+  .pcard { background: #fff; border-radius: 14px; box-shadow: 0 1px 2px rgba(30,40,10,.06); padding: 14px 14px 12px; display: grid; grid-template-columns: 30px 1fr; gap: 4px 12px; margin-bottom: 10px; border: 2px solid transparent; }
+  .pcard.sel { border-color: var(--g700); background: var(--g50); }
+  .pcard .cb { margin-top: 4px; }
+  .pcard .date { font-size: 15px; color: var(--ink2); }
+  .pcard .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .pcard .name { font-weight: 600; font-size: 17px; line-height: 1.25; }
+  .pcard .line { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .pcard .line .num { font-weight: 600; }
+  .pcard .line .bar { flex: 1; height: 8px; }
+  .psel { position: fixed; left: 0; right: 0; bottom: 0; background: var(--g900); color: #fff; padding: 12px 14px 26px; box-shadow: 0 -6px 20px rgba(0,0,0,.15); }
+  .psel .l1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .psel .l1 b { font-size: 18px; }
+  .psel .l2 { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; }
+  .psel .b { height: 46px; padding: .3em 8px 0; font-size: 15px; }
+</style></head>
+<body>
+<script>
+  if (location.search.includes('phone')) document.body.classList.add('ph');
+  // Rows taken from admin-event-list-desktop.jpg (2026-12-02); 2.1. changed to 30/32 to show "Fast voll".
+  const ROWS = [
+    { d: 'Donnerstag, 3. Dezember 2026',  dd: 'Do', n: '03', m: 'DEZEMBER 2026', name: 'DAMEN UND HERRENTAG', max: 80, reg: 51, wait: 0 },
+    { d: 'Samstag, 5. Dezember 2026',     dd: 'Sa', n: '05', name: 'GEMISCHTES TURNIER', max: 32, reg: 18, wait: 0, locked: true },
+    { d: 'Donnerstag, 10. Dezember 2026', dd: 'Do', n: '10', name: 'DAMEN UND HERRENTAG', max: 80, reg: 54, wait: 0 },
+    { d: 'Samstag, 12. Dezember 2026',    dd: 'Sa', n: '12', name: 'COPA DE GRAN CANARIA IN MELONERAS (WEIHNACHTSTURNIER)', max: 60, reg: 33, wait: 0 },
+    { d: 'Donnerstag, 17. Dezember 2026', dd: 'Do', n: '17', name: 'DAMEN UND HERRENTAG', max: 80, reg: 52, wait: 0 },
+    { d: 'Samstag, 19. Dezember 2026',    dd: 'Sa', n: '19', name: 'GEMISCHTES TURNIER', max: 32, reg: 14, wait: 0 },
+    { d: 'Samstag, 26. Dezember 2026',    dd: 'Sa', n: '26', name: 'GEMISCHTES TURNIER', max: 32, reg: 32, wait: 8 },
+    { d: 'Donnerstag, 31. Dezember 2026', dd: 'Do', n: '31', name: 'DAMEN UND HERRENTAG', max: 80, reg: 35, wait: 0 },
+    { d: 'Samstag, 2. Januar 2027',       dd: 'Sa', n: '02', m: 'JANUAR 2027', name: 'GEMISCHTES TURNIER', max: 32, reg: 30, wait: 0 },
+    { d: 'Samstag, 9. Januar 2027',       dd: 'Sa', n: '09', name: 'GEMISCHTES TURNIER', max: 32, reg: 32, wait: 1 },
+  ];
+  const LOCK = '<svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M208 80h-32V56a48 48 0 0 0-96 0v24H48a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V96a16 16 0 0 0-16-16ZM96 56a32 32 0 0 1 64 0v24H96Z"/></svg>';
+  const state = r => r.locked ? 'lock' : r.reg >= r.max ? 'full' : r.reg / r.max >= .9 ? 'near' : 'open';
+  const pct = r => Math.min(100, Math.round(r.reg / r.max * 100));
+  const barCls = r => ({ full: 'full', near: 'near' })[state(r)] || '';
+  function statusChip(r) {
+    switch (state(r)) {
+      case 'lock': return `<span class="chip c-lock">${LOCK}Gesperrt</span>`;
+      case 'full': return `<span class="chip c-full">Voll${r.wait ? ' · Warteliste ' + r.wait : ''}</span>`;
+      case 'near': return `<span class="chip c-near">Fast voll · ${r.max - r.reg} frei</span>`;
+      default: return `<span class="chip c-open">Offen</span>`;
+    }
+  }
+</script>
+
+<div class="desk">
+  <h1 class="t">C5 – Anlässe-Liste für Admins: voll, Warteliste, gesperrt auf einen Blick</h1>
+  <p class="lead t">Heute: «Max. Teilnehmer», «Angemeldet», «Warteliste» als drei nackte Zahlen, dazu Schloss- und Papierkorb-Icon in jeder Zeile. Entschieden: Die Zeile zeigt nur noch Zustände; Sperren und Löschen gibt es auf der Bearbeiten-Seite oder als Sammelaktion über die Checkboxen. Gleiche Daten in allen Varianten (Ausschnitt).</p>
+
+  <!-- ===== A ===== -->
+  <section class="variant">
+    <h2 class="t"><span class="tag">A</span>Belegungsbalken + Hinweis-Chips nur bei Besonderheiten</h2>
+    <p class="t">Jede Zeile hat einen Balken «51 / 80». Chips erscheinen nur, wenn etwas los ist (Voll, Warteliste, Gesperrt) – normale Zeilen bleiben ruhig.</p>
+    <div class="screen">
+      <div class="shead"><span class="title t">Anlässe<span class="sub">Kommende (26)</span></span><span class="b">Mehrfache Termine erstellen</span><span class="b primary">+ Anlass hinzufügen</span></div>
+      <div class="tbl" id="ta"></div>
+    </div>
+  </section>
+
+  <!-- ===== B ===== -->
+  <section class="variant">
+    <h2 class="t"><span class="tag rec">B · Empfehlung</span>Eine Status-Spalte mit Farb-Chips + «51 / 80»</h2>
+    <p class="t">Ein Wort pro Zeile sagt, was zu tun ist: <b>Offen</b> · <b>Fast voll</b> (ab 90 %) · <b>Voll · Warteliste 8</b> · <b>Gesperrt</b>. Die Zahl «51 / 80» bleibt für Details, mit dünnem Balken darunter. Hier mit zwei markierten Zeilen: Die Kopfzeile wird zur Auswahlleiste.</p>
+    <div class="screen">
+      <div class="shead"><span class="title t">Anlässe<span class="sub">Kommende (26)</span></span><span class="b">Mehrfache Termine erstellen</span><span class="b primary">+ Anlass hinzufügen</span></div>
+      <div class="tbl" id="tb"></div>
+    </div>
+    <p class="note t"><b>Auswahlleiste:</b> ersetzt die Tabellenkopfzeile, solange etwas markiert ist (bleibt beim Scrollen oben kleben). «Löschen» fragt nach mit Anzahl und Namen. «Sperren» wird zu «Entsperren», wenn nur gesperrte markiert sind.</p>
+  </section>
+
+  <!-- ===== C ===== -->
+  <section class="variant">
+    <h2 class="t"><span class="tag">C</span>«Freie Plätze» als Hauptzahl, Monatsgruppen und Filter</h2>
+    <p class="t">Admins fragen meist «wie viel ist noch frei?» – das wird die grosse Zahl rechts. Farbstreifen links (rot voll, gelb fast voll, grau gesperrt), kurze Datums-Kachel, Monatsüberschriften. Filter-Chips oben zeigen sofort, wo es Wartelisten gibt.</p>
+    <div class="screen">
+      <div class="shead"><span class="title t">Anlässe</span><span class="b">Mehrfache Termine erstellen</span><span class="b primary">+ Anlass hinzufügen</span></div>
+      <div class="filters"><span class="fchip on">Alle <b>26</b></span><span class="fchip">Fast voll <b>1</b></span><span class="fchip">Voll <b>4</b></span><span class="fchip">Mit Warteliste <b>4</b></span><span class="fchip">Gesperrt <b>1</b></span></div>
+      <div class="tbl" id="tc"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Phone (variant B) ===== -->
+<div class="phone">
+  <header class="appbar"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="title t">Verwaltung</span><span class="avatar t">AA</span></header>
+  <div class="pwrap">
+    <div class="top"><h1 class="t">Anlässe</h1><span class="b primary">+ Anlass</span></div>
+    <div class="pfilters"><span class="fchip on">Alle <b>26</b></span><span class="fchip">Voll <b>4</b></span><span class="fchip">Warteliste <b>4</b></span><span class="fchip">Gesperrt <b>1</b></span></div>
+    <div id="pc"></div>
+  </div>
+  <div class="psel">
+    <div class="l1"><b class="t">2 ausgewählt</b><span class="b link t" style="height:32px">Auswahl aufheben</span></div>
+    <div class="l2"><span class="b onDark">Beschreibung ändern</span><span class="b onDark">Sperren</span><span class="b onDark danger">Löschen</span></div>
+  </div>
+</div>
+
+<script>
+  const cb = on => `<span class="cb${on ? ' on' : ''}"></span>`;
+  // A
+  const gA = 'grid-template-columns: 26px 230px 1fr 250px 210px';
+  document.getElementById('ta').innerHTML =
+    `<div class="row hd" style="${gA}">${cb()}<span class="t">Datum</span><span class="t">Name</span><span class="t">Belegung</span><span class="t">Hinweis</span></div>` +
+    ROWS.map(r => {
+      const s = state(r);
+      const chips = [];
+      if (r.reg >= r.max) chips.push('<span class="chip c-full">Voll</span>');
+      if (r.wait) chips.push(`<span class="chip c-wait">Warteliste ${r.wait}</span>`);
+      if (r.locked) chips.push(`<span class="chip c-lock">${LOCK}Gesperrt</span>`);
+      return `<div class="row" style="${gA}">${cb()}<span class="date t">${r.d}</span><span class="name t">${r.name}</span>
+        <span class="meter"><span class="bar${r.locked ? ' locked' : ''}"><i class="${barCls(r)}" style="width:${pct(r)}%"></i></span><span class="num t" style="width:62px;text-align:right">${r.reg} / ${r.max}</span></span>
+        <span class="chips">${chips.join('')}</span></div>`;
+    }).join('');
+  // B
+  const gB = 'grid-template-columns: 26px 230px 1fr 110px 230px';
+  const SEL = [0, 2];
+  document.getElementById('tb').innerHTML =
+    `<div class="selbar">${'<span class="cb mixed"></span>'}<span class="count t" style="margin-left:6px">2 ausgewählt</span>
+      <span class="b onDark">Beschreibung ändern</span><span class="b onDark">Sperren</span><span class="b onDark danger">Löschen</span><span class="sp"></span><span class="b link">Auswahl aufheben</span></div>` +
+    ROWS.map((r, i) => `<div class="row${SEL.includes(i) ? ' sel' : ''}" style="${gB}">${cb(SEL.includes(i))}<span class="date t">${r.d}</span><span class="name t">${r.name}</span>
+        <span class="right"><span class="num t" style="display:block;text-align:right">${r.reg} / ${r.max}</span><span class="bar slim${r.locked ? ' locked' : ''}"><i class="${barCls(r)}" style="width:${pct(r)}%"></i></span></span>
+        <span>${statusChip(r)}</span></div>`).join('');
+  // C
+  const gC = 'grid-template-columns: 26px 52px 1fr 200px';
+  const stripe = { full: 'var(--red)', near: '#d99a12', lock: '#9aa192', open: 'transparent' };
+  document.getElementById('tc').innerHTML = ROWS.map(r => {
+    const s = state(r);
+    let free;
+    if (s === 'full') free = `<div class="free full t"><b>Voll</b><small>${r.wait ? r.wait + ' auf der Warteliste' : 'keine Warteliste'}</small></div>`;
+    else free = `<div class="free ${s === 'near' ? 'near' : ''} t"><b>${r.max - r.reg} frei</b><small>${r.reg} von ${r.max} belegt</small></div>`;
+    const meta = r.locked ? `<span class="chip c-lock" style="height:24px;font-size:13px">${LOCK}Gesperrt</span>` : '';
+    return (r.m ? `<div class="month t">${r.m}</div>` : '') +
+      `<div class="row rowc" style="${gC};--stripe:${stripe[s]};min-height:70px">${cb()}<span class="dtile"><small>${r.dd}</small><b>${r.n}</b></span>
+        <span><span class="name t" style="display:block">${r.name}</span>${meta ? `<span style="display:block;margin-top:4px">${meta}</span>` : ''}</span>${free}</div>`;
+  }).join('');
+  // Phone (B)
+  document.getElementById('pc').innerHTML = [0,1,2,6,8,9].map(i => ROWS[i]).map((r, i) => `<div class="pcard${[0,1].includes(i) ? ' sel' : ''}">${cb([0,1].includes(i))}
+      <div><div class="head"><span class="date t">${r.d.replace(/^(\w\w)\w*,/, '$1,')}</span>${statusChip(r)}</div><div class="name t">${r.name}</div>
+      <div class="line"><span class="num t">${r.reg} / ${r.max}</span><span class="bar${r.locked ? ' locked' : ''}"><i class="${barCls(r)}" style="width:${pct(r)}%"></i></span></div></div></div>`).join('');
+</script>
+</body></html>

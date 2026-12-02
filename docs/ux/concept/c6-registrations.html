@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C6 – Anmeldungen auf der Admin-Seite</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { font-size: 16px; }
+  .desk { width: 1280px; padding: 28px 40px 48px; }
+  h1 { font-size: 26px; font-weight: 700; }
+  .lead { color: var(--ink2); margin: 6px 0 4px; max-width: 1000px; }
+  .variant { margin-top: 32px; }
+  .variant > h2 { font-size: 21px; font-weight: 700; }
+  .variant > p { color: var(--ink2); margin: 2px 0 12px; max-width: 1100px; }
+  .tag { display: inline-flex; align-items: center; line-height: 1; height: 24px; padding: .3em 9px 0; border-radius: 6px; background: var(--g700); color: #fff; font-size: 13px; font-weight: 600; margin-right: 8px; vertical-align: 3px; }
+  .tag.rec { background: #8a5a00; } .tag.legacy { background: #5b6455; }
+
+  .old { display: grid; grid-template-columns: 1fr 420px; gap: 24px; background: #fff; border: 1px dashed #c9cfbd; border-radius: 14px; padding: 18px 22px; margin-top: 22px; }
+  .old h2 { font-size: 19px; margin-bottom: 6px; }
+  .old ul { padding-left: 20px; color: var(--ink); } .old li { margin: 5px 0; }
+  .old code { font-size: 14px; background: #f1f3ec; padding: 1px 5px; border-radius: 4px; }
+  /* sketch of the old table */
+  .oldtbl { border: 1px solid #d9dcd2; border-radius: 6px; font-size: 14px; overflow: hidden; align-self: start; }
+  .oldtbl .ttl { background: #f1f3ec; padding: 8px 10px 5px; font-weight: 600; }
+  .oldtbl .r { display: grid; grid-template-columns: 140px 1fr 34px; gap: 8px; padding: 7px 10px; border-top: 1px solid #e3e6dc; align-items: center; }
+  .oldtbl .r.h { color: var(--ink2); font-weight: 600; font-size: 13px; }
+  .oldtbl small { display: block; font-size: 11px; color: var(--ink2); }
+  .oldtbl .ta { border: 1px solid #ccd1c3; border-radius: 4px; height: 30px; padding: 6px 6px 0; display: flex; justify-content: space-between; color: var(--ink2); font-size: 13px; }
+  .oldtbl .ic { width: 28px; height: 28px; border-radius: 4px; background: #e7a1ad; display: grid; place-items: center; color: #fff; font-size: 12px; }
+  .oldtbl .ta i { font-style: normal; width: 22px; height: 18px; margin-top: -3px; background: var(--g500); border-radius: 3px; }
+
+  .screen { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px 24px; }
+  .card { padding: 0; overflow: hidden; }
+  .chead { display: flex; align-items: center; gap: 10px; padding: 16px 20px; }
+  .chead .title { flex: 1; font-size: 20px; font-weight: 700; }
+  .chead .title span { font-size: 16px; color: var(--ink2); font-weight: 500; margin-left: 8px; }
+  .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: .3em 14px 0; line-height: 1; border-radius: 10px; font: inherit; font-weight: 600; font-size: 16px; border: 1.5px solid #d6dbcc; background: #fff; color: var(--ink); white-space: nowrap; }
+  .b.sm { height: 36px; font-size: 15px; padding: .3em 12px 0; }
+  .b.primary { background: var(--g700); border-color: var(--g700); color: #fff; }
+  .b.danger { color: var(--red); border-color: #ecc9cf; }
+  .b.full { width: 100%; height: 48px; }
+
+  /* A: table */
+  .tr { display: grid; grid-template-columns: 260px 150px 1fr 200px; column-gap: 16px; align-items: center; padding: 0 20px; min-height: 54px; border-top: 1px solid var(--line); }
+  .tr.hd { min-height: 42px; font-size: 14px; font-weight: 600; color: var(--ink2); background: #fafbf7; }
+  .tr .nm { font-weight: 600; }
+  .tr .ts { font-variant-numeric: tabular-nums; color: var(--ink2); }
+  .tr .acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .grp { display: flex; align-items: center; gap: 10px; padding: 14px 20px 8px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 700; letter-spacing: .03em; color: var(--ink2); }
+  .cnt { display: inline-flex; align-items: center; height: 22px; padding: .3em 8px 0; line-height: 1; border-radius: 99px; background: #eceee8; color: #454c40; font-size: 13px; font-weight: 700; letter-spacing: 0; }
+  .cnt.w { background: #fdf0d5; color: #7a4f00; }
+  .more { padding: 8px 20px 12px; font-size: 14px; color: var(--ink2); font-style: italic; border-top: 1px solid var(--line); }
+  .pos { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #fdf0d5; color: #7a4f00; font-size: 13px; font-weight: 700; line-height: 1; padding-top: .3em; margin-right: 8px; }
+
+  /* B: list */
+  .bwrap { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+  .add { display: flex; gap: 10px; padding: 0 20px 16px; }
+  .field { flex: 1; height: 48px; border: 1.5px solid #cfd5c4; border-radius: 10px; background: #fff; display: flex; align-items: center; gap: 10px; padding: .3em 14px 0; color: var(--ink2); line-height: 1; }
+  .field svg { margin-top: -.3em; flex: none; }
+  .jump { display: flex; gap: 8px; padding: 0 20px 14px; flex-wrap: wrap; }
+  .jchip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: .3em 13px 0; line-height: 1; border-radius: 99px; background: #fff; border: 1.5px solid #d6dbcc; font-weight: 600; font-size: 15px; }
+  .jchip b { color: var(--ink2); } .jchip.on { background: var(--g700); border-color: var(--g700); color: #fff; } .jchip.on b { color: #fff; }
+  .jchip.w b { color: #7a4f00; }
+  .sec { display: flex; align-items: center; gap: 10px; padding: 14px 20px 8px; background: #fafbf7; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 700; }
+  .li { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 10px 20px; min-height: 56px; border-bottom: 1px solid var(--line); }
+  .li:last-child { border-bottom: 0; }
+  .li .nm { font-weight: 600; }
+  .li .cm { font-size: 15px; color: var(--ink); margin-top: 1px; display: flex; gap: 6px; }
+  .li .cm::before { content: '»'; color: var(--g700); font-weight: 700; }
+  .li .sub { font-size: 14px; color: var(--ink2); }
+  .li .ts { font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* edit dialog */
+  .dlg { padding: 20px; }
+  .dlg h3 { font-size: 19px; }
+  .dlg .who { color: var(--ink2); font-size: 15px; margin-bottom: 14px; }
+  .dlg label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .dlg .ta { border: 1.5px solid #cfd5c4; border-radius: 10px; min-height: 84px; padding: 12px 12px 0; margin-bottom: 14px; }
+  .dlg .meta { font-size: 14px; color: var(--ink2); margin-bottom: 16px; }
+  .dlg .row { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 18px; }
+  .dlg .danger-zone { border-top: 1px solid var(--line); padding-top: 14px; }
+  .dlg .danger-zone p { font-size: 14px; color: var(--ink2); margin-bottom: 8px; }
+  .note { margin-top: 10px; font-size: 15px; color: var(--ink2); max-width: 1150px; }
+  .note b { color: var(--ink); }
+
+  /* phone */
+  .phone { display: none; }
+  body.ph .desk { display: none; } body.ph .phone { display: block; }
+  .phone .appbar .back { font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 4px; flex: 1; }
+  .phone .ehead { padding: 16px 16px 6px; }
+  .phone .ehead .d { color: var(--ink2); font-size: 15px; }
+  .phone .ehead h1 { font-size: 22px; }
+  .phone .tabs { display: flex; gap: 6px; padding: 6px 16px 12px; }
+  .phone .tabs span { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 40px; padding-top: .3em; line-height: 1; border-radius: 10px; font-weight: 600; font-size: 15px; background: #fff; border: 1.5px solid #d6dbcc; }
+  .phone .tabs span.on { background: var(--g700); color: #fff; border-color: var(--g700); }
+  .phone .card { margin: 0 12px 16px; }
+  .phone .chead { padding: 14px 16px; }
+  .phone .add { flex-direction: column; padding: 0 16px 14px; }
+  .phone .jump { padding: 0 16px 12px; gap: 6px; }
+  .phone .jchip { height: 34px; font-size: 14px; padding: .3em 11px 0; }
+  .phone .sec { padding: 12px 16px 6px; }
+  .phone .li { padding: 10px 16px; gap: 12px; }
+  .phone .field { flex: none; }
+  .phone .jump { flex-wrap: wrap; }
+</style></head>
+<body>
+<script>if (location.search.includes('phone')) document.body.classList.add('ph');</script>
+<script>
+  // Example data (names from admin-event-admin-desktop.jpg; tournament assumed full so the waitlist shows)
+  const HERREN = [
+    ['Klaus Becker', '22.11. 17:07', ''], ['Klaus Braun', '22.11. 17:12', 'Komme etwas später'], ['Peter Frei', '22.11. 18:40', ''],
+    ['Bernd Hofmann', '23.11. 08:15', 'Bitte mit Rolf Lehmann in einen Flight'], ['Klaus Huber', '23.11. 09:02', ''], ['Rolf Lehmann', '24.11. 19:31', ''],
+  ];
+  const DAMEN = [
+    ['Brigitte Brunner', '22.11. 17:09', ''], ['Elke Fischer', '22.11. 20:55', 'Nur 9 Löcher'], ['Brigitte Hartmann', '23.11. 10:20', ''],
+    ['Ingrid Hoffmann', '25.11. 07:48', ''],
+  ];
+  const WAIT = [['Karin Keller', '28.11. 16:03', ''], ['Ingrid Krüger', '29.11. 11:47', 'Mit Cart'], ['Heidi Meier', '30.11. 08:30', '']];
+  const GUESTS = [['Jan van Dijk', '26.11. 14:10', 'HCP 18,4 · Gast von Klaus Braun'], ['Sofia Ruiz', '27.11. 12:05', 'HCP 26,0']];
+</script>
+
+<div class="desk">
+  <h1 class="t">C6 – Anmeldungen auf der Admin-Seite eines Turniers</h1>
+  <p class="lead t">Heute trägt jede Zeile «Sonntag, 22. November 2026 um 17:07» und zwei Icons (Stift, Person-minus). Gleiche Beispieldaten in beiden Varianten (Turnier als voll angenommen, damit die Warteliste sichtbar ist; Listen gekürzt).</p>
+
+  <section class="old">
+    <div>
+      <h2 class="t"><span class="tag legacy">Alte App</span>So zeigte die PHP-App (Branch <code>main</code>) die Anmeldungen</h2>
+      <ul>
+        <li class="t"><b>Eine Karte pro Gruppe:</b> «Herren», «Damen», «Herren – Warteliste», «Damen – Warteliste» (bei gemischten Turnieren «Teilnehmer» / «Warteliste»); Gäste in eigener Karte, darunter «Nicht angemeldet».</li>
+        <li class="t"><b>Drei Spalten:</b> Benutzer (200 px) · Kommentar · Abmelde-Icon. Kein Datum als Spalte.</li>
+        <li class="t"><b>Zeit relativ, klein unter dem Namen</b> (0,8 em): «10 Tage 3 Std. 12 Min.» – Alter der Anmeldung, kein Datum, keine Uhrzeit.</li>
+        <li class="t"><b>Kommentar direkt in der Zeile bearbeitbar</b> (Textfeld + Speichern-Icon); Abmelden über rotes Icon mit Rückfrage.</li>
+        <li class="t"><b>Hinzufügen:</b> Karte «Nicht angemeldet» mit <i>allen</i> übrigen Mitgliedern, je Kommentarfeld + «Anmelden»/«Warteliste»-Knopf (bei gesperrtem Turnier ausgeblendet).</li>
+      </ul>
+    </div>
+    <div class="oldtbl">
+      <div class="ttl t">Herren</div>
+      <div class="r h"><span class="t">Benutzer</span><span class="t">Kommentar</span><span></span></div>
+      <div class="r"><span class="t">Klaus Becker<small>10 Tage 3 Std. 12 Min.</small></span><span class="ta t">Kommentar<i></i></span><span class="ic t">−</span></div>
+      <div class="r"><span class="t">Klaus Braun<small>10 Tage 3 Std. 7 Min.</small></span><span class="ta t" style="color:var(--ink)">Komme etwas später<i></i></span><span class="ic t">−</span></div>
+      <div class="r"><span class="t">Peter Frei<small>10 Tage 1 Std. 39 Min.</small></span><span class="ta t">Kommentar<i></i></span><span class="ic t">−</span></div>
+      <div class="r" style="grid-template-columns:1fr;color:var(--ink2);font-size:13px;font-style:italic"><span class="t">Skizze nach dem Code, kein Original-Screenshot</span></div>
+    </div>
+  </section>
+
+  <!-- ===== A ===== -->
+  <section class="variant">
+    <h2 class="t"><span class="tag">A</span>Kompakte Tabelle mit Spalte «Angemeldet am»</h2>
+    <p class="t">Name · Zeitpunkt kurz «22.11. 17:07» · Kommentar · «Ändern» / «Entfernen» als Text-Knöpfe. Gruppen als Zwischenzeilen mit Anzahl. Die Warteliste zeigt den Platz – dort ist die Zeit wirklich wichtig (wer zuerst kam, rückt zuerst nach).</p>
+    <div class="screen"><div class="card">
+      <div class="chead"><span class="title t">Anmeldungen<span>80 / 80 · Warteliste 3</span></span><span class="b">Exportieren</span><span class="b primary">+ Mitglied hinzufügen</span></div>
+      <div class="tr hd"><span class="t">Name</span><span class="t">Angemeldet am</span><span class="t">Kommentar</span><span></span></div>
+      <div id="ta"></div>
+    </div></div>
+  </section>
+
+  <!-- ===== B ===== -->
+  <section class="variant">
+    <h2 class="t"><span class="tag rec">B · Empfehlung</span>Gruppierte Liste: Name + Kommentar vorne, Zeit klein rechts, «Entfernen» im Dialog</h2>
+    <p class="t">Oben direkt «Mitglied hinzufügen» (Namenssuche statt Liste aller 300 Mitglieder). Sprung-Chips zu den Gruppen. Pro Zeile nur «Ändern»; dort Kommentar bearbeiten und – abgesetzt – «Aus dem Turnier entfernen». So liegt neben 80 Namen kein roter Knopf, genau wie in der Anlässe-Liste (C5).</p>
+    <div class="bwrap">
+      <div class="screen" style="padding:0;border:0;background:none"><div class="card" id="cardB"></div></div>
+      <div>
+        <div class="card dlg">
+          <h3 class="t">Anmeldung ändern</h3>
+          <div class="who t">Klaus Braun · Herren</div>
+          <label class="t">Kommentar</label>
+          <div class="ta t">Komme etwas später</div>
+          <div class="meta t">Angemeldet am Sonntag, 22. November 2026 um 17:12</div>
+          <div class="row"><span class="b">Abbrechen</span><span class="b primary">Speichern</span></div>
+          <div class="danger-zone"><p class="t">Klaus Braun wird abgemeldet; der Erste auf der Warteliste rückt nach.</p><span class="b danger full">Aus dem Turnier entfernen</span></div>
+        </div>
+        <p class="note t" style="margin-top:12px">Dialog nach «Ändern» (Desktop: Dialog, Telefon: Vollbild-Blatt). Das volle Datum steht nur hier.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Phone (B) ===== -->
+<div class="phone">
+  <header class="appbar"><span class="back t"><svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M160 208 80 128l80-80"/></svg>Anlässe</span><span class="avatar t">AA</span></header>
+  <div class="ehead"><div class="d t">Donnerstag, 10. Dezember 2026</div><h1 class="t">DAMEN UND HERRENTAG</h1></div>
+  <div class="tabs"><span>Turnierdaten</span><span class="on">Anmeldungen</span></div>
+  <div class="card" id="cardP"></div>
+</div>
+
+<script>
+  // A
+  const rowA = ([n, ts, c], extra = '') => `<div class="tr"><span class="nm t">${extra}${n}</span><span class="ts t">${ts}</span><span class="t">${c}</span><span class="acts"><span class="b sm">Ändern</span><span class="b sm danger">Entfernen</span></span></div>`;
+  const grpA = (t, n, w) => `<div class="grp t">${t}<span class="cnt${w ? ' w' : ''}">${n}</span></div>`;
+  document.getElementById('ta').innerHTML =
+    grpA('HERREN', 46) + HERREN.slice(0, 4).map(r => rowA(r)).join('') + '<div class="more t">… 42 weitere</div>' +
+    grpA('DAMEN', 34) + DAMEN.slice(0, 3).map(r => rowA(r)).join('') + '<div class="more t">… 31 weitere</div>' +
+    grpA('WARTELISTE', 3, 1) + WAIT.map((r, i) => rowA(r, `<span class="pos">${i + 1}</span>`)).join('') +
+    grpA('GÄSTE', 2) + GUESTS.map(r => rowA(r)).join('');
+
+  // B (desktop + phone share the markup)
+  function listB(phone) {
+    const li = ([n, ts, c], extra = '', guest = false) => `<div class="li"><div><div class="nm t">${extra}${n}</div>${c ? (guest ? `<div class="sub t">${c}</div>` : `<div class="cm t">${c}</div>`) : ''}</div><span class="ts t">${phone ? ts.replace(/ .*/, '') : ts}</span><span class="b sm">Ändern</span></div>`;
+    const sec = (t, n, w) => `<div class="sec t">${t}<span class="cnt${w ? ' w' : ''}">${n}</span></div>`;
+    const k = phone ? 3 : 4;
+    return `<div class="chead"><span class="title t">Anmeldungen<span>80 / 80</span></span>${phone ? '' : '<span class="b">Exportieren</span>'}</div>
+      <div class="add"><span class="field"><svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66 218.34 179.6 168.28a88.21 88.21 0 1 0-11.32 11.31l50.06 50.07a8 8 0 0 0 11.32-11.32ZM40 112a72 72 0 1 1 72 72 72.08 72.08 0 0 1-72-72Z"/></svg>Mitglied suchen …</span><span class="b primary" style="height:48px">+ Mitglied hinzufügen</span></div>
+      <div class="jump"><span class="jchip">Herren <b>46</b></span><span class="jchip">Damen <b>34</b></span><span class="jchip w">Warteliste <b>3</b></span><span class="jchip">Gäste <b>2</b></span></div>
+      ${sec('Herren', 46)}${HERREN.slice(0, k).map(r => li(r)).join('')}<div class="more t" style="border-top:0">… 42 weitere</div>
+      ${sec('Damen', 34)}${DAMEN.slice(0, phone ? 2 : 3).map(r => li(r)).join('')}<div class="more t" style="border-top:0">… ${phone ? 32 : 31} weitere</div>
+      ${sec('Warteliste', 3, 1)}${WAIT.map((r, i) => li(r, `<span class="pos">${i + 1}</span>`)).join('')}
+      ${sec('Gäste', 2)}${GUESTS.map(r => li(r, '', true)).join('')}
+      <div style="padding:14px 20px 18px"><span class="b">+ Gast hinzufügen</span></div>`;
+  }
+  document.getElementById('cardB').innerHTML = listB(false);
+  document.getElementById('cardP').innerHTML = listB(true);
+</script>
+</body></html>
