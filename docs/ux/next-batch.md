@@ -8,6 +8,42 @@ pages are cut off at the bottom.
 
 Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **P3** = polish.
 
+## Status (updated with every commit)
+
+✅ done · ⏳ open · ✖ dropped · 🗣 organisational
+
+| Item | Status | What / commit |
+|---|---|---|
+| A1 desktop button placement | ⏳ | social-event page done earlier; tournament page, guest forms, admin forms open |
+| A2 desktop text 14 → 16 px | ⏳ | |
+| A3 contrast of the club green | ✅ | darker `#4f7410` incl. calendar, pale green derived (`10a5f24`, `a4e6e40`); Amigos' green optional |
+| B1 calendar card colours | ✖ | members know them – effect (pale/strong) kept |
+| B2 "Du bist angemeldet" status | ✅ | status line heading "Deine Anmeldung", card first when registered (`0677ee8`) |
+| B3 own name in participant lists | ✅ | highlight + "Du" chip (`7374ebe`) |
+| B4 seats taken shown to members | ✅ | "51 von 80 Plätzen belegt · 8 auf der Warteliste" (`7374ebe`) |
+| B5 free seats per table | ✅ | "Tisch 1 – 2 Plätze frei / voll / dein Platz", dinner list grouped by table (`7374ebe`) |
+| B6 no login button on /login | ✅ | `04251d2` |
+| B7 login help | ✅ | eye button, member-card hint after a failed login (El Faro) (`04251d2`, `65fa8fc`) |
+| B8 guest form details | ✅ | "Bitte wählen", "E-Mail", handicap hint (`a2f049f`) |
+| B9 "Heute" in the calendar | ⏳ | |
+| B10 ALL CAPS texts | 🗣 | product owner talks to the admin |
+| B11 no dead taps (greyed out + explain on tap) | ⏳ | locked notice already clear (`6dcaf0c`); greyed-out "Turnier abmelden"/cart with dialog open |
+| C1 list shows states, lock on edit page | ⏳ | |
+| C2 registrations first on admin pages | ⏳ | |
+| C3 delete on edit page / bulk delete | ⏳ | |
+| C4 bulk description panel | ⏳ | |
+| C5 admin list status chips + filters (variant B) | ⏳ | |
+| C6 registrations list (variant B) | ⏳ | |
+| C7 dinner reachable from the admin list | ⏳ | |
+| C8 menu/table repeater | ✖ | no seating order, no complaints |
+| C9 user list | ⏳ | |
+| C10 "Speichern" in the user form | ✅ | `a2f049f` |
+| C11 German date pickers | ✖ | browser language is right |
+| C12 larger checkboxes | ✅ | `a2f049f` |
+| Tournament page redesign (concept, faded crest) | ⏳ | after the batch |
+| *Extra:* "Zurück" from a dinner opened via its tournament | ✅ | back to the tournament (`06e98fd`) |
+| *Extra:* "Zurück" while editing closes the editor; "Abbrechen" with a border | ⏳ | being tested |
+
 ## Decisions (review with the product owner, 2026-12-02)
 
 | Item | Decision |
