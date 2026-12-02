@@ -4,8 +4,8 @@ import { Pipe, PipeTransform } from '@angular/core';
 const ABBREVIATIONS = new Set(['inkl', 'ca', 'nr', 'bzw', 'evtl', 'ggf', 'usw', 'tel', 'str', 'max', 'min', 'gem', 'zzgl', 'etc', 'vs', 'dr', 'hr', 'fr']);
 
 /**
- * Descriptions are easier to read on a phone with one sentence per line: a full stop followed by a space starts a new
- * line (display only – the stored text is unchanged). Not after a single letter ("z. B."), a digit ("3. Dezember") or a
+ * Descriptions are easier to read on a phone with one sentence per paragraph: a full stop followed by a space starts a new
+ * paragraph – an empty line in between (display only – the stored text is unchanged). Not after a single letter ("z. B."), a digit ("3. Dezember") or a
  * common abbreviation ("inkl. Getränke"). Use together with `white-space: pre-line`.
  */
 export function withSentenceBreaks(text: string): string {
@@ -16,7 +16,7 @@ export function withSentenceBreaks(text: string): string {
     if (isLetter || endsWithDigit || ABBREVIATIONS.has(bare.toLowerCase()) || /\.\p{L}$/u.test(bare)) {
       return match;
     }
-    return `${word}.\n`;
+    return `${word}.\n\n`;
   });
 }
 

@@ -239,12 +239,12 @@ describe('EventDetailPage', () => {
     });
   });
 
-  it('the description starts a new line after each sentence (display only)', async () => {
+  it('the description starts a new paragraph after each sentence (display only)', async () => {
     api.get.mockResolvedValue(detail({ description: 'Vorgabewirksam. Mitglieder haben Vorrang, z. B. vor Gästen.' }));
     const { el } = await render();
 
     const dd = Array.from(el.querySelectorAll('dd')).find((d) => d.textContent?.includes('Vorgabewirksam'))!;
-    expect(dd.textContent).toBe('Vorgabewirksam.\nMitglieder haben Vorrang, z. B. vor Gästen.');
+    expect(dd.textContent).toBe('Vorgabewirksam.\n\nMitglieder haben Vorrang, z. B. vor Gästen.');
     expect(dd.className).toContain('whitespace-pre-line');
   });
 
