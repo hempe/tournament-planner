@@ -25,7 +25,7 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | B6 no login button on /login | ✅ | `04251d2` |
 | B7 login help | ✅ | eye button, member-card hint after a failed login (El Faro) (`04251d2`, `65fa8fc`) |
 | B8 guest form details | ✅ | "Bitte wählen", "E-Mail", handicap hint (`a2f049f`) |
-| B9 "Heute" in the calendar | ⏳ | |
+| B9 "Heute" in the calendar | ✅ | only shown away from the current month (see commit "Heute") |
 | B10 ALL CAPS texts | 🗣 | product owner talks to the admin |
 | B11 no dead taps (greyed out + explain on tap) | ⏳ | locked notice already clear (`6dcaf0c`); greyed-out "Turnier abmelden"/cart with dialog open |
 | C1 list shows states, lock on edit page | ⏳ | |

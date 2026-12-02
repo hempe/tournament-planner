@@ -65,6 +65,10 @@ function isoToday(): string {
               <ng-icon name="lucideCalendarDays" size="16" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'calendar.view_month' | t }}</span>
             </button>
           </div>
+          <!-- Back to the current month after paging; only shown when you are elsewhere (no dead control) -->
+          @if (!isCurrentMonth()) {
+            <button hlmBtn variant="outline" type="button" data-today (click)="goToday()">{{ 'calendar.today' | t }}</button>
+          }
           <button hlmBtn variant="outline" size="icon" type="button" [attr.aria-label]="'calendar.next_month' | t" (click)="go(1)">
             <ng-icon name="lucideChevronRight" />
           </button>
@@ -396,6 +400,15 @@ export class CalendarPage {
 
   protected monthShort(day: string): string {
     return new Intl.DateTimeFormat(this.i18n.locale(), { month: 'short' }).format(parseApiDate(day)).replace('.', '');
+  }
+
+  protected readonly isCurrentMonth = computed(() => shiftMonth(this.current(), 0) === this.today.slice(0, 7));
+
+  protected goToday(): void {
+    void this.router.navigate([], {
+      queryParams: { month: this.today.slice(0, 7), date: null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected go(delta: number): void {

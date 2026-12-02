@@ -69,7 +69,7 @@ describe('CalendarPage', () => {
     });
     TestBed.inject(I18n).use('de', {
       calendar: {
-        previous_month: 'Vorheriger Monat', next_month: 'Nächster Monat', no_events: 'Keine Anlässe in diesem Monat.',
+        previous_month: 'Vorheriger Monat', next_month: 'Nächster Monat', today: 'Heute', no_events: 'Keine Anlässe in diesem Monat.',
         view_list: 'Liste', view_month: 'Monat', my_registrations: 'Meine nächsten Anmeldungen',
         no_registrations: 'Keine bevorstehenden Anmeldungen.', legend_registered: 'Angemeldet', legend_open: 'Anmeldung offen',
         legend_closed: 'Geschlossen', legend_social: 'Gesellschaftlicher Anlass', add_event_on: 'Anlass am :date hinzufügen',
@@ -106,6 +106,17 @@ describe('CalendarPage', () => {
     for (const name of ['Registriert', 'Wartend', 'Offen', 'Voll', 'Gesperrt', 'Letzter']) {
       expect(el.textContent).toContain(name);
     }
+  });
+
+  it('"Heute" only away from the current month, and it jumps back there', async () => {
+    const now = new Date();
+    const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    let { el } = await render({ month: thisMonth });
+    expect(el.querySelector('[data-today]')).toBeNull();
+
+    ({ el } = await render());
+    el.querySelector<HTMLButtonElement>('[data-today]')!.click();
+    expect(navigate).toHaveBeenLastCalledWith([], { queryParams: { month: thisMonth, date: null }, queryParamsHandling: 'merge' });
   });
 
   it('maps the legacy date parameter to its month', async () => {
