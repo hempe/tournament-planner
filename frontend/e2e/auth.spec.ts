@@ -49,7 +49,7 @@ test('a member cannot open admin pages', async ({ page }) => {
 
 test('branding header: green account bar above the logo and club name', async ({ page, isMobile }) => {
   await page.goto('/');
-  const logo = page.locator('header img[src="/favicon.svg"]');
+  const logo = page.locator('header img[src="/favicon.svg"]:not([aria-hidden])');
   await expect(logo).toBeVisible();
   await expect(page.getByTestId('site-name')).toContainText('EL FARO DE MASPALOMAS');
 

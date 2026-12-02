@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideLogIn, lucideLogOut } from '@ng-icons/lucide';
@@ -19,7 +19,11 @@ import { TranslatePipe } from '../i18n/translate.pipe';
     <header class="border-b border-border bg-background max-sm:contents">
       <!-- Green bar as on www.golfelfaro.es: account actions in white. Sticky on phones: "Zurück" and "Logout" stay
            reachable on long pages (no hide-on-scroll; below dialogs and toasts) -->
-      <div data-top-bar class="bg-primary text-primary-foreground max-sm:sticky max-sm:top-0 max-sm:z-40">
+      <div
+        data-top-bar
+        class="bg-primary text-primary-foreground max-sm:sticky max-sm:top-0 max-sm:z-40"
+        [class.max-sm:bg-[var(--social)]]="back.barTone() === 'social'"
+      >
         <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->
         <div class="flex h-14 items-center justify-end gap-2 px-3 text-lg md:h-16">
           <!-- Phones only (app convention, an installed PWA has no browser back button); desktop keeps the page's own
@@ -71,9 +75,15 @@ import { TranslatePipe } from '../i18n/translate.pipe';
            the admin menu in this row stays. Desktop: always. -->
       <div
         data-branding-row
-        class="flex flex-wrap items-center gap-x-4 gap-y-2 bg-background p-[10px] max-sm:border-b max-sm:border-border"
+        class="relative flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden bg-background p-[10px]"
+        [class]="homeBand() ? bandClasses : 'max-sm:border-b max-sm:border-border'"
         [class.max-sm:hidden]="back.current() !== null && !session.isAdmin()"
       >
+        <!-- Phones, start page / login (members): the band look of the tournament page – club name in white on the club
+             green, the crest faded behind (the crest itself stays in full colour) -->
+        @if (homeBand()) {
+          <img [src]="flavor.logo" alt="" aria-hidden="true" class="pointer-events-none absolute -top-10 -right-12 size-52 opacity-[0.1] select-none sm:hidden" />
+        }
         <div data-branding class="flex min-w-0 gap-5" [class.max-sm:hidden]="back.current() !== null">
           <!-- Logo from flavor.json; links to the club website when the flavour has one -->
           @if (flavor.website; as website) {
@@ -83,7 +93,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
           }
           <a
             routerLink="/"
-            class="site-name min-w-0 basis-[300px] pt-[27px] text-[13px] leading-[1.1em] md:pt-[35px] md:text-[21px]"
+            class="site-name relative min-w-0 basis-[300px] pt-[27px] text-[13px] leading-[1.1em] md:pt-[35px] md:text-[21px]"
+            [class.max-sm:text-white]="homeBand()"
+            [class.max-sm:font-semibold]="homeBand()"
             data-testid="site-name"
           >
             {{ 'app.club_name_line1' | t }}<br />{{ 'app.club_name_line2' | t }}
@@ -115,6 +127,11 @@ export class Header {
   protected readonly session = inject(SessionStore);
   protected readonly flavor = inject(FLAVOR);
   protected readonly back = inject(BackTarget);
+  /** Phones: the logo row of the start page and login looks like the tournament page's header band (not for admins –
+   *  their menu sits in this row). */
+  protected readonly homeBand = computed(() => this.back.current() === null && !this.session.isAdmin());
+  protected readonly bandClasses =
+    'max-sm:bg-linear-to-br max-sm:from-primary max-sm:to-[color-mix(in_oklch,var(--primary)_70%,black)] max-sm:pb-4';
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
 

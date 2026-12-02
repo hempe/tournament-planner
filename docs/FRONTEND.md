@@ -138,7 +138,9 @@ the tournament page, dinner prompt after registering) goes "Zurück" to that tou
 month.
 The branding row below the bar (logo, club name) shows on phones only on pages without a back target (start page,
 login, admin lists) — on sub-pages the content starts right under the bar; admins keep their menu row. From `sm` up it
-is always shown.
+is always shown. On the start page and login (members, phones) that row looks like the tournament header band: club
+green with the club name in white and the crest faded behind. On pages with an `app-hero`, the phone's green bar takes
+the band's colour (`BackTarget.barTone`; dinner pages: dinner blue), so bar and band are one block.
 On phones the green bar is sticky (`max-sm:sticky top-0 z-40`, below dialogs and toasts, no hide-on-scroll), so
 "Zurück" and "Logout" stay reachable on long pages; the `app-header` host and, on phones, the `<header>` are
 `display: contents` so the bar is not limited to the header's box. Desktop scrolls it away as before.

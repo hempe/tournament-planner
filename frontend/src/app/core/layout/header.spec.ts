@@ -38,7 +38,7 @@ describe('Header', () => {
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
 
-    const logo = el.querySelector('img');
+    const logo = el.querySelector('img:not([aria-hidden])');
     expect(logo?.getAttribute('src')).toBe('/favicon.svg');
     expect(logo?.closest('a')?.getAttribute('href')).toBe('https://www.golfelfaro.es');
     const name = el.querySelector('[data-testid="site-name"]');
@@ -212,5 +212,37 @@ describe('Header', () => {
     back.release();
     await fixture.whenStable();
     expect(link().getAttribute('href')).toBe('/');
+  });
+
+  it('phones: the start page logo row looks like the tournament header band (members), not for admins or sub-pages', async () => {
+    const back = TestBed.inject(BackTarget);
+    user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const row = () => fixture.nativeElement.querySelector('[data-branding-row]') as HTMLElement;
+
+    expect(row().className).toContain('max-sm:from-primary');
+    expect(fixture.nativeElement.querySelector('[data-testid="site-name"]').className).toContain('max-sm:text-white');
+
+    back.set({ link: '/', queryParams: null });
+    await fixture.whenStable();
+    expect(row().className).not.toContain('max-sm:from-primary');
+
+    back.clear(back.current()!);
+    user.set({ ...user()!, isAdmin: true });
+    await fixture.whenStable();
+    expect(row().className).not.toContain('max-sm:from-primary');
+  });
+
+  it('phones: the green bar takes the colour of a dinner band', async () => {
+    const back = TestBed.inject(BackTarget);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const bar = fixture.nativeElement.querySelector('[data-top-bar]') as HTMLElement;
+    expect(bar.classList.contains('max-sm:bg-[var(--social)]')).toBe(false);
+
+    back.barTone.set('social');
+    await fixture.whenStable();
+    expect(bar.classList.contains('max-sm:bg-[var(--social)]')).toBe(true);
   });
 });

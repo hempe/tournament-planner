@@ -22,6 +22,9 @@ export class BackTarget {
     this.value.set(target);
   }
 
+  /** Colour of the page's header band (`app-hero`); on phones the green bar takes it, so bar and band are one block. */
+  readonly barTone = signal<'primary' | 'social'>('primary');
+
   /** "Zurück" runs `close` instead of navigating until `release()` – e.g. while menu/table or a guest is edited. */
   intercept(close: () => void): void {
     this.interceptor.set(close);

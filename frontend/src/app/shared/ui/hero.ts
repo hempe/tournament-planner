@@ -1,4 +1,5 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
+import { BackTarget } from '../../core/layout/back-target';
 import { FLAVOR } from '../../core/flavor/flavor';
 
 /**
@@ -31,6 +32,10 @@ export class Hero {
   readonly overlap = input(false);
 
   protected readonly flavor = inject(FLAVOR);
+  private readonly back = inject(BackTarget);
+  /** Phones: the green bar above takes the band's colour (a blue dinner band under a green bar looked broken). */
+  private readonly syncBar = effect(() => this.back.barTone.set(this.tone()));
+  private readonly resetBar = inject(DestroyRef).onDestroy(() => this.back.barTone.set('primary'));
   protected readonly bandClasses = computed(() =>
     [
       this.tone() === 'social'
