@@ -19,19 +19,20 @@ import { TranslatePipe } from '../i18n/translate.pipe';
       <div class="bg-primary text-primary-foreground">
         <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->
         <div class="flex h-14 items-center justify-end gap-2 px-[10px] text-lg md:h-16">
-          <!-- Same target as the page's "‹ Zurück" link; an installed PWA has no browser back button -->
+          <!-- Phones only (app convention, an installed PWA has no browser back button); desktop keeps the page's own
+               "‹ Zurück" next to the content. Same target as that link. -->
           @if (back.current(); as target) {
             <a
               data-top-back
               [routerLink]="target.link"
               [queryParams]="target.queryParams"
-              class="mr-auto -ml-1 flex shrink-0 items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
+              class="mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none"
             >
               <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
             </a>
           }
           @if (session.loggedIn()) {
-            <!-- Next to "Zurück" there is no room for the name on phones: it gives way -->
+            <!-- Next to "Zurück" there is no room for the name on phones: it gives way (desktop: no "Zurück" in the bar) -->
             <span
               data-user-name
               class="max-w-[50vw] truncate pt-[0.3em] font-medium md:max-w-[20rem]"

@@ -8,14 +8,15 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 /**
  * "← Zurück" above a page heading. The chevron sits flush with the content's left edge
  * (no button padding), so it lines up with the title below.
- * It also registers its target with `BackTarget`, so the top bar shows the same "‹ Zurück" (installed PWA: no
- * browser back button).
+ * It also registers its target with `BackTarget`: on phones "‹ Zurück" is shown in the top bar instead (installed
+ * PWA: no browser back button), on desktop only here, next to the content.
  */
 @Component({
   selector: 'app-back-link',
   imports: [RouterLink, NgIcon, TranslatePipe],
   providers: [provideIcons({ lucideChevronLeft })],
-  host: { class: 'block' },
+  // Desktop only: on phones the same link sits top left in the green bar (app convention), never both
+  host: { class: 'hidden sm:block' },
   template: `
     <a
       data-back-link

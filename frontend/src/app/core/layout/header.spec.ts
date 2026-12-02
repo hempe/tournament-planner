@@ -119,6 +119,8 @@ describe('Header', () => {
     const link = el.querySelector<HTMLAnchorElement>('[data-top-back]')!;
     expect(link.textContent?.trim()).toBe('Zurück');
     expect(link.getAttribute('href')).toBe('/?month=2099-06');
+    // phones only: desktop keeps the page's own back link next to the content
+    expect(link.classList.contains('sm:hidden')).toBe(true);
     expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(true);
 
     back.clear(target);

@@ -43,6 +43,8 @@ describe('shared UI', () => {
     expect(link.textContent?.trim()).toBe('Zurück');
     expect(link.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideChevronLeft');
     expect(link.className).toContain('-ml-1');
+    // desktop only: on phones the top bar shows "Zurück" instead
+    expect(link.closest('app-back-link')?.className).toBe('hidden sm:block');
   });
 
   it('back link: registers its target for the top bar and clears it when the page goes away', async () => {
