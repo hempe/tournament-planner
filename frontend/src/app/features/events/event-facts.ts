@@ -93,26 +93,29 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
           }
         </dl>
         }
-        @if (f.priceGuests && features.has('guests')) {
-          <!-- The club rule that was repeated in every description: directly under the prices (it is about guests),
-               not at the end of the list where it read like a note on the carts -->
+        @if (showRule() && !f.registrationClose) {
+          <!-- The club rule ("innerhalb der Anmeldefrist"): under the deadline when there is one, else under the prices –
+               never at the end, where it read like a note on the carts -->
           <p data-guest-priority class="-mt-2 pl-9 text-sm text-muted-foreground">{{ 'events.guest_priority' | t }}</p>
         }
-        @if (f.registrationClose || f.carts) {
-        <dl appInfoList>
-          @if (f.registrationClose) {
-            <div>
+        @if (f.registrationClose) {
+          <dl appInfoList>
+            <div data-registration-close>
               <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'events.registration_close' | t }}</span></dt>
               <dd>{{ formatDateTime(f.registrationClose) }}</dd>
             </div>
+          </dl>
+          @if (showRule()) {
+            <p data-guest-priority class="-mt-2 pl-9 text-sm text-muted-foreground">{{ 'events.guest_priority' | t }}</p>
           }
-          @if (f.carts; as carts) {
+        }
+        @if (f.carts; as carts) {
+          <dl appInfoList>
             <div data-carts>
               <dt><ng-icon name="phosphorCarProfileFill" size="22" aria-hidden="true" /><span>{{ 'events.carts' | t }}</span></dt>
               <dd>{{ 'events.carts_available' | t: { available: carts.available, total: carts.total } }}</dd>
             </div>
-          }
-        </dl>
+          </dl>
         }
       }
       @if (f.description) {
@@ -131,6 +134,8 @@ export class EventFacts {
   protected readonly features = inject(Features);
   private readonly i18n = inject(I18n);
   protected readonly showFacts = computed(() => this.features.has('eventFacts'));
+  /** "Mitglieder haben Vorrang vor Gästen …": flavours with guests, tournaments with a guest price. */
+  protected readonly showRule = computed(() => !!this.facts().priceGuests && this.features.has('guests'));
   protected readonly hasRows = computed(() => {
     const f = this.facts();
     return this.showFacts() || !!(f.priceMembers || f.priceGuests || f.registrationClose || f.carts);

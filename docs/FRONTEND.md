@@ -115,8 +115,9 @@ phone list and the desktop list, not in the desktop month grid (cells too small)
 Tournament facts (`features/events/event-facts.ts`, tournament and guest pages): icon rows Start + Ort (side by side
 only when both are set; prices side by side only when both are short, ≤ 22 characters),
 Handicap ("Vorgabewirksam" / "Nicht vorgabewirksam (Spassturnier)"), prices, deadline, carts; then, for flavours with
-guests, the club rule "Mitglieder haben Vorrang vor Gästen…" as a grey line directly under the prices (not at the end, where
-it read like a note on the carts; no need to repeat it in every description);
+guests, the club rule "Mitglieder haben Vorrang vor Gästen…" as a grey line under the deadline ("innerhalb der Anmeldefrist"),
+or under the prices when there is no deadline – never after the carts, where it read like a note on them; no need to repeat
+it in every description);
 the description last with the info icon. The own status card is full width on phones and inset by 1.5 rem on desktop
 (so the header band's rounded corners stay visible). Start, Ort and Handicap only with the `eventFacts` switch (Amigos: off, always
 the same there). Keep these fields language-neutral ("35 € + Greenfee", "9:16–9:48 / 11:32–11:48", "Meloneras"):

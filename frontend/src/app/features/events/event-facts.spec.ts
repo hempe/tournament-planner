@@ -74,14 +74,22 @@ describe('EventFacts', () => {
     expect(long.querySelector('[data-price-guests]')?.hasAttribute('data-half')).toBe(false);
   });
 
-  it('the club rule sits directly under the prices, before deadline and carts', async () => {
+  it('the club rule ("innerhalb der Anmeldefrist") sits under the deadline; carts come after it', async () => {
     const el = await render({ ...copa, registrationClose: '2099-12-05T18:00:00', carts: { available: 9, total: 10 } });
 
+    const rules = el.querySelectorAll('[data-guest-priority]');
+    expect(rules.length).toBe(1);
+    const deadline = el.querySelector('[data-registration-close]')!;
+    expect(deadline.compareDocumentPosition(rules[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rules[0].compareDocumentPosition(el.querySelector('[data-carts]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('without a deadline the club rule falls back to under the prices (still before the carts)', async () => {
+    const el = await render({ ...copa, registrationClose: null, carts: { available: 9, total: 10 } });
+
     const rule = el.querySelector('[data-guest-priority]')!;
-    const guests = el.querySelector('[data-price-guests]')!;
-    const carts = el.querySelector('[data-carts]')!;
-    expect(guests.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(rule.compareDocumentPosition(carts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(el.querySelector('[data-price-guests]')!.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rule.compareDocumentPosition(el.querySelector('[data-carts]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('Amigos without prices: no empty list before the deadline', async () => {
