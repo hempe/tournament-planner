@@ -85,3 +85,34 @@ test('?lang= switches the language for testing, is remembered on the device and 
   await page.goto('/?lang=de');
   await expect(page.locator('[data-login]')).toHaveText('Mitglieder Anmeldung');
 });
+
+test('"Angemeldet bleiben": without a session the device logs in again; unticked it does not', async ({ page, context }) => {
+  const dropSession = async () => {
+    const session = (await context.cookies()).filter((c) => c.name === 'PHPSESSID');
+    expect(session.length).toBe(1);
+    await context.clearCookies({ name: 'PHPSESSID' });
+  };
+
+  // ticked by default
+  await login(page, USERS.member);
+  expect((await context.cookies()).find((c) => c.name === 'tp_remember')?.httpOnly).toBe(true);
+  await dropSession();
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
+
+  // logout ends it on this device
+  await page.getByRole('button', { name: 'Logout' }).click();
+  await expect(page.locator('[data-login]')).toBeVisible();
+  expect((await context.cookies()).find((c) => c.name === 'tp_remember')).toBeUndefined();
+
+  // unticked: a lost session means logging in again
+  await page.goto('/login');
+  await page.getByLabel('Benutzername').fill(USERS.member.username);
+  await page.getByLabel('Passwort', { exact: true }).fill(USERS.member.password);
+  await page.getByLabel('Angemeldet bleiben').uncheck();
+  await page.getByRole('button', { name: 'Mitglieder Anmeldung' }).click();
+  await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
+  await dropSession();
+  await page.goto('/');
+  await expect(page.locator('[data-login]')).toBeVisible();
+});

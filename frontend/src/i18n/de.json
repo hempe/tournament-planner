@@ -27,6 +27,8 @@
         "es": "Español"
     },
     "auth": {
+        "remember_me": "Angemeldet bleiben",
+        "remember_me_hint": "Auf fremden oder gemeinsam genutzten Geräten abwählen.",
         "login": "Mitglieder Anmeldung",
         "welcome": "Willkommen",
         "username": "Benutzername oder Vor- und Nachname",

@@ -46,8 +46,17 @@ describe('SessionStore', () => {
 
     await store.login('jane', 'secret');
 
-    expect(api.post).toHaveBeenCalledWith('/auth/login', { username: 'jane', password: 'secret' }, undefined);
+    // "Angemeldet bleiben" is on unless the login page says otherwise
+    expect(api.post).toHaveBeenCalledWith('/auth/login', { username: 'jane', password: 'secret', remember: true }, undefined);
     expect(store.user()).toEqual(jane);
+  });
+
+  it('login() passes an unticked "Angemeldet bleiben"', async () => {
+    api.post.mockResolvedValue({ user: jane });
+
+    await store.login('jane', 'secret', false);
+
+    expect(api.post).toHaveBeenCalledWith('/auth/login', { username: 'jane', password: 'secret', remember: false }, undefined);
   });
 
   it('logout() clears the user', async () => {

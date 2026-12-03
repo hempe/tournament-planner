@@ -27,6 +27,8 @@
         "es": "Español"
     },
     "auth": {
+        "remember_me": "Mantener la sesión iniciada",
+        "remember_me_hint": "Desmárcalo en dispositivos compartidos o ajenos.",
         "login": "Acceso para Socios",
         "welcome": "Bienvenido",
         "username": "Usuario o nombre y apellido",

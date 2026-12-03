@@ -44,6 +44,7 @@ class ApiContractAttributesTest extends TestCase
     {
         $request = new LoginRequest('jane', 'secret');
 
-        $this->assertSame(['username' => 'jane', 'password' => 'secret'], get_object_vars($request));
+        // remember: optional "Angemeldet bleiben" (null = default true)
+        $this->assertSame(['username' => 'jane', 'password' => 'secret', 'remember' => null], get_object_vars($request));
     }
 }

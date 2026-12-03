@@ -124,3 +124,14 @@ ALTER TABLE social_registrations MODIFY COLUMN IF EXISTS menuId INT NULL;
 -- Guests a member brought: they go away with the member's registration (and with the user)
 ALTER TABLE social_registrations ADD COLUMN IF NOT EXISTS guestOfUserId INT NULL;
 ALTER TABLE social_registrations ADD CONSTRAINT FK_SREG_GUEST_OF FOREIGN KEY IF NOT EXISTS (guestOfUserId) REFERENCES users(id) ON DELETE CASCADE;
+-- "Angemeldet bleiben": one row per device (selector in the cookie, SHA-256 of the secret here), gone with the user
+CREATE TABLE IF NOT EXISTS remember_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    selector CHAR(24) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_selector (selector),
+    CONSTRAINT FK_REMEMBER_USER FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

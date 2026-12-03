@@ -123,6 +123,9 @@ final class UserRepository
         $stmt->bind_param("si", $hashedPassword, $userId);
         $stmt->execute();
         $stmt->close();
+
+        // A new password logs out every remembered device of this member
+        DB::$rememberTokens->deleteForUser($userId);
     }
 
     public function setCommentReader(int $userId, bool $commentReader): void

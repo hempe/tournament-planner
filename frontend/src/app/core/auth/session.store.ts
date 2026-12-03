@@ -23,8 +23,9 @@ export class SessionStore {
     }
   }
 
-  async login(username: string, password: string): Promise<void> {
-    const session = await this.auth.login({ username, password });
+  /** `remember`: "Angemeldet bleiben" – the server keeps this device logged in for a year. */
+  async login(username: string, password: string, remember = true): Promise<void> {
+    const session = await this.auth.login({ username, password, remember });
     this._user.set(session.user);
   }
 

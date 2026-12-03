@@ -169,6 +169,7 @@ abstract class IntegrationTestCase extends TestCase
         $conn->query("TRUNCATE TABLE social_tables");
         $conn->query("TRUNCATE TABLE social_menus");
         $conn->query("TRUNCATE TABLE social_events");
+        $conn->query("TRUNCATE TABLE remember_tokens");
         $conn->query("TRUNCATE TABLE users");
         $conn->query("SET FOREIGN_KEY_CHECKS = 1");
 

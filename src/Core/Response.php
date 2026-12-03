@@ -109,6 +109,8 @@ final class Response
         bool $httpOnly = true,
         bool $secure = false,
         string $sameSite = 'Strict',
+        /** Unix time; 0 = until the browser closes, a past time deletes the cookie. */
+        int $expires = 0,
     ): Response {
         $clone = clone $this;
         $clone->cookies[$name] = [
@@ -117,6 +119,7 @@ final class Response
             'secure' => $secure,
             'httponly' => $httpOnly,
             'samesite' => $sameSite,
+            'expires' => $expires,
         ];
         return $clone;
     }
@@ -154,7 +157,7 @@ final class Response
 
             foreach ($this->cookies as $name => $options) {
                 setcookie($name, $options['value'], [
-                    'expires' => 0,
+                    'expires' => $options['expires'] ?? 0,
                     'path' => $options['path'],
                     'secure' => $options['secure'],
                     'httponly' => $options['httponly'],

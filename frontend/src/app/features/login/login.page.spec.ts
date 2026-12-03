@@ -23,6 +23,7 @@ describe('LoginPage', () => {
         show_password: 'Passwort anzeigen',
         hide_password: 'Passwort verbergen',
         credentials_hint: '',
+        remember_me: 'Angemeldet bleiben',
       },
       validation: { required: 'Das Feld :field ist erforderlich.' },
     });
@@ -66,8 +67,24 @@ describe('LoginPage', () => {
     type('password', 'secret');
     await submit();
 
-    expect(session.login).toHaveBeenCalledWith('jane', 'secret');
+    expect(session.login).toHaveBeenCalledWith('jane', 'secret', true);
     expect(navigate).toHaveBeenCalledWith('/events/3');
+  });
+
+  it('"Angemeldet bleiben" is ticked by default and can be unticked', async () => {
+    const { el, type, submit } = await render();
+    const box = el.querySelector<HTMLInputElement>('[data-remember] input[type=checkbox]')!;
+
+    expect(box.checked).toBe(true);
+    expect(el.querySelector('[data-remember]')?.textContent).toContain('Angemeldet bleiben');
+
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    type('username', 'jane');
+    type('password', 'secret');
+    await submit();
+
+    expect(session.login).toHaveBeenCalledWith('jane', 'secret', false);
   });
 
   it('shows the server message for wrong credentials', async () => {

@@ -66,8 +66,15 @@ fresh cookie, so clients retry once.
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/auth/me` | – | `{ "user": User \| null }` |
-| POST | `/api/auth/login` | `{ "username", "password" }` | `200 { "user": User }`, `422 auth.login_failed` |
-| POST | `/api/auth/logout` | – | `204` (requires login) |
+| POST | `/api/auth/login` | `{ "username", "password", "remember"? }` | `200 { "user": User }`, `422 auth.login_failed`; `remember` (default `true`) sets the `tp_remember` cookie |
+| POST | `/api/auth/logout` | – | `204` (requires login); also ends "Angemeldet bleiben" on this device |
+
+**"Angemeldet bleiben" (`TP\Core\RememberMe`):** a login with `remember` sets the httpOnly cookie `tp_remember`
+(`selector:secret`, 1 year). The table `remember_tokens` keeps the selector and the SHA-256 of the secret. When an API
+request has no logged-in session but a valid cookie, `Application` logs the member in again (user loaded fresh from the
+database) and renews the cookie for another year. A known selector with a wrong secret deletes all tokens of that member
+(copied cookie); expired, unknown or malformed cookies are cleared. Logout deletes the device's token, a password change
+(`UserRepository::setPassword`) all tokens of the member, deleting the user removes them (foreign key).
 
 `username` may also be the person's name as "first last" or "last first" (case and extra spaces don't matter).
 The exact login name is tried first; a name that matches more than one user never logs in.

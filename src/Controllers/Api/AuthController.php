@@ -15,6 +15,7 @@ use TP\Core\Attributes\Returns;
 use TP\Core\Attributes\RoutePrefix;
 use TP\Core\HttpStatus;
 use TP\Core\RateLimiter;
+use TP\Core\RememberMe;
 use TP\Core\Request;
 use TP\Core\Response;
 use TP\Core\ValidationRule;
@@ -43,6 +44,7 @@ final class AuthController
         if ($user === null) {
             // Account was deleted while logged in
             $this->resetSession();
+            RememberMe::forget();
             return Response::json(new SessionDto(null));
         }
 
@@ -89,6 +91,12 @@ final class AuthController
         session_regenerate_id(true);
         User::setCurrent($user);
 
+        // "Angemeldet bleiben" (ticked by default): a token for this device; any older one of this device goes
+        RememberMe::forget();
+        if ($request->getBool('remember', true)) {
+            RememberMe::issue($user->id);
+        }
+
         // Reload so the response has the same shape as /me (names included)
         return Response::json(new SessionDto(UserDto::fromUser(DB::$users->get($user->id) ?? $user)));
     }
@@ -97,6 +105,7 @@ final class AuthController
     #[Middleware(AuthMiddleware::class)]
     public function logout(Request $request): Response
     {
+        RememberMe::forget();
         $this->resetSession();
         return Response::noContent();
     }

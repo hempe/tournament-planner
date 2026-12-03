@@ -27,6 +27,8 @@
         "es": "Español"
     },
     "auth": {
+        "remember_me": "Stay logged in",
+        "remember_me_hint": "Untick on shared or other people's devices.",
         "login": "Member Login",
         "welcome": "Welcome",
         "username": "Username or first and last name",

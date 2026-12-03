@@ -109,6 +109,10 @@ final class Application
 
         try {
             $request = Request::createFromGlobals();
+            RememberMe::reset();
+            if ($request->isApi()) {
+                $this->restoreRememberedLogin();
+            }
             $this->logger->debug('Processing request', [
                 'method' => $request->getMethod()->value,
                 'uri' => $request->getUri(),
@@ -146,9 +150,20 @@ final class Application
 
     private function withApiHeaders(Response $response): Response
     {
-        return $response
+        return RememberMe::applyTo($response)
             ->withHeader('X-App-Version', AppVersion::current())
             ->withHeader('Cache-Control', 'no-store');
+    }
+
+    /** "Angemeldet bleiben": log the member back in from the cookie when the session is gone. */
+    private function restoreRememberedLogin(): void
+    {
+        try {
+            RememberMe::restore();
+        } catch (Throwable $e) {
+            // Database down or the table not migrated yet: the member simply logs in by hand
+            $this->logger->warning('Remembered login failed', ['error' => $e->getMessage()]);
+        }
     }
 
     private function configureSession(): void

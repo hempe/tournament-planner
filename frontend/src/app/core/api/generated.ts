@@ -202,6 +202,7 @@ export interface GuestRegistrationRequest {
 export interface LoginRequest {
   username: string;
   password: string;
+  remember: boolean | null;
 }
 
 export interface MenuDto {

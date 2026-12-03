@@ -12,6 +12,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Page } from '../../shared/ui/page';
+import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/checkbox';
 
 /** Only same-site paths are allowed as redirect targets (no open redirects). */
 export function safeReturnUrl(url: string | undefined): string {
@@ -69,6 +70,14 @@ export function safeReturnUrl(url: string | undefined): string {
               <p class="text-sm text-destructive">{{ requiredMessage('auth.password') }}</p>
             }
           </div>
+          <!-- Ticked by default: most members use their own phone and should rarely have to log in again -->
+          <div class="flex flex-col">
+            <label data-remember [class]="checkboxLabelClasses">
+              <input type="checkbox" [class]="checkboxClasses" [checked]="remember()" (change)="remember.set($any($event.target).checked)" />
+              <span class="pt-[0.3em]">{{ 'auth.remember_me' | t }}</span>
+            </label>
+            <p class="pl-9 text-sm text-muted-foreground">{{ 'auth.remember_me_hint' | t }}</p>
+          </div>
           @if (error(); as key) {
             <p role="alert" class="text-sm text-destructive">{{ key | t }}</p>
             <!-- Only after a failed login: the club text (e.g. "on your member card"); empty in the base texts = none -->
@@ -98,6 +107,9 @@ export class LoginPage {
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly showPassword = signal(false);
+  protected readonly remember = signal(true);
+  protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
+  protected readonly checkboxClasses = CHECKBOX_CLASSES;
   protected readonly credentialsHint = computed(() => this.i18n.t('auth.credentials_hint'));
 
   protected requiredMessage(labelKey: string): string {
@@ -110,7 +122,7 @@ export class LoginPage {
       this.busy.set(true);
       try {
         const { username, password } = this.model();
-        await this.session.login(username, password);
+        await this.session.login(username, password, this.remember());
         await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
       } catch (error) {
         if (error instanceof ApiError && error.status === 422) {
