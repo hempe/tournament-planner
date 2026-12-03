@@ -127,7 +127,8 @@ empty); the editor has "Kommentar speichern" and "Abbrechen" from the start, "Zu
 – no field whose save button only appears while typing. Not registered: the comment field above "Anmelden" as before.
 
 Own cart (tournaments with carts): a grey line under the status ("Du hast ein Cart reserviert." `[data-my-cart]`) and
-a plain outline button "Cart reservieren / zurückgeben" (`[data-cart-toggle]`) – no framed box inside the card.
+a plain outline button "Cart reservieren / zurückgeben" (`[data-cart-toggle]`) – no framed box inside the card. Cart,
+"Kommentar ändern" and "Turnier abmelden" share one wrapping row (`grow`, natural proportions; desktop right-aligned).
 
 Waitlist (full tournament): its own dialog (`ConfirmRequest.icon: 'waitlist'`, amber hourglass, "Turnier ist voll",
 "noch nicht angemeldet", amber button "Auf die Warteliste" via `ConfirmAction.warning`) instead of the green

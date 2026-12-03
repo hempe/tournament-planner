@@ -93,21 +93,6 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
             }
             @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
               @if (registered()) {
-                <!-- Saved at once (separate from "Kommentar speichern"); a plain button, the card is the only frame -->
-                @if (!d.event.isLocked) {
-                  <button
-                    hlmBtn
-                    variant="outline"
-                    type="button"
-                    data-cart-toggle
-                    class="w-full aria-disabled:opacity-50 sm:w-auto sm:self-start"
-                    [attr.aria-disabled]="noCartLeft(d) ? 'true' : null"
-                    [disabled]="busy()"
-                    (click)="noCartLeft(d) ? explainNoCart() : toggleCart(d)"
-                  >
-                    {{ (d.myRegistration?.cart ? 'events.return_cart' : 'events.take_cart') | t }}
-                  </button>
-                }
                 @if (!d.myRegistration?.cart && d.event.cartsAvailable === 0 && !d.event.isLocked) {
                   <p class="text-sm text-muted-foreground">{{ 'events.no_cart_left' | t }}</p>
                 }
@@ -172,9 +157,24 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   @if (d.myRegistration?.comment; as saved) {
                     <p data-my-comment><span class="text-muted-foreground">{{ 'events.your_comment' | t }}:</span> {{ saved }}</p>
                   }
-                  <!-- Side by side in their natural proportions (no forced 50:50), filling the line; when they don't fit
+                  <!-- Cart, comment, unregister: side by side in their natural proportions (no forced 50:50), filling the line; when they don't fit
                        (long labels, narrow phones) each wraps to the full width. Desktop: compact, right-aligned -->
                   <div class="flex flex-row flex-wrap gap-2 sm:justify-end">
+                    @if (d.event.carts !== null) {
+                      <!-- The cart in the same row (saved at once, separate from the comment) -->
+                      <button
+                        hlmBtn
+                        variant="outline"
+                        type="button"
+                        data-cart-toggle
+                        class="grow aria-disabled:opacity-50 sm:grow-0"
+                        [attr.aria-disabled]="noCartLeft(d) ? 'true' : null"
+                        [disabled]="busy()"
+                        (click)="noCartLeft(d) ? explainNoCart() : toggleCart(d)"
+                      >
+                        {{ (d.myRegistration?.cart ? 'events.return_cart' : 'events.take_cart') | t }}
+                      </button>
+                    }
                     <button hlmBtn variant="outline" type="button" data-edit-comment class="grow sm:grow-0" [disabled]="busy()" (click)="editingComment.set(true)">
                       {{ (d.myRegistration?.comment ? 'events.edit_comment' : 'events.add_comment') | t }}
                     </button>
