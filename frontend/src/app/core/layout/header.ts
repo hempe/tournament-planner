@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronLeft, lucideLogIn, lucideLogOut } from '@ng-icons/lucide';
+import { lucideChevronLeft, lucideCircleUserRound, lucideLogIn, lucideLogOut } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@ui/button';
 import { SessionStore } from '../auth/session.store';
 import { FLAVOR } from '../flavor/flavor';
@@ -14,7 +14,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 @Component({
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, NgIcon, HlmButtonImports, TranslatePipe],
-  providers: [provideIcons({ lucideChevronLeft, lucideLogIn, lucideLogOut })],
+  providers: [provideIcons({ lucideChevronLeft, lucideCircleUserRound, lucideLogIn, lucideLogOut })],
   // The host and (on phones) the <header> box dissolve, so the sticky green bar is not limited to the header's height
   host: { class: 'contents' },
   template: `
@@ -67,7 +67,9 @@ import { TranslatePipe } from '../i18n/translate.pipe';
                 data-greeting
                 [class]="greetingClasses + ' ' + swapState(!backVisible())"
                 [attr.aria-hidden]="backVisible() ? 'true' : null"
-                >{{ 'nav.greeting' | t: { name: user.firstName || user.displayName } }}</span
+                ><ng-icon name="lucideCircleUserRound" size="24" aria-hidden="true" class="shrink-0" /><span class="truncate pt-[5px]">{{
+                  'nav.greeting' | t: { name: user.firstName || user.displayName }
+                }}</span></span
               >
             }
           </div>
@@ -169,17 +171,19 @@ export class Header {
 
   /** "‹ Zurück" and "Hallo <Vorname>" share one grid cell; opacity only (no transform, which snapped the text by a pixel
    *  at the end), off for "reduce motion". */
-  private static readonly swap = '[grid-area:1/1] transition-opacity ease-in-out motion-reduce:transition-none';
+  private static readonly swap = '[grid-area:1/1] transition-opacity motion-reduce:transition-none';
 
   /**
-   * A real crossfade: both start and end together (500 ms), so one text turns into the other. `starting:` makes a newly
-   * created "‹ Zurück" start transparent too – without it, it popped in at full opacity while "Hallo" still faded out.
+   * A crossfade tuned by eye so one text "morphs" into the other: the incoming one fades in at once (ease-in, 300 ms),
+   * the outgoing one holds for 50 ms and then fades linearly (250 ms) – both done after 300 ms. `starting:` makes a
+   * newly created "‹ Zurück" start transparent too (without it, it popped in at full opacity).
    */
   protected swapState(visible: boolean): string {
-    return visible ? 'opacity-100 duration-500 starting:opacity-0' : 'pointer-events-none opacity-0 duration-500';
+    return visible ? 'opacity-100 duration-[300ms] delay-0 ease-in starting:opacity-0' : 'pointer-events-none opacity-0 duration-[250ms] delay-[50ms] ease-linear';
   }
   /** Not interactive: lets every tap through to "‹ Zurück" underneath (the transparent greeting caught the taps). */
-  protected readonly greetingClasses = `${Header.swap} pointer-events-none min-w-0 self-center truncate pt-[5px] font-semibold`;
+  /** Same box as "‹ Zurück" (icon 24 px, -ml-1 / pl-1 / gap-1), so both texts start at the same x. */
+  protected readonly greetingClasses = `${Header.swap} pointer-events-none -ml-1 flex min-w-0 items-center gap-1 self-center py-1.5 pl-1 font-semibold`;
   /** Is there a page to go back to (sub-page)? */
   protected readonly backVisible = computed(() => this.back.current() !== null);
   /** The last back target, kept while "‹ Zurück" fades out on the way to the start page. */

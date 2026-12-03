@@ -207,7 +207,7 @@ On phones the green bar is sticky (`max-sm:sticky top-0 z-40`, below dialogs and
 "Zurück" and "Logout" stay reachable on long pages; the `app-header` host and, on phones, the `<header>` are
 `display: contents` so the bar is not limited to the header's box. Desktop scrolls it away as before.
 The bar has its own layer (`max-sm:transform-gpu`): Firefox on Android sometimes left it white after a page change.
-"Zurück" and "Hallo <Vorname>" crossfade in the same spot (both 500 ms at once, opacity only, whole-pixel text offset, `starting:opacity-0` for a new "Zurück", the hidden one transparent + inert) and the bar blends its colour change (green/blue), so page
+"‹ Zurück" and "(user icon) Hallo <Vorname>" crossfade in the same spot (incoming ease-in 300 ms at once, outgoing linear 250 ms after 50 ms, opacity only, whole-pixel text offset, `starting:opacity-0` for a new "Zurück", the hidden one transparent + inert) and the bar blends its colour change (green/blue), so page
 changes don't feel like a flicker. The member name is in the bar on desktop only (long names didn't fit next to
 "Zurück"); on phones the start page greets "Hallo <first name>" (`[data-greeting]`, full name without a first name) in the
 branding row.

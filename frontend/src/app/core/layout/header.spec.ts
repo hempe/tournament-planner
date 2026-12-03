@@ -120,6 +120,8 @@ describe('Header', () => {
     expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(true);
     const signedIn = el.querySelector('[data-greeting]')!;
     expect(signedIn.textContent?.trim()).toBe('Hallo Jane');
+    // a user icon in the place of the "‹", so greeting and "Zurück" start at the same x
+    expect(signedIn.querySelector('ng-icon')?.getAttribute('name')).toBe('lucideCircleUserRound');
     // phones only, in the green bar in the place of "‹ Zurück"
     expect(signedIn.closest('[data-top-left]')?.classList.contains('sm:hidden')).toBe(true);
     expect(signedIn.closest('[data-top-bar]')).not.toBeNull();
@@ -239,7 +241,8 @@ describe('Header', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-greeting]')?.textContent?.trim()).toBe('Hallo old');
   });
 
-  it('"Zurück" and the greeting swap one after the other (opacity only, no motion for "reduce motion"); the bar blends its colour', async () => {
+  it('"Zurück" and the greeting crossfade (opacity only, no motion for "reduce motion"); the bar blends its colour', async () => {
+    user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
@@ -254,10 +257,15 @@ describe('Header', () => {
     expect(backLink.classList.contains('motion-reduce:transition-none')).toBe(true);
     expect(backLink.className).not.toContain('slide-in');
     expect(backLink.className).not.toContain('animate-in');
-    // a crossfade: both run at the same time and length (no delay); a newly created one starts transparent
-    expect(backLink.classList.contains('duration-500')).toBe(true);
-    expect(backLink.className).not.toContain('delay-');
+    // crossfade: the incoming one fades in at once (ease-in 300 ms, a new one starts transparent) …
+    expect(backLink.classList.contains('duration-[300ms]')).toBe(true);
+    expect(backLink.classList.contains('ease-in')).toBe(true);
     expect(backLink.classList.contains('starting:opacity-0')).toBe(true);
+    // … while the outgoing greeting holds 50 ms and fades linearly in 250 ms
+    const greeting = el.querySelector('[data-greeting]')!;
+    expect(greeting.classList.contains('delay-[50ms]')).toBe(true);
+    expect(greeting.classList.contains('duration-[250ms]')).toBe(true);
+    expect(greeting.classList.contains('ease-linear')).toBe(true);
   });
 
   it('the bar hides its login button on the login page itself', async () => {
