@@ -21,7 +21,7 @@ describe('EventFacts', () => {
       events: {
         start_time: 'Start', location: 'Ort', handicap: 'Handicap', handicap_relevant: 'Vorgabewirksam',
         handicap_not_relevant: 'Nicht vorgabewirksam (Spassturnier)', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
-        guest_priority: 'Mitglieder haben Vorrang vor Gästen.', carts: 'Carts', carts_available: ':available von :total frei',
+        guest_priority: 'Mitglieder haben Vorrang vor Gästen.', registration_close: 'Anmeldeschluss', carts: 'Carts', carts_available: ':available von :total frei',
       },
     });
   });
@@ -38,16 +38,23 @@ describe('EventFacts', () => {
   const rows = (el: HTMLElement) =>
     Array.from(el.querySelectorAll('dl > div')).map((d) => [d.querySelector('dt')?.textContent?.trim(), d.querySelector('dd')?.textContent?.trim()]);
 
-  it('El Faro: start and course side by side, "Vorgabewirksam", prices with the club rule, the description last', async () => {
+  it('El Faro: in the order of the questions – start and course, deadline, prices, "Vorgabewirksam", carts', async () => {
+    const el = await render({ ...copa, registrationClose: '2099-12-05T18:00:00', carts: { available: 9, total: 10 } });
+
+    expect(rows(el).map(([label]) => label)).toEqual([
+      'Start',
+      'Ort',
+      'Anmeldeschluss',
+      'Preis für Mitglieder',
+      'Preis für Gäste',
+      'Handicap',
+      'Carts',
+    ]);
+  });
+
+  it('El Faro: start and course side by side, the club rule, the description last', async () => {
     const el = await render(copa);
 
-    expect(rows(el)).toEqual([
-      ['Start', '9:32'],
-      ['Ort', 'Golfplatz Meloneras'],
-      ['Handicap', 'Vorgabewirksam'],
-      ['Preis für Mitglieder', 'Greenfee + 35 €'],
-      ['Preis für Gäste', 'Greenfee + 70 €'],
-    ]);
     expect(el.querySelector('[data-start-time]')?.hasAttribute('data-half')).toBe(true);
     expect(el.querySelector('[data-location]')?.hasAttribute('data-half')).toBe(true);
     expect(el.querySelector('[data-handicap]')?.hasAttribute('data-half')).toBe(false);
@@ -58,7 +65,7 @@ describe('EventFacts', () => {
   it('a fun tournament says so; empty start and course are left out', async () => {
     const el = await render({ ...copa, handicapRelevant: false, startTime: null, location: null, description: null });
 
-    expect(rows(el)[0]).toEqual(['Handicap', 'Nicht vorgabewirksam (Spassturnier)']);
+    expect(el.querySelector('[data-handicap] dd')?.textContent?.trim()).toBe('Nicht vorgabewirksam (Spassturnier)');
     expect(el.querySelector('[data-start-time]')).toBeNull();
     expect(el.querySelector('[data-location]')).toBeNull();
     expect(el.querySelector('[data-description]')).toBeNull();

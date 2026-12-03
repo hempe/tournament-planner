@@ -37,8 +37,9 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
 }
 
 /**
- * The details card content: the facts as icon rows (start and course side by side, "Vorgabewirksam", prices with the
- * club rule for guests, deadline, carts), then the description – by now only the remark that no field covers.
+ * The details card content, in the order of the questions before deciding: start and course (when/where), deadline
+ * (until when, with the club rule for guests), prices, "Vorgabewirksam", carts; then the description – by now only the
+ * remark that no field covers.
  * Start, course and "Vorgabewirksam" only for flavours with `eventFacts` (Amigos: always the same, hidden).
  */
 @Component({
@@ -59,44 +60,22 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
     @let f = facts();
     <div hlmCardContent class="flex flex-col gap-4">
       @if (hasRows()) {
-        @if (showFacts() || f.priceMembers || f.priceGuests) {
-        <dl appInfoList>
-          @if (showFacts() && f.startTime) {
-            <div data-start-time [attr.data-half]="f.location ? '' : null">
-              <dt><ng-icon name="phosphorClockFill" size="22" aria-hidden="true" /><span>{{ 'events.start_time' | t }}</span></dt>
-              <dd>{{ f.startTime }}</dd>
-            </div>
-          }
-          @if (showFacts() && f.location) {
-            <div data-location [attr.data-half]="f.startTime ? '' : null">
-              <dt><ng-icon name="phosphorMapPinFill" size="22" aria-hidden="true" /><span>{{ 'events.location' | t }}</span></dt>
-              <dd>{{ f.location }}</dd>
-            </div>
-          }
-          @if (showFacts()) {
-            <div data-handicap>
-              <dt><ng-icon name="phosphorChartLineUpFill" size="22" aria-hidden="true" /><span>{{ 'events.handicap' | t }}</span></dt>
-              <dd>{{ (f.handicapRelevant ? 'events.handicap_relevant' : 'events.handicap_not_relevant') | t }}</dd>
-            </div>
-          }
-          @if (f.priceMembers) {
-            <div data-price-members [attr.data-half]="pricesSideBySide() ? '' : null">
-              <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
-              <dd>{{ f.priceMembers }}</dd>
-            </div>
-          }
-          @if (f.priceGuests) {
-            <div data-price-guests [attr.data-half]="pricesSideBySide() ? '' : null">
-              <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
-              <dd>{{ f.priceGuests }}</dd>
-            </div>
-          }
-        </dl>
-        }
-        @if (showRule() && !f.registrationClose) {
-          <!-- The club rule ("innerhalb der Anmeldefrist"): under the deadline when there is one, else under the prices –
-               never at the end, where it read like a note on the carts -->
-          <p data-guest-priority class="-mt-2 pl-9 text-sm text-muted-foreground">{{ 'events.guest_priority' | t }}</p>
+        <!-- In the order of the questions before deciding: when/where → until when → cost → what kind → extras -->
+        @if (showFacts() && (f.startTime || f.location)) {
+          <dl appInfoList>
+            @if (f.startTime) {
+              <div data-start-time [attr.data-half]="f.location ? '' : null">
+                <dt><ng-icon name="phosphorClockFill" size="22" aria-hidden="true" /><span>{{ 'events.start_time' | t }}</span></dt>
+                <dd>{{ f.startTime }}</dd>
+              </div>
+            }
+            @if (f.location) {
+              <div data-location [attr.data-half]="f.startTime ? '' : null">
+                <dt><ng-icon name="phosphorMapPinFill" size="22" aria-hidden="true" /><span>{{ 'events.location' | t }}</span></dt>
+                <dd>{{ f.location }}</dd>
+              </div>
+            }
+          </dl>
         }
         @if (f.registrationClose) {
           <dl appInfoList>
@@ -106,15 +85,43 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
             </div>
           </dl>
           @if (showRule()) {
-            <p data-guest-priority class="-mt-2 pl-9 text-sm text-muted-foreground">{{ 'events.guest_priority' | t }}</p>
+            <!-- The club rule ("innerhalb der Anmeldefrist"): under the deadline, else under the prices -->
+            <p data-guest-priority [class]="ruleClasses">{{ 'events.guest_priority' | t }}</p>
           }
         }
-        @if (f.carts; as carts) {
+        @if (f.priceMembers || f.priceGuests) {
           <dl appInfoList>
-            <div data-carts>
-              <dt><ng-icon name="phosphorCarProfileFill" size="22" aria-hidden="true" /><span>{{ 'events.carts' | t }}</span></dt>
-              <dd>{{ 'events.carts_available' | t: { available: carts.available, total: carts.total } }}</dd>
-            </div>
+            @if (f.priceMembers) {
+              <div data-price-members [attr.data-half]="pricesSideBySide() ? '' : null">
+                <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
+                <dd>{{ f.priceMembers }}</dd>
+              </div>
+            }
+            @if (f.priceGuests) {
+              <div data-price-guests [attr.data-half]="pricesSideBySide() ? '' : null">
+                <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
+                <dd>{{ f.priceGuests }}</dd>
+              </div>
+            }
+          </dl>
+          @if (showRule() && !f.registrationClose) {
+            <p data-guest-priority [class]="ruleClasses">{{ 'events.guest_priority' | t }}</p>
+          }
+        }
+        @if (showFacts() || f.carts) {
+          <dl appInfoList>
+            @if (showFacts()) {
+              <div data-handicap>
+                <dt><ng-icon name="phosphorChartLineUpFill" size="22" aria-hidden="true" /><span>{{ 'events.handicap' | t }}</span></dt>
+                <dd>{{ (f.handicapRelevant ? 'events.handicap_relevant' : 'events.handicap_not_relevant') | t }}</dd>
+              </div>
+            }
+            @if (f.carts; as carts) {
+              <div data-carts>
+                <dt><ng-icon name="phosphorCarProfileFill" size="22" aria-hidden="true" /><span>{{ 'events.carts' | t }}</span></dt>
+                <dd>{{ 'events.carts_available' | t: { available: carts.available, total: carts.total } }}</dd>
+              </div>
+            }
           </dl>
         }
       }
@@ -134,6 +141,7 @@ export class EventFacts {
   protected readonly features = inject(Features);
   private readonly i18n = inject(I18n);
   protected readonly showFacts = computed(() => this.features.has('eventFacts'));
+  protected readonly ruleClasses = '-mt-2 pl-9 text-sm text-muted-foreground';
   /** "Mitglieder haben Vorrang vor Gästen …": flavours with guests, tournaments with a guest price. */
   protected readonly showRule = computed(() => !!this.facts().priceGuests && this.features.has('guests'));
   protected readonly hasRows = computed(() => {

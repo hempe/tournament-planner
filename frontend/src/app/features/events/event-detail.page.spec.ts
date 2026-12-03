@@ -264,9 +264,9 @@ describe('EventDetailPage', () => {
     // same left edge as the rows: an info icon instead of a label, a line above it
     expect(description.parentElement?.querySelector('ng-icon')?.getAttribute('name')).toBe('phosphorInfoFill');
     expect(description.parentElement?.classList.contains('border-t')).toBe(true);
-    const list = el.querySelector('dl[data-slot="info-list"]')!;
-    expect(list.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const rows = Array.from(list.querySelectorAll(':scope > div'));
+    const lists = Array.from(el.querySelectorAll('dl[data-slot="info-list"]'));
+    expect(lists.at(-1)!.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const rows = lists.flatMap((l) => Array.from(l.querySelectorAll(':scope > div')));
     expect(rows.map((r) => r.querySelector('dt ng-icon')?.getAttribute('aria-hidden'))).toEqual(rows.map(() => 'true'));
     // the two prices share a line (InfoList data-half)
     expect(rows.filter((r) => r.hasAttribute('data-half')).map((r) => r.querySelector('dt')?.textContent?.trim())).toEqual([
