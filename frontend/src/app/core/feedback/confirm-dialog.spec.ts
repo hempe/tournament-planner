@@ -93,6 +93,20 @@ describe('ConfirmDialog', () => {
     button('Abbrechen').click();
   });
 
+  it('blank lines in a message show as paragraphs', async () => {
+    const fixture = TestBed.createComponent(ConfirmDialog);
+    const confirm = TestBed.inject(ConfirmService);
+    await fixture.whenStable();
+
+    void confirm.inform('Abmelden nicht mehr möglich', 'Du bist weiterhin angemeldet.\n\nBitte anrufen.', 'Verstanden');
+    await fixture.whenStable();
+
+    const description = document.querySelector('[hlmAlertDialogDescription]')!;
+    expect(description.className).toContain('whitespace-pre-line');
+    expect(description.textContent).toContain('angemeldet.\n\nBitte');
+    button('Verstanden').click();
+  });
+
   it('uses a custom cancel label', async () => {
     const fixture = TestBed.createComponent(ConfirmDialog);
     const confirm = TestBed.inject(ConfirmService);

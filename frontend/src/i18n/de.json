@@ -204,7 +204,7 @@
         "you": "Du",
         "capacity_taken": ":joined von :capacity Plätzen belegt",
         "waitlist_count": "1 auf der Warteliste|:count auf der Warteliste",
-        "still_registered": "Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.",
+        "unregister_locked_explain": "Du bist weiterhin angemeldet.\n\nFür kurzfristige Änderungen oder Kommentare bitte anrufen.",
         "unregister_not_possible": "Abmelden nicht mehr möglich",
         "no_cart_title": "Kein Cart mehr frei",
         "occupancy": "Belegung",
@@ -481,7 +481,7 @@
         "table_option_own": "Tisch :number – dein Platz",
         "table_group": "Tisch :number · :taken von :capacity Plätzen",
         "unregister_not_possible": "Abmelden nicht mehr möglich",
-        "still_registered": "Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.",
+        "still_registered": "Du bist weiterhin angemeldet.\n\nFür kurzfristige Änderungen bitte anrufen.",
         "edit_event": "Anlass bearbeiten",
         "delete_event": "Anlass löschen",
         "delete_event_hint": "Löscht den Anlass mit allen Anmeldungen. Das lässt sich nicht rückgängig machen."

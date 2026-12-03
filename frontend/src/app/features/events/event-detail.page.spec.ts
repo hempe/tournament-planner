@@ -76,7 +76,7 @@ describe('EventDetailPage', () => {
         participants: 'Teilnehmer', you: 'Du', capacity_taken: ':joined von :capacity Plätzen belegt', waitlist_count: '1 auf der Warteliste|:count auf der Warteliste', your_registration: 'Deine Anmeldung', your_comment: 'Dein Kommentar', no_participants: 'Noch keine Anmeldungen.',
         status_registered: 'Du bist angemeldet', status_waitlist: 'Du stehst auf der Warteliste',
         carts: 'Carts', carts_available: ':available von :total frei', need_cart: 'Ich brauche ein Cart', no_cart_left: 'Keine Carts mehr', no_cart_title: 'Kein Cart mehr frei',
-        still_registered: 'Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet.', unregister_not_possible: 'Abmelden nicht mehr möglich',
+        unregister_locked_explain: 'Du bist weiterhin angemeldet.\n\nFür kurzfristige Änderungen bitte anrufen.', unregister_not_possible: 'Abmelden nicht mehr möglich',
         take_cart: 'Cart reservieren', return_cart: 'Cart zurückgeben', has_cart: 'Du hast ein Cart reserviert.', no_cart_reserved: 'Du hast kein Cart reserviert.',
       },
       navigation: { home: 'Startseite' },
@@ -489,7 +489,8 @@ describe('EventDetailPage', () => {
     await fixture.whenStable();
     expect(inform).toHaveBeenCalledWith(
       'Abmelden nicht mehr möglich',
-      'Die Anmeldung ist geschlossen. Du bist weiterhin angemeldet. Anmeldung geschlossen',
+      // one text in two paragraphs – the title already says it is no longer possible, no "geschlossen" twice
+      'Du bist weiterhin angemeldet.\n\nFür kurzfristige Änderungen bitte anrufen.',
       'Verstanden',
     );
     expect(flow.unregister).not.toHaveBeenCalled();

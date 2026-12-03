@@ -373,7 +373,8 @@ export class EventDetailPage {
   protected explainLocked(): Promise<void> {
     return this.confirm.inform(
       this.i18n.t('events.unregister_not_possible'),
-      `${this.i18n.t('events.still_registered')} ${this.i18n.t('events.locked_message')}`,
+      // The title says it is no longer possible; the text only says what that means (no "geschlossen" twice)
+      this.i18n.t('events.unregister_locked_explain'),
       this.i18n.t('actions.understood'),
     );
   }

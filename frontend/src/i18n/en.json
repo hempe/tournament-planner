@@ -204,7 +204,7 @@
         "you": "You",
         "capacity_taken": ":joined of :capacity places taken",
         "waitlist_count": "1 on the waiting list|:count on the waiting list",
-        "still_registered": "Registration is closed. You are still registered.",
+        "unregister_locked_explain": "You are still registered.\n\nFor last-minute changes or comments, please call.",
         "unregister_not_possible": "Unregistering no longer possible",
         "no_cart_title": "No cart left",
         "occupancy": "Places",
@@ -481,7 +481,7 @@
         "table_option_own": "Table :number – your seat",
         "table_group": "Table :number · :taken of :capacity seats",
         "unregister_not_possible": "Unregistering no longer possible",
-        "still_registered": "Registration is closed. You are still registered.",
+        "still_registered": "You are still registered.\n\nFor last-minute changes, please call.",
         "edit_event": "Edit event",
         "delete_event": "Delete event",
         "delete_event_hint": "Deletes the event with all registrations. This cannot be undone."

@@ -204,7 +204,7 @@
         "you": "Tú",
         "capacity_taken": ":joined de :capacity plazas ocupadas",
         "waitlist_count": "1 en la lista de espera|:count en la lista de espera",
-        "still_registered": "La inscripción está cerrada. Sigues inscrito.",
+        "unregister_locked_explain": "Sigues inscrito.\n\nPara cambios de última hora o comentarios, llama por teléfono.",
         "unregister_not_possible": "Ya no es posible darse de baja",
         "no_cart_title": "No quedan buggies",
         "occupancy": "Plazas",
@@ -481,7 +481,7 @@
         "table_option_own": "Mesa :number – tu plaza",
         "table_group": "Mesa :number · :taken de :capacity plazas",
         "unregister_not_possible": "Ya no es posible darse de baja",
-        "still_registered": "La inscripción está cerrada. Sigues inscrito.",
+        "still_registered": "Sigues inscrito.\n\nPara cambios de última hora, llama por teléfono.",
         "edit_event": "Editar evento",
         "delete_event": "Eliminar evento",
         "delete_event_hint": "Elimina el evento con todas las inscripciones. No se puede deshacer."

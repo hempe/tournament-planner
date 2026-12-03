@@ -20,7 +20,8 @@ import { ConfirmService } from './confirm.service';
             </span>
           }
           <h2 hlmAlertDialogTitle>{{ confirm.pending()?.title || ('calendar.confirmation' | t) }}</h2>
-          <p hlmAlertDialogDescription>{{ confirm.pending()?.message }}</p>
+          <!-- Blank lines in a message are paragraphs -->
+          <p hlmAlertDialogDescription class="whitespace-pre-line">{{ confirm.pending()?.message }}</p>
         </hlm-alert-dialog-header>
         <hlm-alert-dialog-footer class="flex-col-reverse sm:flex-row">
           <button hlmAlertDialogCancel (click)="confirm.answer(null)">{{ confirm.pending()?.cancelLabel || ('actions.cancel' | t) }}</button>
