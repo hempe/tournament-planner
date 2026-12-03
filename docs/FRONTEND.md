@@ -112,12 +112,12 @@ derived from it (`#d0e8b7`: same OKLCH hue, lightness 0.90) – members are used
 strong = open, not to an exact colour. Tournament cards show the fill bar ("54 von 80", `[data-capacity]`) in the
 phone list and the desktop list, not in the desktop month grid (cells too small).
 
-Tournament facts (`features/events/event-facts.ts`, tournament and guest pages): icon rows Beginn + Ort (side by side
+Tournament facts (`features/events/event-facts.ts`, tournament and guest pages): icon rows Start + Ort (side by side
 only when both are set; prices side by side only when both are short, ≤ 22 characters),
 Handicap ("Vorgabewirksam" / "Nicht vorgabewirksam (Spassturnier)"), prices, deadline, carts; then, for flavours with
 guests, the club rule "Mitglieder haben Vorrang vor Gästen…" as a grey line (no need to repeat it in every description);
 the description last with the info icon. The own status card is full width on phones and inset by 1.5 rem on desktop
-(so the header band's rounded corners stay visible). Beginn, Ort and Handicap only with the `eventFacts` switch (Amigos: off, always
+(so the header band's rounded corners stay visible). Start, Ort and Handicap only with the `eventFacts` switch (Amigos: off, always
 the same there). Keep these fields language-neutral ("35 € + Greenfee", "9:16–9:48 / 11:32–11:48", "Meloneras"):
 the labels are translated, so English and Spanish members see a complete page; only the description is German. The
 admin form and bulk create have the fields (hints with such examples); "Vorgabewirksam" is ticked for new tournaments.

@@ -87,7 +87,7 @@
         "full": "Completo",
         "waitlist_available": "Lista de espera disponible",
         "on_waitlist": "En lista de espera",
-        "start_time": "Inicio",
+        "start_time": "Salida",
         "start_time_hint": "p. ej. «9:32» o «9:16–9:48 / 11:32–11:48»",
         "location": "Campo",
         "location_hint": "Nombre del campo, p. ej. «Meloneras»",
@@ -220,7 +220,7 @@
         "filter_all_days": "Todos los días",
         "dinner": "Evento social",
         "no_dinner": "No hay evento social para este torneo.",
-        "description_hint": "Consejo: pulsa Intro para empezar una línea nueva; se lee mucho mejor en el móvil. Por favor, no escribas todo en mayúsculas; se lee mejor con minúsculas. El inicio, el campo, los precios y la cena tienen sus propios campos; no los repitas aquí.",
+        "description_hint": "Consejo: pulsa Intro para empezar una línea nueva; se lee mucho mejor en el móvil. Por favor, no escribas todo en mayúsculas; se lee mejor con minúsculas. La salida, el campo, los precios y la cena tienen sus propios campos; no los repitas aquí.",
         "unselect": "Quitar :name de la selección"
     },
     "users": {

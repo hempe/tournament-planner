@@ -60,7 +60,7 @@ test('start, course and "Vorgabewirksam" as fields: the member page shows them a
   await page.goto('/events/5/admin');
   await page.getByText('Turnier bearbeiten').click();
   await expect(page.getByLabel('Vorgabewirksam (zählt fürs Handicap)')).toBeChecked();
-  await page.getByLabel('Beginn').fill('9:32');
+  await page.getByLabel('Start', { exact: true }).fill('9:32');
   await page.getByLabel('Ort', { exact: true }).fill('Golfplatz Meloneras');
   await page.getByLabel('Vorgabewirksam (zählt fürs Handicap)').uncheck();
   await page.getByRole('button', { name: 'Speichern' }).first().click();

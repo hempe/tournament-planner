@@ -87,7 +87,7 @@
         "full": "Ausgebucht",
         "waitlist_available": "Warteliste verfügbar",
         "on_waitlist": "Auf Warteliste",
-        "start_time": "Beginn",
+        "start_time": "Start",
         "start_time_hint": "z. B. „9:32“ oder „9:16–9:48 / 11:32–11:48“",
         "location": "Ort",
         "location_hint": "Name des Golfplatzes, z. B. „Meloneras“",
@@ -220,7 +220,7 @@
         "filter_all_days": "Alle Tage",
         "dinner": "Gesellschaftlicher Anlass",
         "no_dinner": "Kein gesellschaftlicher Anlass zu diesem Turnier.",
-        "description_hint": "Tipp: Mit Enter beginnt eine neue Zeile – das liest sich auf dem Handy viel besser. Bitte nicht alles in Grossbuchstaben schreiben, normale Schreibweise ist leichter zu lesen. Beginn, Ort, Preise und das Abendessen haben eigene Felder – bitte nicht in die Beschreibung schreiben.",
+        "description_hint": "Tipp: Mit Enter beginnt eine neue Zeile – das liest sich auf dem Handy viel besser. Bitte nicht alles in Grossbuchstaben schreiben, normale Schreibweise ist leichter zu lesen. Start, Ort, Preise und das Abendessen haben eigene Felder – bitte nicht in die Beschreibung schreiben.",
         "unselect": ":name aus der Auswahl entfernen"
     },
     "users": {

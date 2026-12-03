@@ -19,7 +19,7 @@ describe('EventFacts', () => {
     TestBed.configureTestingModule({ providers: [provideTestFlavor()] });
     TestBed.inject(I18n).use('de', {
       events: {
-        start_time: 'Beginn', location: 'Ort', handicap: 'Handicap', handicap_relevant: 'Vorgabewirksam',
+        start_time: 'Start', location: 'Ort', handicap: 'Handicap', handicap_relevant: 'Vorgabewirksam',
         handicap_not_relevant: 'Nicht vorgabewirksam (Spassturnier)', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
         guest_priority: 'Mitglieder haben Vorrang vor Gästen.', carts: 'Carts', carts_available: ':available von :total frei',
       },
@@ -42,7 +42,7 @@ describe('EventFacts', () => {
     const el = await render(copa);
 
     expect(rows(el)).toEqual([
-      ['Beginn', '9:32'],
+      ['Start', '9:32'],
       ['Ort', 'Golfplatz Meloneras'],
       ['Handicap', 'Vorgabewirksam'],
       ['Preis für Mitglieder', 'Greenfee + 35 €'],
