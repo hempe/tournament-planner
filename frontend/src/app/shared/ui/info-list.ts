@@ -28,7 +28,7 @@ export class InfoList {
   constructor() {
     classes(() => [
       'grid grid-cols-1 gap-x-4 gap-y-3 min-[375px]:grid-cols-2 [&>div:not([data-half])]:col-span-full',
-      '[&>div]:grid [&>div]:grid-cols-[1.5rem_minmax(0,1fr)] [&>div]:items-start [&>div]:gap-x-3',
+      '[&>div]:grid [&>div]:grid-cols-[1.5rem_minmax(0,1fr)] [&>div]:content-start [&>div]:items-start [&>div]:gap-x-3',
       '[&_dt]:contents [&_dt>span]:pt-[0.3em] [&_dt>span]:text-sm [&_dt>span]:text-muted-foreground',
       '[&_dt>ng-icon]:row-span-2 [&_dt>ng-icon]:mt-1',
       '[&_dd]:col-start-2 [&_dd]:break-words',
