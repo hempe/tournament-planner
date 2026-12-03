@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { I18n, interpolate, loadLocale, lookup, negotiateLocale } from './i18n';
+import { I18n, LANGUAGE_STORAGE_KEY, interpolate, loadLocale, lookup, negotiateLocale, resolveLocale, withoutLangParam } from './i18n';
 
 describe('negotiateLocale', () => {
   it('picks the first supported primary language', () => {
@@ -11,6 +11,44 @@ describe('negotiateLocale', () => {
   it('falls back to de', () => {
     expect(negotiateLocale(['fr', 'it'])).toBe('de');
     expect(negotiateLocale([])).toBe('de');
+  });
+});
+
+describe('resolveLocale (?lang= override for testing)', () => {
+  function memory(initial: Record<string, string> = {}) {
+    const data = { ...initial };
+    return { data, getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => void (data[k] = v) };
+  }
+
+  it('?lang= wins over the browser and is remembered on the device', () => {
+    const storage = memory();
+    expect(resolveLocale('?lang=de', storage, ['en-US'])).toBe('de');
+    expect(storage.data[LANGUAGE_STORAGE_KEY]).toBe('de');
+    // next visit without the parameter: still German
+    expect(resolveLocale('', storage, ['en-US'])).toBe('de');
+    // switch back
+    expect(resolveLocale('?month=2099-06&lang=en', storage, ['de'])).toBe('en');
+    expect(resolveLocale('', storage, ['de'])).toBe('en');
+  });
+
+  it('ignores invalid values (parameter and stored) and falls back to the browser languages', () => {
+    const storage = memory({ [LANGUAGE_STORAGE_KEY]: 'fr' });
+    expect(resolveLocale('?lang=fr', storage, ['es'])).toBe('es');
+    expect(storage.data[LANGUAGE_STORAGE_KEY]).toBe('fr');
+    expect(resolveLocale('', memory(), ['en'])).toBe('en');
+  });
+
+  it('works without storage (private mode)', () => {
+    const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
+    expect(resolveLocale('?lang=es', broken, ['de'])).toBe('es');
+    expect(resolveLocale('', broken, ['en'])).toBe('en');
+    expect(resolveLocale('', null, ['en'])).toBe('en');
+  });
+
+  it('withoutLangParam removes only lang, keeps path, other params and hash', () => {
+    expect(withoutLangParam('https://x.ch/events/3?lang=de&from=event#top')).toBe('/events/3?from=event#top');
+    expect(withoutLangParam('https://x.ch/?lang=de')).toBe('/');
+    expect(withoutLangParam('https://x.ch/?month=2099-06')).toBeNull();
   });
 });
 

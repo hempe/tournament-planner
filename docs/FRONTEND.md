@@ -163,6 +163,9 @@ fires on query changes, `'enabled'` restores before the calendar has loaded its 
 - **Talk to PHP only through the generated client:** `authApi(inject(ApiClient)).me()`. Never hand-write
   API types — change the PHP DTO, run `composer api:generate`, commit `generated.ts`. A PHPUnit test fails
   if the file is stale.
+- **Language:** the browser's languages pick de/en/es (fallback de). For testing, `?lang=de|en|es` on any URL stores
+  the choice on the device (`localStorage` `tp.lang`, wins from then on) and is removed from the address bar
+  (`resolveLocale` / `withoutLangParam` in `core/i18n/i18n.ts`).
 - **All text through i18n:** `{{ 'key' | t }}` in templates, `i18n.t('key')` in code, `notify.error('key')`
   for toasts. API errors are keys too (`ApiError.error`, `ApiError.fields[*].key`).
 - **Confirmations:** `if (await confirm.ask(i18n.t('…'), { danger: true })) { … }` (`ConfirmService`).

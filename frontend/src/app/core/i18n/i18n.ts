@@ -17,6 +17,48 @@ export function negotiateLocale(preferred: readonly string[]): Locale {
   return 'de';
 }
 
+/** localStorage key of a language chosen with `?lang=` (testing; wins over the browser languages). */
+export const LANGUAGE_STORAGE_KEY = 'tp.lang';
+
+function isLocale(value: string | null): value is Locale {
+  return value !== null && (LOCALES as readonly string[]).includes(value);
+}
+
+/**
+ * Language of the app: `?lang=de|en|es` in the URL is stored on the device and wins from then on (to test a language
+ * without changing the browser settings); otherwise the stored choice; otherwise the browser languages. Invalid values
+ * are ignored. Storage errors (private mode) only lose the memory, never the language.
+ */
+export function resolveLocale(search: string, storage: Pick<Storage, 'getItem' | 'setItem'> | null, preferred: readonly string[]): Locale {
+  const requested = new URLSearchParams(search).get('lang');
+  if (isLocale(requested)) {
+    try {
+      storage?.setItem(LANGUAGE_STORAGE_KEY, requested);
+    } catch {
+      // storage unavailable: this visit still uses the language
+    }
+    return requested;
+  }
+  const stored = readStored(storage);
+  return isLocale(stored) ? stored : negotiateLocale(preferred);
+}
+
+function readStored(storage: Pick<Storage, 'getItem'> | null): string | null {
+  try {
+    return storage?.getItem(LANGUAGE_STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The URL without its `lang` parameter (so it isn't carried into shared links); null if there was none. */
+export function withoutLangParam(href: string): string | null {
+  const url = new URL(href);
+  if (!url.searchParams.has('lang')) return null;
+  url.searchParams.delete('lang');
+  return url.pathname + url.search + url.hash;
+}
+
 export function lookup(table: Translations, key: string): string | undefined {
   let node: unknown = table;
   for (const part of key.split('.')) {

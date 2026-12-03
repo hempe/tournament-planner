@@ -71,3 +71,17 @@ test('branding header: green account bar above the logo and club name', async ({
   await expect(openCard).toBeVisible();
   expect(await openCard.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(79, 116, 16)');
 });
+
+test('?lang= switches the language for testing, is remembered on the device and leaves the address bar', async ({ page }) => {
+  await page.goto('/?lang=en');
+  await expect(page.locator('[data-login]')).toHaveText('Member Login');
+  await expect(page).not.toHaveURL(/lang=/);
+
+  // remembered: a normal visit (German browser) stays English
+  await page.goto('/');
+  await expect(page.locator('[data-login]')).toHaveText('Member Login');
+
+  // and back
+  await page.goto('/?lang=de');
+  await expect(page.locator('[data-login]')).toHaveText('Mitglieder Anmeldung');
+});
