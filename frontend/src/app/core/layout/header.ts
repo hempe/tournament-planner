@@ -21,7 +21,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
            reachable on long pages (no hide-on-scroll; below dialogs and toasts) -->
       <div
         data-top-bar
-        class="bg-primary text-primary-foreground max-sm:sticky max-sm:top-0 max-sm:z-40"
+        class="bg-primary text-primary-foreground max-sm:sticky max-sm:top-0 max-sm:z-40 max-sm:transform-gpu"
         [class.max-sm:bg-[var(--social)]]="back.barTone() === 'social'"
       >
         <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->

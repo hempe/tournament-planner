@@ -173,6 +173,8 @@ describe('Header', () => {
     expect(bar.classList.contains('max-sm:sticky')).toBe(true);
     expect(bar.classList.contains('max-sm:top-0')).toBe(true);
     expect(bar.classList.contains('sticky')).toBe(false);
+    // Own layer: Firefox on Android otherwise sometimes left the pinned bar white after a page change
+    expect(bar.classList.contains('max-sm:transform-gpu')).toBe(true);
   });
 
   it('the bar hides its login button on the login page itself', async () => {

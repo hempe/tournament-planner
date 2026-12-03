@@ -161,6 +161,20 @@ test('quick registration from the calendar card', async ({ page }) => {
   await expect(card).toContainText('Angemeldet');
 });
 
+test('a tournament opened from far down the calendar starts at the top', async ({ page }) => {
+  await page.goto('/?month=2099-06');
+  const link = page.locator('[data-card]:visible a[href^="/events/"]').last();
+  await link.scrollIntoViewIfNeeded();
+  // Make sure the page really is scrolled (the desktop calendar may fit, then force a little offset)
+  await page.evaluate(() => window.scrollBy(0, 40));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  await link.click();
+  await expect(page).toHaveURL(/\/events\/\d+$/);
+  await expect(page.locator('[data-hero]')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('"Zurück" on a dinner opened from its tournament leads back to the tournament, from the calendar to the calendar', async ({ page }) => {
   // Only the visible back link counts: phones show it in the green bar, desktop above the title
   const back = page.getByRole('link', { name: 'Zurück', exact: true });

@@ -148,6 +148,10 @@ the band's colour (`BackTarget.barTone`; dinner pages: dinner blue), so bar and 
 On phones the green bar is sticky (`max-sm:sticky top-0 z-40`, below dialogs and toasts, no hide-on-scroll), so
 "Zurück" and "Logout" stay reachable on long pages; the `app-header` host and, on phones, the `<header>` are
 `display: contents` so the bar is not limited to the header's box. Desktop scrolls it away as before.
+The bar has its own layer (`max-sm:transform-gpu`): Firefox on Android sometimes left it white after a page change.
+`scrollToTopOnPageChange` (`core/layout/scroll-to-top.ts`, app initializer) opens every new page at the top; query-only
+changes (calendar month, day, view) don't scroll. The router's `scrollPositionRestoration` was not used: `'top'` also
+fires on query changes, `'enabled'` restores before the calendar has loaded its data.
 
 ## Rules
 
