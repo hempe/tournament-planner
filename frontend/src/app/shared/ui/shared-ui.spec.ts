@@ -107,6 +107,9 @@ describe('shared UI', () => {
     expect(green.getAttribute('data-slot')).toBe('info-list');
     expect(green.className).toContain('[&>div]:grid-cols-[1.5rem_minmax(0,1fr)]');
     expect(green.className).toContain('[&_dt]:contents');
+    // full-width rows by default, data-half rows pair up from 375 px
+    expect(green.className).toContain('min-[375px]:grid-cols-2');
+    expect(green.className).toContain('[&>div:not([data-half])]:col-span-full');
     expect(green.className).toContain('[&_dt>ng-icon]:text-primary');
     expect(blue.className).toContain('[&_dt>ng-icon]:text-[var(--social)]');
     expect(blue.className).not.toContain('[&_dt>ng-icon]:text-primary');

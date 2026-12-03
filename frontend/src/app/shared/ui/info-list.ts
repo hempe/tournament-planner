@@ -13,6 +13,9 @@ import { classes } from '@ui/utils';
  *
  * The `dt` dissolves (`display: contents`) so icon, label and value share one grid: icon left over both lines, label
  * and value stacked right of it. `dt`/`dd` stay the label/value pair for screen readers.
+ *
+ * Rows take the full width; rows marked `data-half` (short pairs: menu + table, member + guest price) share a line,
+ * from 375 px up (narrower phones stack them again).
  */
 @Directive({
   selector: 'dl[appInfoList]',
@@ -24,7 +27,7 @@ export class InfoList {
 
   constructor() {
     classes(() => [
-      'flex flex-col gap-3',
+      'grid grid-cols-1 gap-x-4 gap-y-3 min-[375px]:grid-cols-2 [&>div:not([data-half])]:col-span-full',
       '[&>div]:grid [&>div]:grid-cols-[1.5rem_minmax(0,1fr)] [&>div]:items-start [&>div]:gap-x-3',
       '[&_dt]:contents [&_dt>span]:pt-[0.3em] [&_dt>span]:text-sm [&_dt>span]:text-muted-foreground',
       '[&_dt>ng-icon]:row-span-2 [&_dt>ng-icon]:mt-1',

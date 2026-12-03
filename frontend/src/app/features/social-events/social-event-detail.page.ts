@@ -109,15 +109,15 @@ import { tableOptionLabel } from './table-option';
           }
           <div hlmCardContent class="flex flex-col gap-3">
             @if (d.event.userRegistered && !editing() && d.myRegistration; as mine) {
-              <!-- Same icon rows as the details card below (menu: fork and knife, table: chair = your seat) -->
+              <!-- Same icon rows as the details card below (menu: fork and knife, table: chair = your seat), side by side -->
               <dl appInfoList tone="social">
                 @if (mine.menuName) {
-                  <div>
+                  <div data-half>
                     <dt><ng-icon name="phosphorForkKnifeFill" size="22" aria-hidden="true" /><span>{{ 'social_events.menu' | t }}</span></dt>
                     <dd>{{ mine.menuName }}</dd>
                   </div>
                 }
-                <div>
+                <div data-half>
                   <dt><ng-icon name="phosphorChairFill" size="22" aria-hidden="true" /><span>{{ 'social_events.table' | t }}</span></dt>
                   <dd>{{ mine.tableNumber === null ? ('social_events.libero' | t) : tableLabel(mine.tableNumber) }}</dd>
                 </div>

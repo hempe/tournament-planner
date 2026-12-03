@@ -187,6 +187,9 @@ describe('SocialEventDetailPage', () => {
 
     expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du bist angemeldet');
     expect(pairs).toEqual([['Menü', 'Fisch'], ['Tisch', 'Tisch 2']]);
+    // short pair: side by side (InfoList data-half)
+    const rows = Array.from(el.querySelectorAll('[data-registration] dl > div'));
+    expect(rows.map((r) => r.hasAttribute('data-half'))).toEqual([true, true]);
   });
 
   it('details: description without a label, the deadline as an icon row in the dinner blue', async () => {
