@@ -103,6 +103,7 @@ final class EventAdminController
             self::dateTime($request->getString('registrationClose')),
         );
         DB::$events->setCarts($eventId, $carts);
+        $this->saveFacts($eventId, $request);
 
         return Response::json($this->detail($eventId));
     }
@@ -177,6 +178,7 @@ final class EventAdminController
                 self::dateTime($request->getString('registrationClose')),
             );
             DB::$events->setCarts($id, $carts);
+            $this->saveFacts($id, $request);
 
             return Response::json($this->detail($id));
         });
@@ -396,6 +398,9 @@ final class EventAdminController
             $this->nullable($request, 'priceGuests'),
             $closeDays !== '' ? (int) $closeDays : null,
             $closeTime !== '' ? $closeTime : null,
+            $this->nullable($request, 'startTime'),
+            $this->nullable($request, 'location'),
+            $request->getBool('handicapRelevant', true),
         );
 
         return Response::json(new BulkPreviewDto(array_map(
@@ -408,6 +413,9 @@ final class EventAdminController
                 $e->priceMembers,
                 $e->priceGuests,
                 ApiDate::dateTime($e->registrationClose),
+                $e->startTime,
+                $e->location,
+                $e->handicapRelevant,
             ),
             $events
         )));
@@ -447,7 +455,7 @@ final class EventAdminController
         foreach ($items as $item) {
             try {
                 // Bulk-created events start locked, like the legacy bulk store
-                DB::$events->add(
+                $eventId = DB::$events->add(
                     (string) $item['name'],
                     (new DateTime((string) $item['date']))->format('Y-m-d'),
                     (int) $item['capacity'],
@@ -457,6 +465,12 @@ final class EventAdminController
                     ($item['priceMembers'] ?? '') !== '' ? (string) $item['priceMembers'] : null,
                     ($item['priceGuests'] ?? '') !== '' ? (string) $item['priceGuests'] : null,
                     self::dateTime((string) ($item['registrationClose'] ?? '')),
+                );
+                DB::$events->setFacts(
+                    $eventId,
+                    self::text($item['startTime'] ?? null, 100),
+                    self::text($item['location'] ?? null, 255),
+                    !array_key_exists('handicapRelevant', $item) || filter_var($item['handicapRelevant'], FILTER_VALIDATE_BOOLEAN),
                 );
                 $created++;
             } catch (Exception $e) {
@@ -515,7 +529,30 @@ final class EventAdminController
         if (self::dateTime($request->getString('registrationClose')) === false) {
             $errors['registrationClose'] = ['key' => 'validation.date'];
         }
+        foreach (['startTime' => 100, 'location' => 255] as $field => $max) {
+            if (mb_strlen(trim($request->getString($field))) > $max) {
+                $errors[$field] = ['key' => 'validation.max', 'params' => ['max' => $max]];
+            }
+        }
         return $errors;
+    }
+
+    /** Start, golf course, "Vorgabewirksam" (default true) from the create/update form. */
+    private function saveFacts(int $eventId, Request $request): void
+    {
+        DB::$events->setFacts(
+            $eventId,
+            $this->nullable($request, 'startTime'),
+            $this->nullable($request, 'location'),
+            $request->getBool('handicapRelevant', true),
+        );
+    }
+
+    /** Trimmed text cut to the column size; empty = null (bulk items are not validated field by field). */
+    private static function text(mixed $value, int $max): ?string
+    {
+        $text = is_string($value) ? trim($value) : '';
+        return $text === '' ? null : mb_substr($text, 0, $max);
     }
 
     private function invalid(array $fields): Response
@@ -563,6 +600,9 @@ final class EventAdminController
             array_map(AdminGuestDto::fromGuest(...), DB::$guests->allForEvent($eventId)),
             array_map(UserOptionDto::fromUser(...), DB::$events->availableUsers($eventId)),
             $social === null ? null : SocialEventSummaryDto::fromSocialEvent($social),
+            $event->startTime,
+            $event->location,
+            $event->handicapRelevant,
         );
     }
 }

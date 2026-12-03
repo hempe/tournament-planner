@@ -12,7 +12,7 @@ use RuntimeException;
  */
 final class Flavor
 {
-    public const SWITCHES = ['socialEvents', 'guests', 'prices', 'description', 'deadline', 'genderSplit'];
+    public const SWITCHES = ['socialEvents', 'guests', 'prices', 'description', 'deadline', 'genderSplit', 'eventFacts'];
     public const USER_FIELDS = ['rfeg', 'memberNumber', 'phone', 'handicap', 'priority'];
 
     /** @var array<string, mixed>|null */

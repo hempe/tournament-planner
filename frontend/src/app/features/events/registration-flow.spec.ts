@@ -20,7 +20,7 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
       id: 3, name: 'Cup', date: '2099-06-01', capacity: 10, joined: 1, waitlist: 0,
       available: 5, isLocked: false, manuallyLocked: false, userState: 'registered', carts: null, cartsAvailable: null, description: null, socialEventId: null, ...eventOver,
     },
-    description: null, priceMembers: null, priceGuests: null, registrationClose: null,
+    description: null, priceMembers: null, priceGuests: null, registrationClose: null, startTime: null, location: null, handicapRelevant: true,
     myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null }, participants: [], guests: [], socialEvent: null,
     ...over,
   };

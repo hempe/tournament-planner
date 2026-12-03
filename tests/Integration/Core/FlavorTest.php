@@ -36,7 +36,7 @@ class FlavorTest extends TestCase
     public function testDefaultIsElFaroWithEverythingOn(): void
     {
         $this->assertSame('elfaro', Flavor::name());
-        foreach (['socialEvents', 'guests', 'prices', 'description', 'deadline', 'genderSplit'] as $feature) {
+        foreach (['socialEvents', 'guests', 'prices', 'description', 'deadline', 'genderSplit', 'eventFacts'] as $feature) {
             $this->assertTrue(Flavor::enabled($feature), $feature);
         }
         $this->assertFalse(Flavor::waitlistByPriority());

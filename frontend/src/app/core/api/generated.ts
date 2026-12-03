@@ -73,6 +73,9 @@ export interface BulkEventDto {
   priceMembers: string | null;
   priceGuests: string | null;
   registrationClose: string | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean;
 }
 
 export interface BulkPreviewDto {
@@ -91,6 +94,9 @@ export interface BulkRequest {
   priceGuests: string | null;
   registrationCloseDays: number | null;
   registrationCloseTime: string | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean | null;
 }
 
 export interface BulkResultDto {
@@ -129,6 +135,9 @@ export interface EventAdminDto {
   guests: AdminGuestDto[];
   availableUsers: UserOptionDto[];
   socialEvent: SocialEventSummaryDto | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean;
 }
 
 export interface EventDetailDto {
@@ -141,6 +150,9 @@ export interface EventDetailDto {
   participants: ParticipantDto[];
   guests: GuestNameDto[];
   socialEvent: SocialEventSummaryDto | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean;
 }
 
 export interface EventRequest {
@@ -153,6 +165,9 @@ export interface EventRequest {
   priceGuests: string | null;
   registrationClose: string | null;
   carts: number | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean | null;
 }
 
 export interface EventSummaryDto {
@@ -181,6 +196,9 @@ export interface EventUpdateRequest {
   priceGuests: string | null;
   registrationClose: string | null;
   carts: number | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean | null;
 }
 
 export interface GuestNameDto {
@@ -233,6 +251,9 @@ export interface PublicEventDto {
   priceGuests: string | null;
   registrationClose: string | null;
   isLocked: boolean;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean;
 }
 
 export interface RegisterRequest {

@@ -155,7 +155,7 @@ generator skips it; the UI links to the URL directly.
 | Route | Body | Returns | Notes / errors |
 |---|---|---|---|
 | `GET /` | – | `EventSummaryDto[]` | all events by date; `socialEventId` = the linked dinner (null without one or when the `socialEvents` feature is off) |
-| `POST /` | `EventRequest` | `EventAdminDto` | 422 (name, date, capacity >= 1, `carts` empty or a whole number >= 0) |
+| `POST /` | `EventRequest` | `EventAdminDto` | 422 (name, date, capacity >= 1, `carts` empty or a whole number >= 0, `startTime` <= 100 / `location` <= 255 characters); `startTime`, `location` optional text, `handicapRelevant` defaults to true |
 | `PUT /description` | `BulkDescriptionRequest` | `EventSummaryDto[]` | `description` feature; sets the description of all `eventIds` in one statement (empty = remove); 422 `fields.eventIds` when empty or when one id is unknown (then nothing changes); returns the whole list |
 | `GET /{id}/admin` | – | `EventAdminDto` | 404 `events.not_found` |
 | `PUT /{id}` | `EventUpdateRequest` | `EventAdminDto` | 404; 422; the date is not editable |
@@ -169,7 +169,7 @@ generator skips it; the UI links to the URL directly.
 | `GET /{id}/guests/{guestId}` | – | `AdminGuestDto` | 404 `events.not_found` / `guests.not_found` (also for another event's guest) |
 | `PUT /{id}/guests/{guestId}` | `GuestRegistrationRequest` | `AdminGuestDto` | email/handicap optional; 404; 422 |
 | `DELETE /{id}/guests/{guestId}` | – | 204 | 404 |
-| `POST /bulk/preview` | `BulkRequest` | `BulkPreviewDto` | computes the events, stores nothing; 422 |
+| `POST /bulk/preview` | `BulkRequest` | `BulkPreviewDto` | computes the events, stores nothing; 422; carries `startTime`, `location`, `handicapRelevant` into every event |
 | `POST /bulk` | `BulkCreateRequest` | `BulkResultDto` | the client sends the (edited) preview list back; events start locked; 422 per `events.N.field` |
 
 ### Social events (`/api/social-events`)
@@ -213,7 +213,9 @@ they didn't exist. Annotate a controller class or method with `#[Feature('<switc
 | `socialEvents` | all of `/api/social-events/*` |
 | `guests` | `GET /api/events/{id}/guest-info`, `POST /api/events/{id}/guests`, `GET|PUT|DELETE /api/events/{id}/guests/{guestId}`, the social-event guest routes |
 
-Prices, description, deadline and the men/women split are only hidden in the UI (the API accepts them).
+Prices, description, deadline, the men/women split and `eventFacts` (start, course, "Vorgabewirksam") are only hidden in
+the UI (the API accepts and returns them). `EventDetailDto`, `EventAdminDto` and `PublicEventDto` carry `startTime`,
+`location` and `handicapRelevant`.
 
 ## Testing
 

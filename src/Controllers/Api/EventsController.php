@@ -266,6 +266,9 @@ final class EventsController
             array_map(fn($r) => ParticipantDto::fromRegistration($r, $withComments), $registrations),
             array_map(fn($g) => GuestNameDto::fromGuest($g, $withComments), DB::$guests->allForEvent($eventId)),
             $social === null ? null : SocialEventSummaryDto::fromSocialEvent($social),
+            $event->startTime,
+            $event->location,
+            $event->handicapRelevant,
         );
     }
 }

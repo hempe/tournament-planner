@@ -10,19 +10,17 @@ import { EventDetailDto, ParticipantDto, eventsApi } from '../../core/api/genera
 import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
 import { ConfirmService } from '../../core/feedback/confirm.service';
-import { formatDate, formatDateTime } from '../../core/format/dates';
+import { formatDate } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { Description } from '../../shared/text/description';
 import { BackLink } from '../../shared/ui/back-link';
 import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
 import { Avatar } from '../../shared/ui/avatar';
 import { ChoicePipe } from '../../core/i18n/choice.pipe';
-import { InfoList } from '../../shared/ui/info-list';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorCalendarFill, phosphorCarProfileFill, phosphorCurrencyEurFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
+import { Features } from '../../core/flavor/flavor';
+import { EventFacts, EventFactsValue, hasEventFacts } from './event-facts';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { SocialEventRow } from '../social-events/social-event-row';
@@ -31,8 +29,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
 
 @Component({
   selector: 'app-event-detail-page',
-  providers: [provideIcons({ phosphorCalendarFill, phosphorCarProfileFill, phosphorCurrencyEurFill, phosphorInfoFill })],
-  imports: [Description, LoadError, 
+  imports: [EventFacts, LoadError, 
     RouterLink,
     HlmButtonImports,
     HlmCardImports,
@@ -45,8 +42,6 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
     Avatar,
     ChoicePipe,
     LockedNotice,
-    InfoList,
-    NgIcon,
     Page,
     Hero,
     SocialEventRow,
@@ -62,46 +57,10 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
           }
         </app-hero>
 
-        @if (d.description || d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
+        @if (hasFacts(d)) {
           <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
           <section hlmCard [class.order-1]="registered()">
-            <div hlmCardContent class="flex flex-col gap-4">
-              <!-- Description first (info icon, no label); the facts below as icon rows (label small above the value) -->
-              @if (d.description) {
-                <div class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3">
-                  <ng-icon name="phosphorInfoFill" size="22" aria-hidden="true" class="mt-0.5 text-primary" />
-                  <app-description data-description [text]="d.description" />
-                </div>
-              }
-              @if (d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
-              <dl appInfoList [class.border-t]="d.description" [class.pt-4]="d.description">
-              @if (d.priceMembers) {
-                <div data-half>
-                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
-                  <dd>{{ d.priceMembers }}</dd>
-                </div>
-              }
-              @if (d.priceGuests) {
-                <div data-half>
-                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
-                  <dd>{{ d.priceGuests }}</dd>
-                </div>
-              }
-              @if (d.registrationClose) {
-                <div>
-                  <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'events.registration_close' | t }}</span></dt>
-                  <dd>{{ formatDateTime(d.registrationClose) }}</dd>
-                </div>
-              }
-              @if (d.event.carts !== null) {
-                <div data-carts>
-                  <dt><ng-icon name="phosphorCarProfileFill" size="22" aria-hidden="true" /><span>{{ 'events.carts' | t }}</span></dt>
-                  <dd>{{ 'events.carts_available' | t: { available: d.event.cartsAvailable ?? 0, total: d.event.carts } }}</dd>
-                </div>
-              }
-              </dl>
-              }
-            </div>
+            <app-event-facts [facts]="facts(d)" />
           </section>
         }
 
@@ -338,8 +297,14 @@ export class EventDetailPage {
     return formatDate(value, this.i18n.locale());
   }
 
-  protected formatDateTime(value: string): string {
-    return formatDateTime(value, this.i18n.locale());
+  private readonly features = inject(Features);
+
+  protected hasFacts(d: EventDetailDto): boolean {
+    return hasEventFacts(this.facts(d), this.features);
+  }
+
+  protected facts(d: EventDetailDto): EventFactsValue {
+    return { ...d, carts: d.event.carts === null ? null : { available: d.event.cartsAvailable ?? 0, total: d.event.carts } };
   }
 
   protected register(d: EventDetailDto): Promise<void> {

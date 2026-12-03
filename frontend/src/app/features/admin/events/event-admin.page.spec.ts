@@ -25,6 +25,7 @@ function dto(over: Partial<EventAdminDto> = {}, eventOver: Partial<EventAdminDto
     priceMembers: 'CHF 50',
     priceGuests: null,
     registrationClose: '2099-05-30T12:00:00',
+    startTime: null, location: null, handicapRelevant: true,
     registrations: [
       reg(11, 'Anna', true, 'registered', 'c1'),
       reg(12, 'Berta', false, 'registered'),
@@ -393,7 +394,7 @@ describe('EventAdminPage', () => {
 
     expect(api.put).toHaveBeenCalledWith(
       '/events/3',
-      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null },
+      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('events.update_success');

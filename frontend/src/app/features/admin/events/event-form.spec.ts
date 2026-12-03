@@ -90,7 +90,7 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null },
+      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null, startTime: null, location: null, handicapRelevant: true },
     ]);
   });
 
@@ -114,7 +114,7 @@ describe('EventForm', () => {
     expect(saved).toEqual([
       {
         name: 'Cup', date: '2099-06-01', capacity: 12, mixed: true, description: 'Text', priceMembers: 'CHF 50',
-        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00', carts: null,
+        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true,
       },
     ]);
   });
@@ -133,8 +133,25 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null },
+      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true },
     ]);
+  });
+
+  it('start, course and "Vorgabewirksam" (ticked for new tournaments) are sent; edit prefills them', async () => {
+    const { el, type, submit, saved } = await render({ mode: 'create' });
+
+    expect(el.querySelector<HTMLInputElement>('#handicapRelevant')!.checked).toBe(true);
+    type('name', 'Copa');
+    type('date', '2099-12-12');
+    type('capacity', '40');
+    type('startTime', ' 9:32 ');
+    type('location', 'Golfplatz Meloneras');
+    await submit();
+    expect(saved[0]).toMatchObject({ startTime: '9:32', location: 'Golfplatz Meloneras', handicapRelevant: true });
+
+    const edit = await render({ mode: 'edit', initial: { name: 'Scramble', capacity: 20, startTime: '10:00', location: 'El Faro', handicapRelevant: false } });
+    expect(edit.el.querySelector<HTMLInputElement>('#startTime')!.value).toBe('10:00');
+    expect(edit.el.querySelector<HTMLInputElement>('#handicapRelevant')!.checked).toBe(false);
   });
 
   it('create mode prefills the date', async () => {
@@ -152,7 +169,7 @@ describe('EventForm', () => {
     setTestFlavor(amigosFlavor);
     const { el, type, submit, saved } = await render({ mode: 'create' });
 
-    for (const id of ['mixed', 'description', 'priceMembers', 'priceGuests', 'registrationClose']) {
+    for (const id of ['mixed', 'description', 'priceMembers', 'priceGuests', 'registrationClose', 'startTime', 'location', 'handicapRelevant']) {
       expect(el.querySelector(`#${id}`), id).toBeNull();
     }
     type('name', 'Monatsturnier');

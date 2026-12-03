@@ -8,17 +8,15 @@ import { HlmInputImports } from '@ui/input';
 import { HlmLabelImports } from '@ui/label';
 import { HlmSpinner } from '@ui/spinner';
 import { ApiClient, ApiError } from '../../core/api/api-client';
-import { eventsApi } from '../../core/api/generated';
+import { eventsApi, PublicEventDto } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
-import { formatDate, formatDateTime } from '../../core/format/dates';
+import { formatDate } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { Description } from '../../shared/text/description';
 import { BackLink } from '../../shared/ui/back-link';
-import { InfoList } from '../../shared/ui/info-list';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorCalendarFill, phosphorCurrencyEurFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
+import { Features } from '../../core/flavor/flavor';
+import { EventFacts, hasEventFacts } from '../events/event-facts';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { translateFieldErrors } from '../../shared/forms/field-errors';
@@ -26,8 +24,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
 @Component({
   selector: 'app-guest-registration-page',
-  providers: [provideIcons({ phosphorCalendarFill, phosphorCurrencyEurFill, phosphorInfoFill })],
-  imports: [Description, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, InfoList, NgIcon, Page, Hero],
+  imports: [EventFacts, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, Page, Hero],
   template: `
     @if (info.hasValue()) {
       @let e = info.value();
@@ -35,39 +32,9 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
         <app-back-link [link]="backLink()" [queryParams]="session.isAdmin() ? null : { month: e.date.slice(0, 7) }" />
         <app-hero [title]="e.name" [subtitle]="formatDate(e.date)" />
 
-        @if (e.description || e.priceMembers || e.priceGuests || e.registrationClose) {
+        @if (hasFacts(e)) {
           <section hlmCard>
-            <div hlmCardContent class="flex flex-col gap-4">
-              <!-- Description first (info icon, no label); the facts below as icon rows (label small above the value) -->
-              @if (e.description) {
-                <div class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3">
-                  <ng-icon name="phosphorInfoFill" size="22" aria-hidden="true" class="mt-0.5 text-primary" />
-                  <app-description data-description [text]="e.description" />
-                </div>
-              }
-              @if (e.priceMembers || e.priceGuests || e.registrationClose) {
-              <dl appInfoList [class.border-t]="e.description" [class.pt-4]="e.description">
-              @if (e.priceMembers) {
-                <div data-half>
-                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
-                  <dd>{{ e.priceMembers }}</dd>
-                </div>
-              }
-              @if (e.priceGuests) {
-                <div data-half>
-                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
-                  <dd>{{ e.priceGuests }}</dd>
-                </div>
-              }
-              @if (e.registrationClose) {
-                <div>
-                  <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'events.registration_close' | t }}</span></dt>
-                  <dd>{{ formatDateTime(e.registrationClose) }}</dd>
-                </div>
-              }
-              </dl>
-              }
-            </div>
+            <app-event-facts [facts]="e" />
           </section>
         }
 
@@ -180,8 +147,10 @@ export class GuestRegistrationPage {
     return formatDate(value, this.i18n.locale());
   }
 
-  protected formatDateTime(value: string): string {
-    return formatDateTime(value, this.i18n.locale());
+  private readonly features = inject(Features);
+
+  protected hasFacts(e: PublicEventDto): boolean {
+    return hasEventFacts(e, this.features);
   }
 
   /** Required message once touched, otherwise the server's message for that field. */

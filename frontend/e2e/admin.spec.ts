@@ -56,6 +56,22 @@ test('limit the carts of a tournament in the form', async ({ page }) => {
   await expect(page.getByLabel('Carts')).toHaveValue('8');
 });
 
+test('start, course and "Vorgabewirksam" as fields: the member page shows them as rows', async ({ page }) => {
+  await page.goto('/events/5/admin');
+  await page.getByText('Turnier bearbeiten').click();
+  await expect(page.getByLabel('Vorgabewirksam (zählt fürs Handicap)')).toBeChecked();
+  await page.getByLabel('Beginn').fill('9:32');
+  await page.getByLabel('Ort', { exact: true }).fill('Golfplatz Meloneras');
+  await page.getByLabel('Vorgabewirksam (zählt fürs Handicap)').uncheck();
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(toast(page, 'Anlass erfolgreich aktualisiert')).toBeVisible();
+
+  await page.goto('/events/5');
+  await expect(page.locator('[data-start-time]')).toContainText('9:32');
+  await expect(page.locator('[data-location]')).toContainText('Golfplatz Meloneras');
+  await expect(page.locator('[data-handicap]')).toContainText('Nicht vorgabewirksam');
+});
+
 test('set the description of several tournaments at once', async ({ page }) => {
   await page.goto('/events');
   await page.getByRole('checkbox', { name: 'E2E Turnier', exact: true }).check();

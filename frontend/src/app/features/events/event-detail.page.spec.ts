@@ -20,6 +20,7 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
     priceMembers: 'CHF 50',
     priceGuests: 'CHF 80',
     registrationClose: '2099-05-30T12:00:00',
+    startTime: null, location: null, handicapRelevant: true,
     myRegistration: null,
     participants: [
       { name: 'Anna', state: 'registered', handicap: null, comment: null },
@@ -253,33 +254,24 @@ describe('EventDetailPage', () => {
     ]);
   });
 
-  it('details card: description first without a label, the facts as icon rows with their labels', async () => {
-    api.get.mockResolvedValue(detail({ description: 'Vorgabewirksam.' }));
+  it('details card: the facts as icon rows first, the description (info icon, no label) last', async () => {
+    api.get.mockResolvedValue(detail({ description: 'Bitte frühmorgens angeben.' }));
     const { el } = await render();
 
     const description = el.querySelector('[data-description]')!;
     expect(description.closest('dl')).toBeNull();
-    // same left edge as the rows: an info icon instead of a label
+    // same left edge as the rows: an info icon instead of a label, a line above it
     expect(description.parentElement?.querySelector('ng-icon')?.getAttribute('name')).toBe('phosphorInfoFill');
-    expect(el.querySelector('dt')?.textContent?.trim()).not.toBe('Beschreibung');
+    expect(description.parentElement?.classList.contains('border-t')).toBe(true);
     const list = el.querySelector('dl[data-slot="info-list"]')!;
-    expect(list.classList.contains('border-t')).toBe(true);
+    expect(list.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const rows = Array.from(list.querySelectorAll(':scope > div'));
     expect(rows.map((r) => r.querySelector('dt ng-icon')?.getAttribute('aria-hidden'))).toEqual(rows.map(() => 'true'));
-    expect(rows.map((r) => r.querySelector('dt')?.textContent?.trim())).toContain('Preis für Mitglieder');
-    // the two prices share a line (InfoList data-half), the rest take the full width
+    // the two prices share a line (InfoList data-half)
     expect(rows.filter((r) => r.hasAttribute('data-half')).map((r) => r.querySelector('dt')?.textContent?.trim())).toEqual([
       'Preis für Mitglieder',
       'Preis für Gäste',
     ]);
-  });
-
-  it('details card without a description: no divider above the icon rows', async () => {
-    api.get.mockResolvedValue(detail({ description: null }));
-    const { el } = await render();
-
-    expect(el.querySelector('[data-description]')).toBeNull();
-    expect(el.querySelector('dl[data-slot="info-list"]')?.classList.contains('border-t')).toBe(false);
   });
 
   it('shows an empty state without participants', async () => {

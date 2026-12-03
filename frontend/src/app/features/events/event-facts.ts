@@ -1,0 +1,135 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  phosphorCalendarFill,
+  phosphorCarProfileFill,
+  phosphorChartLineUpFill,
+  phosphorClockFill,
+  phosphorCurrencyEurFill,
+  phosphorInfoFill,
+  phosphorMapPinFill,
+} from '@ng-icons/phosphor-icons/fill';
+import { HlmCardImports } from '@ui/card';
+import { Features } from '../../core/flavor/flavor';
+import { formatDateTime } from '../../core/format/dates';
+import { I18n } from '../../core/i18n/i18n';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { Description } from '../../shared/text/description';
+import { InfoList } from '../../shared/ui/info-list';
+
+/** What the tournament and guest pages show about a tournament. */
+export interface EventFactsValue {
+  description: string | null;
+  priceMembers: string | null;
+  priceGuests: string | null;
+  registrationClose: string | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean;
+  /** Member page only; null = no carts. */
+  carts?: { available: number; total: number } | null;
+}
+
+/** Whether the card has anything to show (the pages leave it out otherwise). With `eventFacts` the "Vorgabewirksam"
+ *  row is always there. */
+export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
+  return features.has('eventFacts') || !!(f.description || f.priceMembers || f.priceGuests || f.registrationClose || f.carts);
+}
+
+/**
+ * The details card content: the facts as icon rows (start and course side by side, "Vorgabewirksam", prices with the
+ * club rule for guests, deadline, carts), then the description – by now only the remark that no field covers.
+ * Start, course and "Vorgabewirksam" only for flavours with `eventFacts` (Amigos: always the same, hidden).
+ */
+@Component({
+  selector: 'app-event-facts',
+  imports: [NgIcon, HlmCardImports, TranslatePipe, Description, InfoList],
+  providers: [
+    provideIcons({
+      phosphorCalendarFill,
+      phosphorCarProfileFill,
+      phosphorChartLineUpFill,
+      phosphorClockFill,
+      phosphorCurrencyEurFill,
+      phosphorInfoFill,
+      phosphorMapPinFill,
+    }),
+  ],
+  template: `
+    @let f = facts();
+    <div hlmCardContent class="flex flex-col gap-4">
+      @if (hasRows()) {
+        <dl appInfoList>
+          @if (showFacts() && f.startTime) {
+            <div data-half data-start-time>
+              <dt><ng-icon name="phosphorClockFill" size="22" aria-hidden="true" /><span>{{ 'events.start_time' | t }}</span></dt>
+              <dd>{{ f.startTime }}</dd>
+            </div>
+          }
+          @if (showFacts() && f.location) {
+            <div data-half data-location>
+              <dt><ng-icon name="phosphorMapPinFill" size="22" aria-hidden="true" /><span>{{ 'events.location' | t }}</span></dt>
+              <dd>{{ f.location }}</dd>
+            </div>
+          }
+          @if (showFacts()) {
+            <div data-handicap>
+              <dt><ng-icon name="phosphorChartLineUpFill" size="22" aria-hidden="true" /><span>{{ 'events.handicap' | t }}</span></dt>
+              <dd>{{ (f.handicapRelevant ? 'events.handicap_relevant' : 'events.handicap_not_relevant') | t }}</dd>
+            </div>
+          }
+          @if (f.priceMembers) {
+            <div data-half>
+              <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
+              <dd>{{ f.priceMembers }}</dd>
+            </div>
+          }
+          @if (f.priceGuests) {
+            <div data-half>
+              <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
+              <dd>{{ f.priceGuests }}</dd>
+            </div>
+          }
+          @if (f.registrationClose) {
+            <div>
+              <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'events.registration_close' | t }}</span></dt>
+              <dd>{{ formatDateTime(f.registrationClose) }}</dd>
+            </div>
+          }
+          @if (f.carts; as carts) {
+            <div data-carts>
+              <dt><ng-icon name="phosphorCarProfileFill" size="22" aria-hidden="true" /><span>{{ 'events.carts' | t }}</span></dt>
+              <dd>{{ 'events.carts_available' | t: { available: carts.available, total: carts.total } }}</dd>
+            </div>
+          }
+        </dl>
+        @if (f.priceGuests && features.has('guests')) {
+          <!-- The club rule that was repeated in every description; in the text column, under the prices -->
+          <p data-guest-priority class="-mt-2 pl-9 text-sm text-muted-foreground">{{ 'events.guest_priority' | t }}</p>
+        }
+      }
+      @if (f.description) {
+        <!-- The remark no field covers: info icon instead of a label, below the facts -->
+        <div class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3" [class.border-t]="hasRows()" [class.pt-4]="hasRows()">
+          <ng-icon name="phosphorInfoFill" size="22" aria-hidden="true" class="mt-0.5 text-primary" />
+          <app-description data-description [text]="f.description" />
+        </div>
+      }
+    </div>
+  `,
+})
+export class EventFacts {
+  readonly facts = input.required<EventFactsValue>();
+
+  protected readonly features = inject(Features);
+  private readonly i18n = inject(I18n);
+  protected readonly showFacts = computed(() => this.features.has('eventFacts'));
+  protected readonly hasRows = computed(() => {
+    const f = this.facts();
+    return this.showFacts() || !!(f.priceMembers || f.priceGuests || f.registrationClose || f.carts);
+  });
+
+  protected formatDateTime(value: string): string {
+    return formatDateTime(value, this.i18n.locale());
+  }
+}

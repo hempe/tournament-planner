@@ -17,6 +17,7 @@ export const amigosFlavor: FlavorConfig = {
     description: false,
     deadline: false,
     genderSplit: false,
+    eventFacts: false,
     waitlistOrder: 'priority',
     userFields: ['phone', 'handicap', 'priority'],
   },

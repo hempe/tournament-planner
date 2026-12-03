@@ -23,6 +23,9 @@ final class EventRepository extends BaseRepository
                 e.price_guests,
                 e.registration_close,
                 e.carts,
+                e.start_time,
+                e.location,
+                e.handicap_relevant,
                 (SELECT COUNT(*)
                     FROM event_users
                     WHERE cart = 1 AND eventId = e.id) AS cartsTaken,
@@ -62,6 +65,9 @@ final class EventRepository extends BaseRepository
             (bool) ($row['manuallyLocked'] ?? false),
             isset($row['carts']) ? (int) $row['carts'] : null,
             (int) ($row['cartsTaken'] ?? 0),
+            $row['start_time'] ?? null,
+            $row['location'] ?? null,
+            (bool) ($row['handicap_relevant'] ?? true),
         );
     }
 
@@ -312,6 +318,16 @@ final class EventRepository extends BaseRepository
             "SELECT COUNT(*) FROM events WHERE id IN ($placeholders)",
             str_repeat('i', count($eventIds)),
             $eventIds
+        );
+    }
+
+    /** Start, golf course and "Vorgabewirksam" (kept apart from add()/update(), like the carts). */
+    public function setFacts(int $eventId, ?string $startTime, ?string $location, bool $handicapRelevant): void
+    {
+        $this->executeUpdateQuery(
+            "UPDATE events SET start_time = ?, location = ?, handicap_relevant = ? WHERE id = ?",
+            "ssii",
+            [$startTime, $location, $handicapRelevant ? 1 : 0, $eventId]
         );
     }
 

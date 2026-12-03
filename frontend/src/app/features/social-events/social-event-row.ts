@@ -18,7 +18,7 @@ import { socialStatus } from './social-status';
       data-social-row
       [routerLink]="link()"
       [queryParams]="queryParams()"
-      class="flex items-center gap-3 rounded-xl bg-card p-3 text-sm shadow-xs ring-1 ring-foreground/10 transition-colors hover:bg-[var(--social)]/5 sm:px-4"
+      class="flex items-center gap-3 rounded-xl bg-card p-3 text-sm shadow-[0_1px_3px_rgb(30_40_10/0.08),0_6px_20px_rgb(30_40_10/0.08)] ring-1 ring-foreground/5 transition-colors hover:bg-[var(--social)]/5 sm:px-4"
     >
       <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--social)]/10 text-[var(--social)]">
         <ng-icon name="lucideUtensils" class="text-base" aria-hidden="true" />

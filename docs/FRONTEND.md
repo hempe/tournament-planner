@@ -112,6 +112,12 @@ derived from it (`#d0e8b7`: same OKLCH hue, lightness 0.90) – members are used
 strong = open, not to an exact colour. Tournament cards show the fill bar ("54 von 80", `[data-capacity]`) in the
 phone list and the desktop list, not in the desktop month grid (cells too small).
 
+Tournament facts (`features/events/event-facts.ts`, tournament and guest pages): icon rows Beginn + Ort (side by side),
+Handicap ("Vorgabewirksam" / "Nicht vorgabewirksam (Spassturnier)"), prices, deadline, carts; then, for flavours with
+guests, the club rule "Mitglieder haben Vorrang vor Gästen…" as a grey line (no need to repeat it in every description);
+the description last with the info icon. Beginn, Ort and Handicap only with the `eventFacts` switch (Amigos: off, always
+the same there). The admin form and bulk create have the fields; "Vorgabewirksam" is ticked for new tournaments.
+
 Own cart (tournaments with carts): a grey line under the status ("Du hast ein Cart reserviert." `[data-my-cart]`) and
 a plain outline button "Cart reservieren / zurückgeben" (`[data-cart-toggle]`) – no framed box inside the card.
 

@@ -17,7 +17,7 @@ describe('EventListPage', () => {
   let api: { get: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn>; put: ReturnType<typeof vi.fn> };
   let confirm: { ask: ReturnType<typeof vi.fn> };
   let notify: { success: ReturnType<typeof vi.fn>; successCount: ReturnType<typeof vi.fn> };
-  const adminDto = (event: EventSummaryDto) => ({ event, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: null, registrations: [], guests: [], availableUsers: [], socialEvent: null });
+  const adminDto = (event: EventSummaryDto) => ({ event, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: null, startTime: null, location: null, handicapRelevant: true, registrations: [], guests: [], availableUsers: [], socialEvent: null });
 
   beforeEach(() => {
     api = { get: vi.fn().mockResolvedValue([ev(1, 'Frühlingscup'), ev(2, 'Herbstcup', { date: '2099-09-01', joined: 5, waitlist: 0 })]), delete: vi.fn().mockResolvedValue(undefined), put: vi.fn() };

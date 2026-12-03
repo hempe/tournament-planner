@@ -24,6 +24,12 @@ final readonly class EventAdminDto
         #[ArrayOf(AdminGuestDto::class)] public array $guests,
         #[ArrayOf(UserOptionDto::class)] public array $availableUsers,
         public ?SocialEventSummaryDto $socialEvent,
+        /** Start, free text; null = not set. */
+        public ?string $startTime = null,
+        /** Golf course; null = not set. */
+        public ?string $location = null,
+        /** "Vorgabewirksam" (El Faro; the Amigos flavour hides it). */
+        public bool $handicapRelevant = true,
     ) {
     }
 }

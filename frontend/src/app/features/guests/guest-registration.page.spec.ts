@@ -11,7 +11,7 @@ import { GuestRegistrationPage } from './guest-registration.page';
 function info(over: Partial<PublicEventDto> = {}): PublicEventDto {
   return {
     id: 3, name: 'Frühlingscup', date: '2099-06-01', description: 'Beschreibung X', priceMembers: 'CHF 50',
-    priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00:00', isLocked: false, ...over,
+    priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00:00', isLocked: false, startTime: null, location: null, handicapRelevant: true, ...over,
   };
 }
 

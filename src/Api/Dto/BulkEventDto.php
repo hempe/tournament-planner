@@ -15,6 +15,9 @@ final readonly class BulkEventDto
         public ?string $priceMembers,
         public ?string $priceGuests,
         public ?string $registrationClose,
+        public ?string $startTime = null,
+        public ?string $location = null,
+        public bool $handicapRelevant = true,
     ) {
     }
 }

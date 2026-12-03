@@ -8,7 +8,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { BulkCreatePage } from './bulk-create.page';
 
 function ev(date: string, over: Partial<BulkEventDto> = {}): BulkEventDto {
-  return { name: 'Dienstagsrunde', date, capacity: 24, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: `${date}T12:00:00`, ...over };
+  return { name: 'Dienstagsrunde', date, capacity: 24, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: `${date}T12:00:00`, startTime: null, location: null, handicapRelevant: true, ...over };
 }
 
 describe('BulkCreatePage', () => {
@@ -100,6 +100,7 @@ describe('BulkCreatePage', () => {
       {
         startDate: '2099-06-01', endDate: '2099-06-30', dayOfWeek: 2, name: 'Dienstagsrunde', capacity: 24, mixed: true,
         description: 'Text', priceMembers: 'CHF 50', priceGuests: null, registrationCloseDays: 3, registrationCloseTime: '18:30',
+        startTime: null, location: null, handicapRelevant: true,
       },
       undefined,
     );

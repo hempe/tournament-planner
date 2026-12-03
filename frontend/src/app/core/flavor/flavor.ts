@@ -2,7 +2,7 @@ import { Injectable, InjectionToken, Provider, inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { ACTIVE_FLAVOR } from './active-flavor';
 
-export type FeatureSwitch = 'socialEvents' | 'guests' | 'prices' | 'description' | 'deadline' | 'genderSplit';
+export type FeatureSwitch = 'socialEvents' | 'guests' | 'prices' | 'description' | 'deadline' | 'genderSplit' | 'eventFacts';
 export type UserField = 'rfeg' | 'memberNumber' | 'phone' | 'handicap' | 'priority';
 
 /** Shape of frontend/flavors/<name>/flavor.json (validated on the PHP side, see TP\Core\Flavor). */

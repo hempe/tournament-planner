@@ -33,6 +33,9 @@ interface FormModel {
   priceGuests: string;
   registrationCloseDays: number | null;
   registrationCloseTime: string;
+  startTime: string;
+  location: string;
+  handicapRelevant: boolean;
 }
 
 @Component({
@@ -45,7 +48,7 @@ interface FormModel {
         @if (events.length === 0) {
           <p class="text-muted-foreground">{{ 'events.bulk_no_events_message' | t }}</p>
         } @else {
-          <ul class="divide-y rounded-xl bg-card px-3 text-sm shadow-xs ring-1 ring-foreground/10 sm:px-4">
+          <ul class="divide-y rounded-xl bg-card px-3 text-sm shadow-[0_1px_3px_rgb(30_40_10/0.08),0_6px_20px_rgb(30_40_10/0.08)] ring-1 ring-foreground/5 sm:px-4">
             @for (e of events; track e.date) {
               <li data-preview-row class="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:gap-4">
                 <span class="text-muted-foreground sm:w-56">{{ formatDate(e.date) }}</span>
@@ -108,6 +111,26 @@ interface FormModel {
               <label [class]="checkboxLabelClasses">
                 <input id="mixed" type="checkbox" [class]="checkboxClasses" [formField]="bulkForm.mixed" />
                 {{ 'events.play_together' | t }}
+              </label>
+            }
+            @if (features.has('eventFacts')) {
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="flex flex-col gap-2">
+                  <label hlmLabel for="startTime">{{ 'events.start_time' | t }}</label>
+                  <input hlmInput id="startTime" aria-describedby="startTime-hint" [formField]="bulkForm.startTime" />
+                  <p id="startTime-hint" class="text-xs text-muted-foreground">{{ 'events.start_time_hint' | t }}</p>
+                  <app-field-error field="startTime" label="events.start_time" [error]="error()" />
+                </div>
+                <div class="flex flex-col gap-2">
+                  <label hlmLabel for="location">{{ 'events.location' | t }}</label>
+                  <input hlmInput id="location" aria-describedby="location-hint" [formField]="bulkForm.location" />
+                  <p id="location-hint" class="text-xs text-muted-foreground">{{ 'events.location_hint' | t }}</p>
+                  <app-field-error field="location" label="events.location" [error]="error()" />
+                </div>
+              </div>
+              <label [class]="checkboxLabelClasses">
+                <input id="handicapRelevant" type="checkbox" [class]="checkboxClasses" [formField]="bulkForm.handicapRelevant" />
+                {{ 'events.handicap_relevant_label' | t }}
               </label>
             }
             @if (features.has('description')) {
@@ -186,6 +209,10 @@ export class BulkCreatePage {
     priceGuests: '',
     registrationCloseDays: null,
     registrationCloseTime: '',
+    startTime: '',
+    location: '',
+    // Every tournament so far counted for the handicap
+    handicapRelevant: true,
   }));
 
   protected readonly bulkForm = form(this.model, (path) => {
@@ -224,6 +251,9 @@ export class BulkCreatePage {
         priceGuests: m.priceGuests || null,
         registrationCloseDays: m.registrationCloseDays === null ? null : Number(m.registrationCloseDays),
         registrationCloseTime: m.registrationCloseTime || null,
+        startTime: m.startTime.trim() || null,
+        location: m.location.trim() || null,
+        handicapRelevant: m.handicapRelevant,
       };
       this.error.set(null);
       this.busy.set(true);

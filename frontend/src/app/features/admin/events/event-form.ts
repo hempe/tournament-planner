@@ -22,6 +22,9 @@ export interface EventFormValue {
   registrationClose: string | null;
   /** Number of carts; null = the tournament offers none. */
   carts?: number | null;
+  startTime?: string | null;
+  location?: string | null;
+  handicapRelevant?: boolean;
 }
 
 interface FormModel {
@@ -34,6 +37,9 @@ interface FormModel {
   priceGuests: string;
   registrationClose: string;
   carts: number | null;
+  startTime: string;
+  location: string;
+  handicapRelevant: boolean;
 }
 
 /** Presentational form shared by the create and administration pages. Emits `save` with the request body. */
@@ -69,6 +75,28 @@ interface FormModel {
         <label [class]="checkboxLabelClasses">
           <input id="mixed" type="checkbox" [class]="checkboxClasses" [formField]="eventForm.mixed" />
           {{ 'events.play_together' | t }}
+        </label>
+      }
+      @if (features.has('eventFacts')) {
+        <!-- Facts as fields instead of description text (El Faro): shown as icon rows on the tournament page -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-2">
+            <label hlmLabel for="startTime">{{ 'events.start_time' | t }}</label>
+            <input hlmInput id="startTime" aria-describedby="startTime-hint" [formField]="eventForm.startTime" />
+            <p id="startTime-hint" class="text-xs text-muted-foreground">{{ 'events.start_time_hint' | t }}</p>
+            <app-field-error field="startTime" label="events.start_time" [error]="error()" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label hlmLabel for="location">{{ 'events.location' | t }}</label>
+            <input hlmInput id="location" aria-describedby="location-hint" [formField]="eventForm.location" />
+            <p id="location-hint" class="text-xs text-muted-foreground">{{ 'events.location_hint' | t }}</p>
+            <app-field-error field="location" label="events.location" [error]="error()" />
+          </div>
+        </div>
+        <!-- Ticked for new tournaments: every tournament so far counted for the handicap -->
+        <label [class]="checkboxLabelClasses">
+          <input id="handicapRelevant" type="checkbox" [class]="checkboxClasses" [formField]="eventForm.handicapRelevant" />
+          {{ 'events.handicap_relevant_label' | t }}
         </label>
       }
       @if (features.has('description')) {
@@ -130,6 +158,9 @@ export class EventForm {
       priceGuests: i.priceGuests ?? '',
       registrationClose: i.registrationClose?.slice(0, 16) ?? '',
       carts: i.carts ?? null,
+      startTime: i.startTime ?? '',
+      location: i.location ?? '',
+      handicapRelevant: i.handicapRelevant ?? true,
     };
   });
 
@@ -154,6 +185,9 @@ export class EventForm {
         priceGuests: m.priceGuests || null,
         registrationClose: m.registrationClose || null,
         carts: m.carts === null || Number.isNaN(Number(m.carts)) ? null : Number(m.carts),
+        startTime: m.startTime.trim() || null,
+        location: m.location.trim() || null,
+        handicapRelevant: m.handicapRelevant,
       };
       this.save.emit(this.mode() === 'create' ? { ...body, date: m.date } : body);
       return undefined;

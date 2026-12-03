@@ -1,0 +1,99 @@
+import { TestBed } from '@angular/core/testing';
+import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../core/flavor/testing';
+import { I18n } from '../../core/i18n/i18n';
+import { EventFacts, EventFactsValue, hasEventFacts } from './event-facts';
+import { Features } from '../../core/flavor/flavor';
+
+const copa: EventFactsValue = {
+  description: 'Bitte frühmorgens angeben.',
+  priceMembers: 'Greenfee + 35 €',
+  priceGuests: 'Greenfee + 70 €',
+  registrationClose: null,
+  startTime: '9:32',
+  location: 'Golfplatz Meloneras',
+  handicapRelevant: true,
+};
+
+describe('EventFacts', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideTestFlavor()] });
+    TestBed.inject(I18n).use('de', {
+      events: {
+        start_time: 'Beginn', location: 'Ort', handicap: 'Handicap', handicap_relevant: 'Vorgabewirksam',
+        handicap_not_relevant: 'Nicht vorgabewirksam (Spassturnier)', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
+        guest_priority: 'Mitglieder haben Vorrang vor Gästen.', carts: 'Carts', carts_available: ':available von :total frei',
+      },
+    });
+  });
+
+  afterEach(() => setTestFlavor(null));
+
+  async function render(facts: EventFactsValue) {
+    const fixture = TestBed.createComponent(EventFacts);
+    fixture.componentRef.setInput('facts', facts);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  const rows = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('dl > div')).map((d) => [d.querySelector('dt')?.textContent?.trim(), d.querySelector('dd')?.textContent?.trim()]);
+
+  it('El Faro: start and course side by side, "Vorgabewirksam", prices with the club rule, the description last', async () => {
+    const el = await render(copa);
+
+    expect(rows(el)).toEqual([
+      ['Beginn', '9:32'],
+      ['Ort', 'Golfplatz Meloneras'],
+      ['Handicap', 'Vorgabewirksam'],
+      ['Preis für Mitglieder', 'Greenfee + 35 €'],
+      ['Preis für Gäste', 'Greenfee + 70 €'],
+    ]);
+    expect(el.querySelector('[data-start-time]')?.hasAttribute('data-half')).toBe(true);
+    expect(el.querySelector('[data-location]')?.hasAttribute('data-half')).toBe(true);
+    expect(el.querySelector('[data-handicap]')?.hasAttribute('data-half')).toBe(false);
+    expect(el.querySelector('[data-guest-priority]')?.textContent?.trim()).toBe('Mitglieder haben Vorrang vor Gästen.');
+    expect(el.querySelector('[data-description]')?.textContent).toContain('frühmorgens');
+  });
+
+  it('a fun tournament says so; empty start and course are left out', async () => {
+    const el = await render({ ...copa, handicapRelevant: false, startTime: null, location: null, description: null });
+
+    expect(rows(el)[0]).toEqual(['Handicap', 'Nicht vorgabewirksam (Spassturnier)']);
+    expect(el.querySelector('[data-start-time]')).toBeNull();
+    expect(el.querySelector('[data-location]')).toBeNull();
+    expect(el.querySelector('[data-description]')).toBeNull();
+  });
+
+  it('no guest price: no club rule line', async () => {
+    const el = await render({ ...copa, priceGuests: null });
+
+    expect(el.querySelector('[data-guest-priority]')).toBeNull();
+  });
+
+  it('carts (member page) as a row', async () => {
+    const el = await render({ ...copa, carts: { available: 3, total: 10 } });
+
+    expect(el.querySelector('[data-carts] dd')?.textContent?.trim()).toBe('3 von 10 frei');
+  });
+
+  it('Amigos: no start, course or handicap rows (always the same there), no guest rule', async () => {
+    setTestFlavor(amigosFlavor);
+    const el = await render({ ...copa, priceMembers: null, priceGuests: null });
+
+    expect(el.querySelector('[data-start-time]')).toBeNull();
+    expect(el.querySelector('[data-location]')).toBeNull();
+    expect(el.querySelector('[data-handicap]')).toBeNull();
+    expect(el.querySelector('[data-guest-priority]')).toBeNull();
+  });
+
+  it('hasEventFacts: always with eventFacts (the handicap row), else only with content', () => {
+    const empty: EventFactsValue = { ...copa, description: null, priceMembers: null, priceGuests: null, startTime: null, location: null };
+    expect(hasEventFacts(empty, TestBed.inject(Features))).toBe(true);
+
+    setTestFlavor(amigosFlavor);
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideTestFlavor()] });
+    expect(hasEventFacts(empty, TestBed.inject(Features))).toBe(false);
+    expect(hasEventFacts({ ...empty, description: 'x' }, TestBed.inject(Features))).toBe(true);
+  });
+});

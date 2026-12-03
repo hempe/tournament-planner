@@ -135,3 +135,9 @@ CREATE TABLE IF NOT EXISTS remember_tokens (
     UNIQUE KEY unique_selector (selector),
     CONSTRAINT FK_REMEMBER_USER FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- Tournament facts as fields instead of description text (El Faro): start ("9:32" or "9:16-9:48 und 11:32-11:48"),
+-- golf course, and whether it counts for the handicap (all tournaments so far did, so 1 for existing rows)
+ALTER TABLE events ADD COLUMN IF NOT EXISTS start_time VARCHAR(100) NULL;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS location VARCHAR(255) NULL;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS handicap_relevant BOOLEAN NOT NULL DEFAULT 1;

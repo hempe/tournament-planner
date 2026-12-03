@@ -85,6 +85,9 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    > users or tournaments. Check afterwards: `SHOW COLUMNS FROM events LIKE 'carts';` returns one row.
    > New table (2026-12-03): `remember_tokens` ("Angemeldet bleiben"). Without it the app still works, members just
    > aren't kept logged in. Check: `SHOW TABLES LIKE 'remember_tokens';` returns one row.
+   > New columns (2026-12-03): `events.start_time`, `events.location`, `events.handicap_relevant` (default 1 = every
+   > existing tournament "Vorgabewirksam"). **Required:** without them every tournament page fails.
+   > Check: `SHOW COLUMNS FROM events LIKE 'handicap_relevant';` returns one row.
 
 3. **Upload step 1**: the contents of `dist/<flavour>/1-upload-first/` into the web root (merge into the existing
    files; keep `.env` and the existing `app/` folders). This is safe at any time: it adds `app/<version>/` and the

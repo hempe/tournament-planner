@@ -289,7 +289,7 @@ interface GuestGroup {
           </section>
         }
 
-        <details data-edit-event class="group rounded-xl bg-card shadow-xs ring-1 ring-foreground/10" [open]="formError() !== null">
+        <details data-edit-event class="group rounded-xl bg-card shadow-[0_1px_3px_rgb(30_40_10/0.08),0_6px_20px_rgb(30_40_10/0.08)] ring-1 ring-foreground/5" [open]="formError() !== null">
           <summary class="flex cursor-pointer list-none items-center gap-2 p-4 text-lg font-semibold select-none [&::-webkit-details-marker]:hidden">
             <ng-icon name="lucideChevronRight" class="transition-transform group-open:rotate-90" aria-hidden="true" />
             <span class="pt-[0.3em]">{{ 'events.edit_event' | t }}</span>
@@ -366,6 +366,9 @@ export class EventAdminPage {
       priceGuests: d.priceGuests,
       registrationClose: d.registrationClose,
       carts: d.event.carts,
+      startTime: d.startTime,
+      location: d.location,
+      handicapRelevant: d.handicapRelevant,
     };
   });
 

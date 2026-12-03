@@ -12,6 +12,7 @@
     "description": true,
     "deadline": true,
     "genderSplit": true,
+    "eventFacts": true,
     "waitlistOrder": "timestamp",
     "userFields": ["rfeg", "memberNumber"]
   }

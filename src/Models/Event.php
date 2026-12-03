@@ -29,6 +29,12 @@ final class Event
         public readonly ?int $carts = null,
         /** Carts held by registrations (waitlist included). */
         public readonly int $cartsTaken = 0,
+        /** Start, free text ("9:32", "9:16–9:48 und 11:32–11:48"). */
+        public readonly ?string $startTime = null,
+        /** Golf course. */
+        public readonly ?string $location = null,
+        /** Counts for the handicap ("Vorgabewirksam"); false = fun tournament. */
+        public readonly bool $handicapRelevant = true,
     ) {
         $this->available = $capacity - $joined;
         $this->cartsAvailable = $carts === null ? null : max(0, $carts - $cartsTaken);

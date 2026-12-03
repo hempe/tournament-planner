@@ -30,6 +30,9 @@ final class RecurringEvents
         ?string $priceGuests = null,
         ?int $registrationCloseDays = null,
         ?string $registrationCloseTime = null,
+        ?string $startTime = null,
+        ?string $location = null,
+        bool $handicapRelevant = true,
     ): array {
         $end = new DateTime($endDate);
         $events = [];
@@ -59,6 +62,9 @@ final class RecurringEvents
                 $priceMembers,
                 $priceGuests,
                 $registrationClose,
+                $startTime,
+                $location,
+                $handicapRelevant,
             );
             $current->modify('+7 days');
         }
