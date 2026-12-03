@@ -40,7 +40,15 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C10 "Speichern" in the user form | ✅ | `a2f049f` |
 | C11 German date pickers | ✖ | browser language is right |
 | C12 larger checkboxes | ✅ | `a2f049f` |
-| Tournament page redesign (concept, faded crest) | ✅ | `e4e8dc4`: header band with faded crest (full width on phones), status card reaching into it, seats bar, initials avatars, soft Logout pill – also on the dinner page; info rows with icons and the fixed bottom action bar not done |
+| Tournament page redesign (concept, faded crest) | ✅ | `e4e8dc4`: header band with faded crest (full width on phones), status card reaching into it, seats bar, initials avatars, soft Logout pill – also on the dinner page |
+| *Extra:* D4 A info rows with icons | ✅ | labels kept, description with an info icon, member/guest prices side by side (`57c4c32`, `e25ddb3`) |
+| *Extra:* D4 B fixed bottom action bar | ✖ | not wanted: "Turnier abmelden" / "Kommentar" as sticky buttons felt wrong |
+| *Extra:* dinner: own menu and table as one line under the status | ✅ | "Vegetarisch · Tisch 1", guests in the same "menu · table" order (`dc4ea7e`) |
+| *Extra:* dinner forms with leading icons inside the fields | ✅ | grey fork / chair / person in the field (an icon column beside the inputs looked off) (`ee15da9`) |
+| *Extra:* phone calendar cards with the fill bar | ✅ | as in the desktop list (`d0ccd06`) |
+| *Extra:* "Angemeldet bleiben" | ✅ | ticked by default, 1 year, token table `remember_tokens` (`197917d`) |
+| *Extra:* phones: no name in the bar, "Hallo <Vorname>" on the start page | ✅ | `9343f51` |
+| *Extra:* admin list name search | ✖ | the weekday and status chips cover it |
 | *Extra:* "Zurück" from a dinner opened via its tournament | ✅ | back to the tournament (`06e98fd`) |
 | *Extra:* start page band and dinner-coloured bar on phones | ✅ | `a8028a5` |
 | *Extra:* guest registration pages with the header band, login as a pill | ✅ | `ff869bb` |
@@ -71,8 +79,8 @@ Priority: **P1** = causes mistakes or support calls, **P2** = clearly better, **
 | C8 | **No.** There is no seating order, and admins have not complained about the comma lists. |
 | C9, C10, C12 | **Do.** |
 | C11 | **No.** Native date pickers follow the browser language, which is right for a multilingual site (the `mm/dd/yyyy` in the screenshots came from the English test browser). |
-| D2 (tabs) | "Kalender" and "Meine Termine" are right (admins: plus "Verwaltung"); **no "Profil" tab** – members cannot edit their profile or password. |
-| Concept start page | **Not as drawn:** keep the calendar colours and icons. "Deine nächsten Termine", date tiles, "Heute" and the tab bar can still be proposed on top of today's card colours. |
+| D2 (tabs) | ~~"Kalender" and "Meine Termine" are right (admins: plus "Verwaltung"); no "Profil" tab~~ **Dropped (2026-12-03):** no bottom tab bar at all – members have no profile to edit, and a tab bar feels like old-fashioned app design. |
+| Concept start page | **Not as drawn:** keep the calendar colours and icons. "Deine nächsten Termine", date tiles and "Heute" can still be proposed on top of today's card colours (no tab bar, see D2). |
 | Concept tournament page | **Agreed** as direction – keep the header band with the **faded club crest** behind the title (product owner liked it). |
 
 ## A. Carried over (open points from the last round)
