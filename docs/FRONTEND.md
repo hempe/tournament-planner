@@ -191,7 +191,7 @@ Use these instead of hand-rolled markup so pages look the same:
 | `<app-registration-status [state] [tone]>` | the member's own state as heading of the "Deine Anmeldung" card: filled icon in a round field + "Du bist angemeldet" / "Du stehst auf der Warteliste" (`tone="social"` in dinner blue). When registered, that card comes right after the title (details card `order-1`) |
 | `<app-load-error [error]="r.error()" (retry)="r.reload()" notFoundKey="…" [showHome]>` | failed data load: message + "Nochmal versuchen" (not for 404/401/403); use it for every `resource()` error state |
 | `<dl appInfoList [tone]><div><dt><ng-icon/><span>Label</span></dt><dd/></div></dl>` | facts of a tournament/dinner/guest page as icon rows (filled Phosphor icon in club green or dinner blue, small label above the value); the description sits above it with an info icon instead of a label, divided by a line |
-| `<app-icon-field icon tone>label, input, error</app-icon-field>` | form field in the info-row layout: icon column left at label height, label/input/error in the text column (dinner register and guest forms; `[icon]="null"` keeps an empty column) |
+| `<app-icon-field icon><input/select/></app-icon-field>` | leading icon inside the field (grey, no frame, taps go through; the field gets `pl-10`); wraps only the field, label and error stay outside (dinner register and guest forms) |
 | `<app-registration-status state tone>line</app-registration-status>` | "Du bist angemeldet" / waitlist with the filled icon; projected content is a detail line under the heading (dinner: "Vegetarisch · Tisch 1", the same "menu · table" format as the own guests) |
 
 Hind Guntur draws its glyphs high in the line box. Buttons, inputs, selects and badges compensate with

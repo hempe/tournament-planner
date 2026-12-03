@@ -2,41 +2,27 @@ import { Component, input } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 
 /**
- * A form field in the layout of the info rows (`InfoList`): the filled icon in a 1.5rem column on the left at the
- * height of the label, label + input + error message in the text column. So inputs line up with the text of the
- * details card above.
+ * Leading icon inside an input or select (as in banking apps: a fork in the menu select, a person in the name field).
+ * Wraps only the field; label and error message stay outside as usual. The field keeps the full width (one left edge
+ * with the buttons); the icon is grey, has no frame and lets taps through, so it never looks like a button.
  *
  * ```html
- * <app-icon-field icon="phosphorForkKnifeFill" tone="social">
- *   <label hlmLabel for="menu">Menü *</label>
- *   <select id="menu">…</select>
- * </app-icon-field>
+ * <label hlmLabel for="menu">Menü *</label>
+ * <app-icon-field icon="phosphorForkKnifeFill"><select id="menu">…</select></app-icon-field>
  * ```
  * The page registers the icon with `provideIcons`.
  */
 @Component({
   selector: 'app-icon-field',
   imports: [NgIcon],
-  host: { class: 'grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-3', 'data-icon-field': '' },
+  host: { class: 'relative block [&_input]:pl-10 [&_select]:pl-10', 'data-icon-field': '' },
   template: `
-    @if (icon(); as name) {
-      <ng-icon
-        [name]="name"
-        size="22"
-        aria-hidden="true"
-        class="mt-px"
-        [class.text-primary]="tone() === 'primary'"
-        [class.text-[var(--social)]]="tone() === 'social'"
-      />
-    } @else {
-      <span aria-hidden="true"></span>
-    }
-    <div class="flex min-w-0 flex-col gap-2"><ng-content /></div>
+    <span class="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-muted-foreground" aria-hidden="true">
+      <ng-icon [name]="icon()" size="20" />
+    </span>
+    <ng-content />
   `,
 })
 export class IconField {
-  /** Registered icon name; null keeps the empty column (e.g. the last name next to the first name's icon). */
-  readonly icon = input.required<string | null>();
-  /** Club green, or the dinner blue. */
-  readonly tone = input<'primary' | 'social'>('primary');
+  readonly icon = input.required<string>();
 }

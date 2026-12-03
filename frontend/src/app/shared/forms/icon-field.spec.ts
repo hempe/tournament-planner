@@ -8,40 +8,35 @@ import { IconField } from './icon-field';
   imports: [IconField],
   providers: [provideIcons({ phosphorForkKnifeFill })],
   template: `
-    <app-icon-field icon="phosphorForkKnifeFill" tone="social" data-testid="menu">
-      <label for="menu">Menü</label><select id="menu"></select>
-    </app-icon-field>
-    <app-icon-field [icon]="null" data-testid="blank"><label for="x">Nachname</label><input id="x" /></app-icon-field>
+    <label for="menu">Menü</label>
+    <app-icon-field icon="phosphorForkKnifeFill"><select id="menu"></select></app-icon-field>
   `,
 })
 class Host {}
 
-describe('IconField', () => {
-  async function render() {
+describe('IconField (leading icon inside the field)', () => {
+  it('grey icon inside the field on the left: no frame, taps go through, hidden from screen readers', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
-    return fixture.nativeElement as HTMLElement;
-  }
+    const field = (fixture.nativeElement as HTMLElement).querySelector('app-icon-field')!;
 
-  it('icon column left (hidden from screen readers), label and input in the text column like the info rows', async () => {
-    const el = await render();
-    const field = el.querySelector('[data-testid="menu"]')!;
-
-    expect(field.className).toContain('grid-cols-[1.5rem_minmax(0,1fr)]');
-    const icon = field.querySelector('ng-icon')!;
+    const icon = field.querySelector('span')!;
     expect(icon.getAttribute('aria-hidden')).toBe('true');
-    expect(icon.classList.contains('text-[var(--social)]')).toBe(true);
-    const column = field.querySelector(':scope > div')!;
-    expect(column.querySelector('label')?.textContent).toBe('Menü');
-    expect(column.querySelector('select')).not.toBeNull();
+    expect(icon.className).toContain('pointer-events-none');
+    expect(icon.className).toContain('absolute');
+    expect(icon.className).toContain('text-muted-foreground');
+    expect(icon.querySelector('ng-icon')).not.toBeNull();
   });
 
-  it('without an icon the column stays (empty), so the input keeps its place', async () => {
-    const el = await render();
-    const blank = el.querySelector('[data-testid="blank"]')!;
+  it('the field keeps the full width and makes room for the icon; the label stays outside', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const field = el.querySelector('app-icon-field')!;
 
-    expect(blank.querySelector('ng-icon')).toBeNull();
-    expect(blank.querySelector(':scope > span[aria-hidden="true"]')).not.toBeNull();
-    expect(blank.querySelector(':scope > div input')).not.toBeNull();
+    expect(field.className).toContain('[&_select]:pl-10');
+    expect(field.className).toContain('[&_input]:pl-10');
+    expect(field.querySelector('select#menu')).not.toBeNull();
+    expect(field.querySelector('label')).toBeNull();
   });
 });

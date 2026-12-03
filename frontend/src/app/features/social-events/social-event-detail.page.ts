@@ -178,35 +178,38 @@ import { tableOptionLabel } from './table-option';
                 <div data-guest-form class="flex flex-col gap-3 rounded-md border p-3">
                   <h3 class="font-medium">{{ 'social_events.add_guest' | t }}</h3>
                   <div class="flex flex-col gap-3 sm:flex-row">
-                    <app-icon-field icon="phosphorUserFill" tone="social" class="sm:flex-1">
+                    <div class="flex flex-col gap-2 sm:flex-1">
                       <label hlmLabel for="guest-first-name">{{ 'guests.first_name' | t }} *</label>
-                      <input
-                        hlmInput
-                        id="guest-first-name"
-                        autocomplete="off"
-                        [attr.aria-invalid]="guestFirstNameError() ? true : null"
-                        [value]="guestFirstName()"
-                        (input)="guestFirstName.set($any($event.target).value)"
-                      />
+                      <app-icon-field icon="phosphorUserFill">
+                        <input
+                          hlmInput
+                          id="guest-first-name"
+                          autocomplete="off"
+                          [attr.aria-invalid]="guestFirstNameError() ? true : null"
+                          [value]="guestFirstName()"
+                          (input)="guestFirstName.set($any($event.target).value)"
+                        />
+                      </app-icon-field>
                       @if (guestFirstNameError(); as message) {
                         <p id="guest-first-name-error" class="text-sm text-destructive">{{ message }}</p>
                       }
-                    </app-icon-field>
-                    <!-- No second person icon: an empty icon column keeps the input aligned -->
-                    <app-icon-field [icon]="null" class="sm:flex-1">
+                    </div>
+                    <div class="flex flex-col gap-2 sm:flex-1">
                       <label hlmLabel for="guest-last-name">{{ 'guests.last_name' | t }} *</label>
-                      <input
-                        hlmInput
-                        id="guest-last-name"
-                        autocomplete="off"
-                        [attr.aria-invalid]="guestLastNameError() ? true : null"
-                        [value]="guestLastName()"
-                        (input)="guestLastName.set($any($event.target).value)"
-                      />
+                      <app-icon-field icon="phosphorUserFill">
+                        <input
+                          hlmInput
+                          id="guest-last-name"
+                          autocomplete="off"
+                          [attr.aria-invalid]="guestLastNameError() ? true : null"
+                          [value]="guestLastName()"
+                          (input)="guestLastName.set($any($event.target).value)"
+                        />
+                      </app-icon-field>
                       @if (guestLastNameError(); as message) {
                         <p id="guest-last-name-error" class="text-sm text-destructive">{{ message }}</p>
                       }
-                    </app-icon-field>
+                    </div>
                   </div>
                   <div class="flex flex-col gap-3 sm:flex-row">
                     <app-social-choice-fields
@@ -220,7 +223,7 @@ import { tableOptionLabel } from './table-option';
                     />
                   </div>
                   <!-- Never a silently disabled button: a click on an incomplete form names the missing fields -->
-                  <div class="flex flex-col gap-2 pl-9 sm:flex-row-reverse sm:pl-0">
+                  <div class="flex flex-col gap-2 sm:flex-row-reverse">
                     <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="addGuest()">
                       {{ 'social_events.add_guest' | t }}
                     </button>
@@ -269,40 +272,44 @@ import { tableOptionLabel } from './table-option';
               <p class="text-muted-foreground">{{ 'social_events.full' | t }}</p>
             } @else {
               <form class="flex flex-col gap-3 sm:flex-row sm:items-start" novalidate (submit)="$event.preventDefault(); editing() ? save() : register()">
-                <!-- Icon column as in the details card: the inputs line up with its text -->
+                <!-- Leading icons inside the fields (grey hints, labels stay above) -->
                 @if (d.menus.length > 0) {
-                  <app-icon-field icon="phosphorForkKnifeFill" tone="social" class="sm:flex-1">
+                  <div class="flex flex-col gap-2 sm:flex-1">
                     <label hlmLabel for="menu">{{ 'social_events.menu' | t }} *</label>
-                    <select id="menu" [class]="selectClasses" [formField]="registerForm.menuId">
-                      <option value="">{{ 'social_events.select_menu' | t }}</option>
-                      @for (m of d.menus; track m.id) {
-                        <option [value]="m.id">{{ m.name }}</option>
-                      }
-                    </select>
+                    <app-icon-field icon="phosphorForkKnifeFill">
+                      <select id="menu" [class]="selectClasses" [formField]="registerForm.menuId">
+                        <option value="">{{ 'social_events.select_menu' | t }}</option>
+                        @for (m of d.menus; track m.id) {
+                          <option [value]="m.id">{{ m.name }}</option>
+                        }
+                      </select>
+                    </app-icon-field>
                     @if (menuError(); as message) {
                       <p id="menu-error" class="text-sm text-destructive">{{ message }}</p>
                     }
-                  </app-icon-field>
+                  </div>
                 }
                 @if (d.tables.length > 0) {
-                  <app-icon-field icon="phosphorChairFill" tone="social" class="sm:flex-1">
+                  <div class="flex flex-col gap-2 sm:flex-1">
                     <label hlmLabel for="table">{{ 'social_events.table' | t }}</label>
-                    <select id="table" [class]="selectClasses" [formField]="registerForm.tableId">
-                      <option value="">{{ 'social_events.libero' | t }}</option>
-                      @for (tbl of d.tables; track tbl.id) {
-                        <option [value]="tbl.id" [disabled]="tbl.available === 0 && tbl.id !== ownTableId()">{{ tableOption(tbl) }}</option>
-                      }
-                    </select>
+                    <app-icon-field icon="phosphorChairFill">
+                      <select id="table" [class]="selectClasses" [formField]="registerForm.tableId">
+                        <option value="">{{ 'social_events.libero' | t }}</option>
+                        @for (tbl of d.tables; track tbl.id) {
+                          <option [value]="tbl.id" [disabled]="tbl.available === 0 && tbl.id !== ownTableId()">{{ tableOption(tbl) }}</option>
+                        }
+                      </select>
+                    </app-icon-field>
                     @if (tableError(); as message) {
                       <p id="table-error" class="text-sm text-destructive">{{ message }}</p>
                     }
-                  </app-icon-field>
+                  </div>
                 }
-                <button hlmBtn type="submit" class="ml-9 w-[calc(100%-2.25rem)] sm:mt-[1.375rem] sm:ml-0 sm:w-auto" [disabled]="busy()">
+                <button hlmBtn type="submit" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()">
                   {{ (editing() ? 'social_events.save' : 'social_events.register') | t }}
                 </button>
                 @if (editing()) {
-                  <button hlmBtn variant="outline" type="button" class="ml-9 w-[calc(100%-2.25rem)] sm:mt-[1.375rem] sm:ml-0 sm:w-auto" [disabled]="busy()" (click)="cancelEditing()">
+                  <button hlmBtn variant="outline" type="button" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()" (click)="cancelEditing()">
                     {{ 'actions.cancel' | t }}
                   </button>
                 }
