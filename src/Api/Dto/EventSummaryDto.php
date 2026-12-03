@@ -30,6 +30,10 @@ final readonly class EventSummaryDto
         public ?string $description,
         /** The linked dinner (admin tournament list only; null elsewhere or without one). */
         public ?int $socialEventId = null,
+        /** Start, golf course, "Vorgabewirksam" – the admin list prefills the bulk "Ändern" with common values. */
+        public ?string $startTime = null,
+        public ?string $location = null,
+        public bool $handicapRelevant = true,
     ) {
     }
 
@@ -50,6 +54,9 @@ final readonly class EventSummaryDto
             $event->cartsAvailable,
             Flavor::enabled('description') ? $event->description : null,
             $socialEventId,
+            $event->startTime,
+            $event->location,
+            $event->handicapRelevant,
         );
     }
 }

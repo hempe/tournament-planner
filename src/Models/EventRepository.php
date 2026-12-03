@@ -304,6 +304,25 @@ final class EventRepository extends BaseRepository
     }
 
     /**
+     * Sets one detail of several tournaments in one statement (admin list "Ändern"). Only these columns are allowed.
+     *
+     * @param int[] $eventIds
+     */
+    public function setDetail(array $eventIds, string $column, string|int|null $value): void
+    {
+        $columns = ['description' => 's', 'start_time' => 's', 'location' => 's', 'handicap_relevant' => 'i'];
+        if ($eventIds === [] || !isset($columns[$column])) {
+            throw new \InvalidArgumentException("Not a bulk-editable column: {$column}");
+        }
+        $placeholders = implode(',', array_fill(0, count($eventIds), '?'));
+        $this->executeUpdateQuery(
+            "UPDATE events SET {$column} = ? WHERE id IN ($placeholders)",
+            $columns[$column] . str_repeat('i', count($eventIds)),
+            [$value, ...$eventIds]
+        );
+    }
+
+    /**
      * How many of these ids are tournaments.
      *
      * @param int[] $eventIds

@@ -13,7 +13,7 @@ import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../core/flavo
 function ev(id: number, name: string, over: Partial<EventSummaryDto> = {}): EventSummaryDto {
   return {
     id, name, date: '2099-06-05', capacity: 10, joined: 3, waitlist: 0, available: 5, isLocked: false, manuallyLocked: false, carts: null, cartsAvailable: null, description: null,
-    socialEventId: null, userState: 'none', ...over,
+    socialEventId: null, startTime: null, location: null, handicapRelevant: true, userState: 'none', ...over,
   };
 }
 

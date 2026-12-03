@@ -157,6 +157,7 @@ generator skips it; the UI links to the URL directly.
 | `GET /` | – | `EventSummaryDto[]` | all events by date; `socialEventId` = the linked dinner (null without one or when the `socialEvents` feature is off) |
 | `POST /` | `EventRequest` | `EventAdminDto` | 422 (name, date, capacity >= 1, `carts` empty or a whole number >= 0, `startTime` <= 100 / `location` <= 255 characters); `startTime`, `location` optional text, `handicapRelevant` defaults to true |
 | `PUT /description` | `BulkDescriptionRequest` | `EventSummaryDto[]` | `description` feature; sets the description of all `eventIds` in one statement (empty = remove); 422 `fields.eventIds` when empty or when one id is unknown (then nothing changes); returns the whole list |
+| `PUT /details` | `BulkDetailsRequest` | `EventSummaryDto[]` | admin list "Ändern": one detail of all `eventIds` at once – `field` `description` (`description` switch), `startTime` (≤ 100), `location` (≤ 255) as text in `value` (empty = remove) or `handicapRelevant` as `flag` (`eventFacts` switch); 422 for an unknown or switched-off field, a missing `flag`, too long text, no or an unknown id (then nothing changes); returns the whole list (with `startTime`, `location`, `handicapRelevant`) |
 | `GET /{id}/admin` | – | `EventAdminDto` | 404 `events.not_found` |
 | `PUT /{id}` | `EventUpdateRequest` | `EventAdminDto` | 404; 422; the date is not editable |
 | `DELETE /{id}` | – | 204 | 404 |

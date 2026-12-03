@@ -5,12 +5,12 @@ import { EventSummaryDto } from '../../../core/api/generated';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
 import { Notify } from '../../../core/feedback/notify';
 import { ACTIVE_FLAVOR } from '../../../core/flavor/active-flavor';
-import { provideTestFlavor, setTestFlavor } from '../../../core/flavor/testing';
+import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../../core/flavor/testing';
 import { I18n } from '../../../core/i18n/i18n';
 import { EventListPage } from './event-list.page';
 
 function ev(id: number, name: string, over: Partial<EventSummaryDto> = {}): EventSummaryDto {
-  return { id, name, date: '2099-06-05', capacity: 20, joined: 12, waitlist: 3, available: 8, isLocked: false, userState: 'none', manuallyLocked: false, carts: null, cartsAvailable: null, description: null, socialEventId: null, ...over };
+  return { id, name, date: '2099-06-05', capacity: 20, joined: 12, waitlist: 3, available: 8, isLocked: false, userState: 'none', manuallyLocked: false, carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, ...over };
 }
 
 describe('EventListPage', () => {
@@ -43,6 +43,11 @@ describe('EventListPage', () => {
         bulk_description_differs: 'Text von :name. Andere Beschreibung bei:', bulk_description_apply: 'Für :count Turniere übernehmen',
         bulk_description_confirm: '1 ersetzen?|:count ersetzen?', bulk_description_confirm_differs: 'Verloren bei: :names.',
         bulk_description_success: 'Beschreibungen aktualisiert', description: 'Beschreibung',
+        bulk_edit: 'Ändern', bulk_edit_title: ':count Turniere ändern', bulk_edit_what: 'Was ändern?',
+        bulk_edit_differs: 'Text von :name. Anderer Wert bei:', bulk_edit_confirm: ':field: 1 ersetzen?|:field: :count ersetzen?',
+        bulk_edit_confirm_differs: 'Verloren bei: :names.', bulk_edit_success: 'Turniere aktualisiert', bulk_edit_empty_hint: 'leer = entfernen',
+        start_time: 'Start', location: 'Ort', handicap_relevant: 'Vorgabewirksam', handicap_not_relevant: 'Spassturnier',
+        start_time_hint: 'z. B. 9:32', location_hint: 'z. B. Meloneras',
         occupancy: 'Belegung', status: 'Status', status_open: 'Offen', status_almost_full: 'Fast voll · 1 frei|Fast voll · :count frei',
         status_full: 'Voll', status_chip_waitlist: 'Warteliste :count', filter_all: 'Alle', filter_almost_full: 'Fast voll', filter_full: 'Voll',
         filter_waitlist: 'Mit Warteliste', filter_locked: 'Gesperrt', filter_all_days: 'Alle Tage', unselect: ':name aus der Auswahl entfernen', dinner: 'Gesellschaftlicher Anlass', no_filter_match: 'Keine Turniere für diesen Filter.',
@@ -273,7 +278,7 @@ describe('EventListPage', () => {
       await check(fixture, boxes[0]);
       await check(fixture, boxes[1]);
       expect(el.querySelector('[data-selection-bar]')?.textContent).toContain('3 Turniere ausgewählt');
-      button(el, 'Beschreibung ändern')!.click();
+      button(el, 'Ändern')!.click();
       await fixture.whenStable();
 
       expect(el.querySelector<HTMLTextAreaElement>('#bulk-description')!.value).toBe('Start 9 Uhr');
@@ -292,7 +297,7 @@ describe('EventListPage', () => {
 
       await check(fixture, boxes[0]);
       await check(fixture, boxes[3]);
-      button(el, 'Beschreibung ändern')!.click();
+      button(el, 'Ändern')!.click();
       await fixture.whenStable();
       const text = el.querySelector<HTMLTextAreaElement>('#bulk-description')!;
       text.value = '  Neu ';
@@ -300,9 +305,9 @@ describe('EventListPage', () => {
       button(el, 'Für 2 Turniere übernehmen')!.click();
       await fixture.whenStable();
 
-      expect(confirm.ask).toHaveBeenCalledWith('2 ersetzen? Verloren bei: Wintercup.', { danger: true });
-      expect(api.put).toHaveBeenCalledWith('/events/description', { eventIds: [1, 4], description: 'Neu' }, undefined);
-      expect(notify.success).toHaveBeenCalledWith('events.bulk_description_success');
+      expect(confirm.ask).toHaveBeenCalledWith('Beschreibung: 2 ersetzen? Verloren bei: Wintercup.', { danger: true });
+      expect(api.put).toHaveBeenCalledWith('/events/details', { eventIds: [1, 4], field: 'description', value: 'Neu', flag: null }, undefined);
+      expect(notify.success).toHaveBeenCalledWith('events.bulk_edit_success');
       expect(el.querySelector('[data-selection-bar]')).toBeNull();
     });
 
@@ -314,14 +319,78 @@ describe('EventListPage', () => {
 
       await check(fixture, boxes[0]);
       await check(fixture, boxes[1]);
-      button(el, 'Beschreibung ändern')!.click();
+      button(el, 'Ändern')!.click();
       await fixture.whenStable();
       expect(el.querySelector('[data-description-warning]')).toBeNull();
       button(el, 'Für 2 Turniere übernehmen')!.click();
       await fixture.whenStable();
 
-      expect(confirm.ask).toHaveBeenCalledWith('2 ersetzen?', { danger: false });
+      expect(confirm.ask).toHaveBeenCalledWith('Beschreibung: 2 ersetzen?', { danger: false });
       expect(api.put).not.toHaveBeenCalled();
+    });
+
+    it('Start: prefilled with the common value, sent as field "startTime"; an empty field removes it', async () => {
+      api.get.mockResolvedValue([
+        ev(1, 'Gemischt A', { startTime: '9:16 / 11:32' }),
+        ev(2, 'Gemischt B', { date: '2099-06-12', startTime: '9:16 / 11:32' }),
+      ]);
+      api.put.mockResolvedValue([]);
+      const { fixture, el } = await render();
+      const boxes = Array.from(el.querySelectorAll<HTMLInputElement>('[data-select]'));
+      await check(fixture, boxes[0]);
+      await check(fixture, boxes[1]);
+      button(el, 'Ändern')!.click();
+      await fixture.whenStable();
+
+      const radio = (label: string) =>
+        Array.from(el.querySelectorAll<HTMLInputElement>('[data-bulk-fields] input')).find((r) => r.closest('label')?.textContent?.trim() === label)!;
+      radio('Start').click();
+      radio('Start').dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      const value = el.querySelector<HTMLInputElement>('#bulk-value')!;
+      expect(value.value).toBe('9:16 / 11:32');
+      expect(el.querySelector('[data-description-warning]')).toBeNull();
+      value.value = '';
+      value.dispatchEvent(new Event('input'));
+      button(el, 'Für 2 Turniere übernehmen')!.click();
+      await fixture.whenStable();
+
+      expect(confirm.ask).toHaveBeenCalledWith('Start: 2 ersetzen?', { danger: false });
+      expect(api.put).toHaveBeenCalledWith('/events/details', { eventIds: [1, 2], field: 'startTime', value: null, flag: null }, undefined);
+    });
+
+    it('Vorgabewirksam: a yes/no choice, sent as flag', async () => {
+      api.get.mockResolvedValue([ev(1, 'Scramble', { handicapRelevant: true })]);
+      api.put.mockResolvedValue([]);
+      const { fixture, el } = await render();
+      await check(fixture, el.querySelector<HTMLInputElement>('[data-select]')!);
+      button(el, 'Ändern')!.click();
+      await fixture.whenStable();
+      const fieldRadio = Array.from(el.querySelectorAll<HTMLInputElement>('[data-bulk-fields] input')).find((r) => r.value === 'handicapRelevant')!;
+      fieldRadio.click();
+      fieldRadio.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+
+      const [yes, no] = Array.from(el.querySelectorAll<HTMLInputElement>('[data-bulk-flag] input'));
+      expect(yes.checked).toBe(true);
+      no.click();
+      no.dispatchEvent(new Event('change'));
+      button(el, 'Für 1 Turniere übernehmen')!.click();
+      await fixture.whenStable();
+
+      expect(api.put).toHaveBeenCalledWith('/events/details', { eventIds: [1], field: 'handicapRelevant', value: null, flag: false }, undefined);
+    });
+
+    it('Amigos (no start/course/handicap): no field choice, the description as before', async () => {
+      setTestFlavor({ ...amigosFlavor, features: { ...amigosFlavor.features, description: true } });
+      api.get.mockResolvedValue(list());
+      const { fixture, el } = await render();
+      await check(fixture, el.querySelector<HTMLInputElement>('[data-select]')!);
+      button(el, 'Ändern')!.click();
+      await fixture.whenStable();
+
+      expect(el.querySelector('[data-bulk-fields]')).toBeNull();
+      expect(el.querySelector('#bulk-description')).not.toBeNull();
     });
 
     it('the panel lists the selection as chips; ✕ takes one tournament out of the selection', async () => {
@@ -330,7 +399,7 @@ describe('EventListPage', () => {
       const boxes = Array.from(el.querySelectorAll<HTMLInputElement>('[data-upcoming] [data-select]'));
       await check(fixture, boxes[0]);
       await check(fixture, boxes[2]);
-      button(el, 'Beschreibung ändern')!.click();
+      button(el, 'Ändern')!.click();
       await fixture.whenStable();
 
       const chips = () => Array.from(el.querySelectorAll('[data-selected-chips] li')).map((li) => li.textContent?.trim());

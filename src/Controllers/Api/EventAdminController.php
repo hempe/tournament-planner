@@ -12,6 +12,7 @@ use TP\Api\Dto\ApiDate;
 use TP\Api\Dto\CartRequest;
 use TP\Api\Dto\BulkCreateRequest;
 use TP\Api\Dto\BulkDescriptionRequest;
+use TP\Api\Dto\BulkDetailsRequest;
 use TP\Api\Dto\BulkEventDto;
 use TP\Api\Dto\BulkPreviewDto;
 use TP\Api\Dto\BulkRequest;
@@ -115,20 +116,83 @@ final class EventAdminController
     #[Returns(EventSummaryDto::class, list: true)]
     public function setDescriptions(Request $request): Response
     {
-        $raw = $request->get('eventIds');
-        $numeric = is_array($raw) ? array_filter($raw, 'is_numeric') : [];
-        $ids = array_values(array_unique(array_map('intval', $numeric)));
-        if ($ids === [] || count($numeric) !== count($raw)) {
-            return $this->invalid(['eventIds' => ['key' => 'validation.required', 'params' => ['field' => 'eventIds']]]);
-        }
-        // All or nothing: one unknown id leaves every tournament unchanged
-        if (DB::$events->countExisting($ids) !== count($ids)) {
-            return $this->invalid(['eventIds' => ['key' => 'events.not_found']]);
+        [$ids, $error] = $this->selectedEventIds($request);
+        if ($error !== null) {
+            return $error;
         }
 
         $description = trim($request->getString('description'));
         DB::$events->setDescriptions($ids, $description === '' ? null : $description);
 
+        return $this->summaryList();
+    }
+
+    /**
+     * Admin tournament list "Ändern": one detail of the selected tournaments at once – description, start, course
+     * (text, empty = remove) or "Vorgabewirksam" (yes/no). All or nothing.
+     */
+    #[Put('/details')]
+    #[Body(BulkDetailsRequest::class)]
+    #[Returns(EventSummaryDto::class, list: true)]
+    public function setDetails(Request $request): Response
+    {
+        [$ids, $error] = $this->selectedEventIds($request);
+        if ($error !== null) {
+            return $error;
+        }
+
+        // field => [column, feature switch, max length (null = yes/no)]
+        $fields = [
+            'description' => ['description', 'description', null],
+            'startTime' => ['start_time', 'eventFacts', 100],
+            'location' => ['location', 'eventFacts', 255],
+            'handicapRelevant' => ['handicap_relevant', 'eventFacts', null],
+        ];
+        $field = $request->getString('field');
+        if (!isset($fields[$field]) || !Flavor::enabled($fields[$field][1])) {
+            return $this->invalid(['field' => ['key' => 'validation.required', 'params' => ['field' => 'field']]]);
+        }
+        [$column, , $max] = $fields[$field];
+
+        if ($field === 'handicapRelevant') {
+            // Input arrives sanitised as strings (false = "", true = "1"): require the key, read it with getBool()
+            if (!$request->has('flag')) {
+                return $this->invalid(['flag' => ['key' => 'validation.required', 'params' => ['field' => 'flag']]]);
+            }
+            DB::$events->setDetail($ids, $column, $request->getBool('flag') ? 1 : 0);
+        } else {
+            $value = trim($request->getString('value'));
+            if ($max !== null && mb_strlen($value) > $max) {
+                return $this->invalid(['value' => ['key' => 'validation.max', 'params' => ['max' => $max]]]);
+            }
+            DB::$events->setDetail($ids, $column, $value === '' ? null : $value);
+        }
+
+        return $this->summaryList();
+    }
+
+    /**
+     * The selected tournament ids of a bulk request, or a 422 (none, not numeric, or one unknown: all or nothing).
+     *
+     * @return array{0: int[], 1: ?Response}
+     */
+    private function selectedEventIds(Request $request): array
+    {
+        $raw = $request->get('eventIds');
+        $numeric = is_array($raw) ? array_filter($raw, 'is_numeric') : [];
+        $ids = array_values(array_unique(array_map('intval', $numeric)));
+        if ($ids === [] || count($numeric) !== count($raw)) {
+            return [[], $this->invalid(['eventIds' => ['key' => 'validation.required', 'params' => ['field' => 'eventIds']]])];
+        }
+        if (DB::$events->countExisting($ids) !== count($ids)) {
+            return [[], $this->invalid(['eventIds' => ['key' => 'events.not_found']])];
+        }
+        return [$ids, null];
+    }
+
+    /** The whole admin list after a bulk change (same shape as GET /api/events). */
+    private function summaryList(): Response
+    {
         // The linked dinner per tournament, so the list can link to it (C7)
         $dinners = [];
         if (Flavor::enabled('socialEvents')) {

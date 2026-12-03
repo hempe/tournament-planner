@@ -64,6 +64,13 @@ export interface BulkDescriptionRequest {
   description: string | null;
 }
 
+export interface BulkDetailsRequest {
+  eventIds: number[];
+  field: string;
+  value: string | null;
+  flag: boolean | null;
+}
+
 export interface BulkEventDto {
   name: string;
   date: string;
@@ -185,6 +192,9 @@ export interface EventSummaryDto {
   cartsAvailable: number | null;
   description: string | null;
   socialEventId: number | null;
+  startTime: string | null;
+  location: string | null;
+  handicapRelevant: boolean;
 }
 
 export interface EventUpdateRequest {
@@ -441,6 +451,8 @@ export function eventAdminApi(api: ApiClient) {
       api.post<EventAdminDto>('/events', body, options),
     setDescriptions: (body: BulkDescriptionRequest, options?: RequestOptions): Promise<EventSummaryDto[]> =>
       api.put<EventSummaryDto[]>('/events/description', body, options),
+    setDetails: (body: BulkDetailsRequest, options?: RequestOptions): Promise<EventSummaryDto[]> =>
+      api.put<EventSummaryDto[]>('/events/details', body, options),
     show: (id: number | string, options?: RequestOptions): Promise<EventAdminDto> =>
       api.get<EventAdminDto>(`/events/${encodeURIComponent(id)}/admin`, options),
     update: (id: number | string, body: EventUpdateRequest, options?: RequestOptions): Promise<EventAdminDto> =>

@@ -77,16 +77,33 @@ test('set the description of several tournaments at once', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'E2E Turnier', exact: true }).check();
   await page.getByRole('checkbox', { name: 'E2E Admin', exact: true }).check();
   await expect(page.locator('[data-selection-bar]')).toContainText('2 Turniere ausgewählt');
-  await page.getByRole('button', { name: 'Beschreibung ändern' }).click();
+  await page.getByRole('button', { name: 'Ändern', exact: true }).click();
   await page.locator('#bulk-description').fill('Kanonenstart 9 Uhr');
   await page.getByRole('button', { name: 'Für 2 Turniere übernehmen' }).click();
   await confirmDialog(page);
-  await expect(toast(page, 'Beschreibungen aktualisiert')).toBeVisible();
+  await expect(toast(page, 'Turniere aktualisiert')).toBeVisible();
   await expect(page.locator('[data-selection-bar]')).toHaveCount(0);
 
   for (const id of [1, 5]) {
     await page.goto(`/events/${id}`);
     await expect(page.getByText('Kanonenstart 9 Uhr')).toBeVisible();
+  }
+});
+
+test('set the start of several tournaments at once', async ({ page }) => {
+  await page.goto('/events');
+  await page.getByRole('checkbox', { name: 'E2E Turnier', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'E2E Admin', exact: true }).check();
+  await page.getByRole('button', { name: 'Ändern', exact: true }).click();
+  await page.getByRole('radio', { name: 'Start' }).check();
+  await page.locator('#bulk-value').fill('9:16, 9:24 / 11:32');
+  await page.getByRole('button', { name: 'Für 2 Turniere übernehmen' }).click();
+  await confirmDialog(page);
+  await expect(toast(page, 'Turniere aktualisiert')).toBeVisible();
+
+  for (const id of [1, 5]) {
+    await page.goto(`/events/${id}`);
+    await expect(page.locator('[data-start-time]')).toContainText('9:16, 9:24 / 11:32');
   }
 });
 

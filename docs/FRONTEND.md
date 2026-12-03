@@ -129,7 +129,9 @@ External links (club website behind the logo, tournament calendar) always use `t
 is never navigated away – a new tab in the browser, the phone's browser layer in the installed app (no need to detect
 `display-mode: standalone`).
 
-Played and locked tournaments (`shared/ui/results-notice.ts`): from the tournament's day on, the page shows "Das Turnier
+Played and locked tournaments (`shared/ui/results-notice.ts`): the own status ("Du bist angemeldet" / "Du stehst auf der
+Warteliste", from the tournament day on only "Platz n", no "rückst nach") stays, so members know whether to look for
+themselves in the start list. From the tournament's day on, the page shows "Das Turnier
 hat stattgefunden / findet heute statt. Startliste und Resultate findest du im Turnierkalender des Clubs." with a link
 ("Zum Turnierkalender", new tab, flavor.json `resultsUrl`) instead of "Anmeldung geschlossen", and that card comes first;
 no greyed "Turnier abmelden" any more. Locked but still ahead: the locked notice plus "Die Startliste erscheint im
@@ -162,9 +164,11 @@ Admin tournament list: columns Datum · Name · Belegung ("51 / 80") · Status c
 at least 2) / Voll · Warteliste n / Gesperrt); filter chips with counts above the upcoming list, plus weekday chips ("Donnerstag 13", only weekdays that occur) –
 both combine, and "select all" selects exactly the filtered rows. Rows have no lock or
 delete icons: checkboxes per row and "select all" per list; with a selection a bar (desktop: sticky above the list,
-phones: fixed at the bottom) offers "Beschreibung ändern" (`description` feature), "Sperren"/"Entsperren" and "Löschen"
-(danger confirmation naming the tournaments). The inline panel starts with the description of the first selected tournament (by
-date); tournaments whose current description differs are listed as a warning and named again in the confirmation.
+phones: fixed at the bottom) offers "Ändern", "Sperren"/"Entsperren" and "Löschen" (danger confirmation naming the
+tournaments). "Ändern" changes one detail at a time ("Was ändern?": Beschreibung, and with `eventFacts` Start, Ort,
+Vorgabewirksam as yes/no; `PUT /api/events/details`). The inline panel starts with the value of the first selected
+tournament (by date); tournaments with a different value are listed as a warning and named again in the confirmation;
+an empty text removes the value.
 
 Header: the green top bar is deliberately large (56/64 px, 18 px text) because most members are 60+; logged out it
 shows "Mitglieder Anmeldung" as a solid white pill in the inverse theme colours (`bg-primary-foreground text-primary`),

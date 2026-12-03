@@ -77,7 +77,8 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
               <app-registration-status [state]="d.event.userState === 'waitlist' ? 'waitlist' : 'registered'">
                 @if (d.myRegistration?.waitlistPosition; as position) {
                   <!-- Waitlist: the own place and that moving up happens by itself -->
-                  <p data-waitlist-position class="text-muted-foreground">{{ 'events.waitlist_position' | t: { position } }}</p>
+                  <!-- From the tournament day on, no promise of moving up any more: only the place -->
+                  <p data-waitlist-position class="text-muted-foreground">{{ (played() ? 'events.waitlist_place' : 'events.waitlist_position') | t: { position } }}</p>
                 }
                 @if (d.event.carts !== null) {
                   <!-- The own cart as a line under the status (like menu · table on the dinner page), no extra box -->

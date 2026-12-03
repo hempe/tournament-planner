@@ -44,6 +44,9 @@ class MemberDtoTest extends TestCase
                 'waitlist' => 3, 'available' => 2, 'isLocked' => false, 'userState' => RegistrationState::Waitlist,
                 'manuallyLocked' => false, 'carts' => null, 'cartsAvailable' => null, 'description' => 'desc',
                 'socialEventId' => null,
+            'startTime' => null,
+            'location' => null,
+            'handicapRelevant' => true,
             ],
             get_object_vars($dto)
         );

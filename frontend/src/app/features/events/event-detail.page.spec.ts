@@ -16,7 +16,7 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
   return {
     event: {
       id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 1,
-      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, ...eventOver,
+      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, ...eventOver,
     },
     description: 'Zeile 1\nZeile 2',
     priceMembers: 'CHF 50',
@@ -65,6 +65,7 @@ describe('EventDetailPage', () => {
       nav: { back: 'Zurück' },
       events: {
         waitlist_position: 'Platz :position · rückt nach',
+        waitlist_place: 'Platz :position',
         played: 'Das Turnier hat stattgefunden.', played_today: 'Das Turnier findet heute statt.', results_hint: 'Resultate im Turnierkalender.',
         startlist_hint: 'Die Startliste erscheint im Turnierkalender.', results_link: 'Zum Turnierkalender',
         handicap_short: 'HCP',
@@ -433,6 +434,18 @@ describe('EventDetailPage', () => {
     expect(el.querySelector('[data-unregister-locked]')).toBeNull();
     // results first: the details card moves after the registration card
     expect(el.querySelector('section[hlmCard]:not([data-registration])')?.className).toContain('order-1');
+  });
+
+  it('played and still registered / on the waitlist: the status stays (to look for oneself in the start list)', async () => {
+    api.get.mockResolvedValue(
+      detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 7 } }, { date: '2020-05-01', isLocked: true, userState: 'waitlist' }),
+    );
+    const { el } = await render();
+
+    expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du stehst auf der Warteliste');
+    // no "rückt nach" promise once it is played
+    expect(el.querySelector('[data-waitlist-position]')?.textContent?.trim()).toBe('Platz 7');
+    expect(el.querySelector('[data-results]')).not.toBeNull();
   });
 
   it('played today: "findet heute statt"', async () => {

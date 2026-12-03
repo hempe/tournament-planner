@@ -11,17 +11,31 @@ import { HlmSpinner } from '@ui/spinner';
 import { ApiClient } from '../../../core/api/api-client';
 import { EventSummaryDto, eventAdminApi } from '../../../core/api/generated';
 import { ConfirmService } from '../../../core/feedback/confirm.service';
-import { Features } from '../../../core/flavor/flavor';
+import { Features, FeatureSwitch } from '../../../core/flavor/flavor';
 import { Notify } from '../../../core/feedback/notify';
 import { formatDate, parseApiDate, toApiDate } from '../../../core/format/dates';
 import { I18n } from '../../../core/i18n/i18n';
 import { ChoicePipe } from '../../../core/i18n/choice.pipe';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Page, PageHeader } from '../../../shared/ui/page';
-import { ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
+import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES, ROW_CHECKBOX_CLASSES } from '../../../shared/forms/checkbox';
 
 type StatusKind = 'open' | 'almost' | 'full' | 'locked';
 type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
+
+type BulkField = 'description' | 'startTime' | 'location' | 'handicapRelevant';
+
+/** The details the admin list can change for several tournaments at once, with their label and feature switch. */
+const BULK_FIELDS: { key: BulkField; label: string; feature: FeatureSwitch }[] = [
+  { key: 'description', label: 'events.description', feature: 'description' },
+  { key: 'startTime', label: 'events.start_time', feature: 'eventFacts' },
+  { key: 'location', label: 'events.location', feature: 'eventFacts' },
+  { key: 'handicapRelevant', label: 'events.handicap_relevant', feature: 'eventFacts' },
+];
+
+function bulkValue(e: EventSummaryDto, field: BulkField): string | boolean {
+  return field === 'handicapRelevant' ? e.handicapRelevant : (e[field] ?? '').trim();
+}
 
 @Component({
   selector: 'app-event-list-page',
@@ -120,7 +134,7 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
             <span class="pt-[0.3em] text-sm font-medium sm:flex-1">{{ 'events.selected_count' | tc: selectedEvents().length }}</span>
             @if (!editingDescription()) {
               @if (selectable()) {
-                <button hlmBtn size="sm" type="button" (click)="startDescription()">{{ 'events.bulk_description' | t }}</button>
+                <button hlmBtn size="sm" type="button" data-bulk-edit (click)="startDescription()">{{ 'events.bulk_edit' | t }}</button>
               }
               <button hlmBtn variant="outline" size="sm" type="button" data-bulk-lock [disabled]="bulkBusy()" (click)="bulkLock()">
                 {{ (allSelectedLocked() ? 'events.bulk_unlock' : 'events.bulk_lock') | t }}
@@ -133,7 +147,21 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
           </div>
           @if (editingDescription()) {
             <section data-description-panel class="flex flex-col gap-3 rounded-lg border bg-background p-3 shadow-xs">
-              <h2 class="text-sm font-medium">{{ 'events.bulk_description_title' | tc: selectedEvents().length }}</h2>
+              <h2 class="text-sm font-medium">{{ 'events.bulk_edit_title' | tc: selectedEvents().length }}</h2>
+              @if (fields().length > 1) {
+                <!-- One detail at a time: fixing the start can't overwrite the course by accident -->
+                <fieldset data-bulk-fields class="flex flex-col gap-1">
+                  <legend class="mb-1 text-sm text-muted-foreground">{{ 'events.bulk_edit_what' | t }}</legend>
+                  <div class="flex flex-wrap gap-x-5">
+                    @for (f of fields(); track f.key) {
+                      <label [class]="checkboxLabelClasses">
+                        <input type="radio" name="bulk-field" [class]="checkboxClasses" [value]="f.key" [checked]="field() === f.key" (change)="chooseField(f.key)" />
+                        {{ f.label | t }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+              }
               <!-- The selection as chips; ✕ takes one tournament out (C4) -->
               <ul data-selected-chips class="flex flex-wrap gap-2">
                 @for (e of selectedEvents(); track e.id) {
@@ -154,7 +182,7 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
               </ul>
               @if (differing().length > 0) {
                 <div data-description-warning role="alert" class="rounded-md border border-destructive/40 bg-destructive/5 p-2 text-sm text-destructive">
-                  {{ 'events.bulk_description_differs' | t: { name: selectedEvents()[0].name } }}
+                  {{ 'events.bulk_edit_differs' | t: { name: selectedEvents()[0].name } }}
                   <ul class="mt-1 list-disc pl-5">
                     @for (e of differing(); track e.id) {
                       <li>{{ formatDate(e.date) }} · {{ e.name }}</li>
@@ -162,17 +190,46 @@ type FilterKey = 'all' | 'almost' | 'full' | 'waitlist' | 'locked';
                   </ul>
                 </div>
               }
-              <textarea
-                hlmInput
-                id="bulk-description"
-                rows="5"
-                class="h-auto"
-                [attr.aria-label]="'events.description' | t"
-                [value]="descriptionDraft()"
-                aria-describedby="description-hint"
-                (input)="descriptionDraft.set($any($event.target).value)"
-              ></textarea>
-              <p data-description-hint id="description-hint" class="text-sm text-muted-foreground">{{ 'events.description_hint' | t }}</p>
+              @switch (field()) {
+                @case ('description') {
+                  <textarea
+                    hlmInput
+                    id="bulk-description"
+                    rows="5"
+                    class="h-auto"
+                    [attr.aria-label]="'events.description' | t"
+                    [value]="descriptionDraft()"
+                    aria-describedby="description-hint"
+                    (input)="descriptionDraft.set($any($event.target).value)"
+                  ></textarea>
+                  <p data-description-hint id="description-hint" class="text-sm text-muted-foreground">{{ 'events.description_hint' | t }}</p>
+                }
+                @case ('handicapRelevant') {
+                  <div data-bulk-flag class="flex flex-col">
+                    <label [class]="checkboxLabelClasses">
+                      <input type="radio" name="bulk-flag" [class]="checkboxClasses" [checked]="flagDraft()" (change)="flagDraft.set(true)" />
+                      {{ 'events.handicap_relevant' | t }}
+                    </label>
+                    <label [class]="checkboxLabelClasses">
+                      <input type="radio" name="bulk-flag" [class]="checkboxClasses" [checked]="!flagDraft()" (change)="flagDraft.set(false)" />
+                      {{ 'events.handicap_not_relevant' | t }}
+                    </label>
+                  </div>
+                }
+                @default {
+                  <input
+                    hlmInput
+                    id="bulk-value"
+                    [attr.aria-label]="fieldLabel() | t"
+                    aria-describedby="bulk-value-hint"
+                    [value]="descriptionDraft()"
+                    (input)="descriptionDraft.set($any($event.target).value)"
+                  />
+                  <p id="bulk-value-hint" class="text-sm text-muted-foreground">
+                    {{ (field() === 'startTime' ? 'events.start_time_hint' : 'events.location_hint') | t }} · {{ 'events.bulk_edit_empty_hint' | t }}
+                  </p>
+                }
+              }
               <div class="flex flex-col gap-2 sm:flex-row-reverse">
                 <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="savingDescription()" (click)="saveDescription()">
                   {{ 'events.bulk_description_apply' | tc: selectedEvents().length }}
@@ -405,7 +462,7 @@ export class EventListPage {
    * Selection for the bulk description edit (only where the flavour has descriptions). Ids, so a reload
    * keeps the selection; `selectedEvents` follows the list order (date).
    */
-  protected readonly selectable = computed(() => this.features.has('description'));
+  protected readonly selectable = computed(() => this.features.has('description') || this.features.has('eventFacts'));
   private readonly selectedIds = signal<ReadonlySet<number>>(new Set());
   protected readonly selectedEvents = computed(() => this.sorted().filter((e) => this.selectedIds().has(e.id)));
 
@@ -448,40 +505,66 @@ export class EventListPage {
     this.editingDescription.set(false);
   }
 
-  /** Bulk description: starts with the first selected tournament's text, which then replaces all of them. */
+  /**
+   * Bulk "Ändern": one detail of the selected tournaments at once (description; with eventFacts also start, course,
+   * "Vorgabewirksam"). Starts with the first selected tournament's value, which then replaces all of them.
+   */
   protected readonly editingDescription = signal(false);
+  protected readonly field = signal<BulkField>('description');
+  /** Text value (description, start, course). */
   protected readonly descriptionDraft = signal('');
+  /** Yes/no value ("Vorgabewirksam"). */
+  protected readonly flagDraft = signal(true);
   protected readonly savingDescription = signal(false);
-  /** Selected tournaments whose current description differs from the first one's (their own text would be lost). */
+  protected readonly checkboxClasses = CHECKBOX_CLASSES;
+  protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
+  protected readonly fields = computed(() =>
+    BULK_FIELDS.filter((f) => this.features.has(f.feature)),
+  );
+  protected readonly fieldLabel = computed(() => BULK_FIELDS.find((f) => f.key === this.field())!.label);
+  /** Selected tournaments whose current value differs from the first one's (their own value would be lost). */
   protected readonly differing = computed(() => {
     const [first, ...rest] = this.selectedEvents();
-    const text = (e: EventSummaryDto) => (e.description ?? '').trim();
-    return first ? rest.filter((e) => text(e) !== text(first)) : [];
+    const field = this.field();
+    return first ? rest.filter((e) => bulkValue(e, field) !== bulkValue(first, field)) : [];
   });
 
   protected startDescription(): void {
-    this.descriptionDraft.set(this.selectedEvents()[0]?.description ?? '');
+    this.chooseField(this.fields()[0]?.key ?? 'description');
     this.editingDescription.set(true);
+  }
+
+  protected chooseField(field: BulkField): void {
+    this.field.set(field);
+    const first = this.selectedEvents()[0];
+    if (field === 'handicapRelevant') {
+      this.flagDraft.set(first?.handicapRelevant ?? true);
+    } else {
+      this.descriptionDraft.set(first ? String(bulkValue(first, field)) : '');
+    }
   }
 
   protected async saveDescription(): Promise<void> {
     const selected = this.selectedEvents();
     const differing = this.differing();
-    let message = this.i18n.choice('events.bulk_description_confirm', selected.length);
+    const field = this.field();
+    let message = this.i18n.choice('events.bulk_edit_confirm', selected.length).replace(':field', this.i18n.t(this.fieldLabel()));
     if (differing.length > 0) {
-      message += ' ' + this.i18n.t('events.bulk_description_confirm_differs', { names: differing.map((e) => e.name).join(', ') });
+      message += ' ' + this.i18n.t('events.bulk_edit_confirm_differs', { names: differing.map((e) => e.name).join(', ') });
     }
     if (!(await this.confirm.ask(message, { danger: differing.length > 0 }))) {
       return;
     }
     this.savingDescription.set(true);
     try {
-      const list = await eventAdminApi(this.api).setDescriptions({
+      const list = await eventAdminApi(this.api).setDetails({
         eventIds: selected.map((e) => e.id),
-        description: this.descriptionDraft().trim() || null,
+        field,
+        value: field === 'handicapRelevant' ? null : this.descriptionDraft().trim() || null,
+        flag: field === 'handicapRelevant' ? this.flagDraft() : null,
       });
       this.events.set(list);
-      this.notify.success('events.bulk_description_success');
+      this.notify.success('events.bulk_edit_success');
       this.clearSelection();
     } finally {
       this.savingDescription.set(false);
