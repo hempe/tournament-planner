@@ -6,6 +6,8 @@ export interface Toaster {
   success(message: string): unknown;
   error(message: string): unknown;
   info(message: string): unknown;
+  /** Amber: something the member must not overlook (e.g. "only on the waitlist, not registered"). */
+  warning(message: string): unknown;
   /** Stays until dismissed; the action button runs `action.onClick`. */
   persistent(message: string, action: ToastAction): unknown;
 }
@@ -20,6 +22,7 @@ export const TOASTER = new InjectionToken<Toaster>('TOASTER', {
     success: (message) => toast.success(message),
     error: (message) => toast.error(message),
     info: (message) => toast.info(message),
+    warning: (message) => toast.warning(message),
     persistent: (message, action) =>
       toast(message, { duration: Infinity, action: { label: action.label, onClick: () => void action.onClick() } }),
   }),
@@ -46,6 +49,10 @@ export class Notify {
 
   info(key: string, params?: Params): void {
     this.toaster.info(this.i18n.t(key, params));
+  }
+
+  warning(key: string, params?: Params): void {
+    this.toaster.warning(this.i18n.t(key, params));
   }
 
   /** Toast that stays until dismissed, with a translated action button. */

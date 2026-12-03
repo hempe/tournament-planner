@@ -30,6 +30,17 @@ describe('Notify', () => {
     expect(toaster.persistent).toHaveBeenCalledWith('Neue Version', { label: 'Neu laden', onClick: onAction });
   });
 
+  it('warning() shows an amber toast with the translated text (waitlist: "noch nicht angemeldet")', () => {
+    const toaster = { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), persistent: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: TOASTER, useValue: toaster }] });
+    TestBed.inject(I18n).use('de', { events: { waitlist_success: 'Warteliste (Platz :position)' } });
+
+    TestBed.inject(Notify).warning('events.waitlist_success', { position: 3 });
+
+    expect(toaster.warning).toHaveBeenCalledWith('Warteliste (Platz 3)');
+    expect(toaster.success).not.toHaveBeenCalled();
+  });
+
   it('successCount() picks the plural form', () => {
     const toaster = { success: vi.fn(), error: vi.fn(), info: vi.fn(), persistent: vi.fn() };
     TestBed.configureTestingModule({ providers: [{ provide: TOASTER, useValue: toaster }] });

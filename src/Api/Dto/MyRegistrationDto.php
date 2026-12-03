@@ -12,11 +12,14 @@ final readonly class MyRegistrationDto
         public RegistrationState $state,
         public string $comment,
         public bool $cart,
+        /** On the waitlist: 1 = moves up next (promotion order); null when registered. */
+        public ?int $waitlistPosition = null,
     ) {
     }
 
-    public static function fromRegistration(EventRegistration $r): self
+    public static function fromRegistration(EventRegistration $r, ?int $waitlistPosition = null): self
     {
-        return new self(RegistrationState::fromDb($r->state), $r->comment, $r->cart);
+        $state = RegistrationState::fromDb($r->state);
+        return new self($state, $r->comment, $r->cart, $state === RegistrationState::Waitlist ? $waitlistPosition : null);
     }
 }

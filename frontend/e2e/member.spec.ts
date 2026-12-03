@@ -146,10 +146,16 @@ test('a member registers with the last cart, gives it back and takes it again', 
 test('registering for a full tournament puts the member on the waitlist', async ({ page }) => {
   await page.goto('/events/2');
   await page.getByRole('button', { name: 'Warteliste', exact: true }).click();
-  await expect(page.getByRole('alertdialog')).toContainText('Dieser Anlass ist ausgebucht');
-  await confirmDialog(page);
-  await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
+  // Its own dialog: "Turnier ist voll", not registered yet, amber button instead of the green "Bestätigen"
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Turnier ist voll');
+  await expect(dialog).toContainText('noch nicht angemeldet');
+  await expect(dialog.getByRole('button', { name: 'Bestätigen' })).toHaveCount(0);
+  await confirmDialog(page, 'Auf die Warteliste');
+  await expect(toast(page, 'Du stehst auf der Warteliste (Platz 1)')).toBeVisible();
+  await expect(toast(page, 'Erfolgreich angemeldet')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Du stehst auf der Warteliste' })).toBeVisible();
+  await expect(page.locator('[data-waitlist-position]')).toContainText('Platz 1');
 });
 
 test('quick registration from the calendar card', async ({ page }) => {

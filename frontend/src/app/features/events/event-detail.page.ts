@@ -110,7 +110,14 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
         <section hlmCard data-registration [class.relative]="registered()" [class.-mt-14]="registered()">
           @if (registered()) {
             <!-- The own state as the card heading (B2), not a small pill under the title -->
-            <div hlmCardHeader><app-registration-status [state]="d.event.userState === 'waitlist' ? 'waitlist' : 'registered'" /></div>
+            <div hlmCardHeader>
+              <app-registration-status [state]="d.event.userState === 'waitlist' ? 'waitlist' : 'registered'">
+                @if (d.myRegistration?.waitlistPosition; as position) {
+                  <!-- Waitlist: the own place and that moving up happens by itself -->
+                  <p data-waitlist-position class="text-muted-foreground">{{ 'events.waitlist_position' | t: { position } }}</p>
+                }
+              </app-registration-status>
+            </div>
           }
           <div hlmCardContent class="flex flex-col gap-3">
             @if (d.event.isLocked) {
@@ -336,7 +343,7 @@ export class EventDetailPage {
   protected register(d: EventDetailDto): Promise<void> {
     const cart = this.wantCart() && d.event.carts !== null && d.event.cartsAvailable !== 0;
     return this.run(() =>
-      this.flow.register(d.event.id, this.comment(), { available: d.event.available, isLocked: d.event.isLocked }, cart),
+      this.flow.register(d.event.id, this.comment(), { available: d.event.available, isLocked: d.event.isLocked, capacity: d.event.capacity }, cart),
     );
   }
 

@@ -4,6 +4,8 @@ export interface ConfirmAction {
   value: string;
   label: string;
   danger?: boolean;
+  /** Amber instead of green: an outcome the member must not mistake for the usual "yes" (waitlist). */
+  warning?: boolean;
 }
 
 export interface ConfirmRequest {
@@ -13,6 +15,8 @@ export interface ConfirmRequest {
   actions: ConfirmAction[];
   /** Already translated. Defaults to "actions.cancel". */
   cancelLabel?: string;
+  /** Big icon above the title: the hourglass for "you only get on the waitlist". */
+  icon?: 'waitlist';
 }
 
 /**

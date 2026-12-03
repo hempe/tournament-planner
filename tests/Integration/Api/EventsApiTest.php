@@ -74,7 +74,7 @@ class EventsApiTest extends IntegrationTestCase
 
         $this->assertSame(200, $response->statusCode);
         $data = $response->json();
-        $this->assertSame(['state' => 'registered', 'comment' => 'Mit Trolley', 'cart' => false], $data['myRegistration']);
+        $this->assertSame(['state' => 'registered', 'comment' => 'Mit Trolley', 'cart' => false, 'waitlistPosition' => null], $data['myRegistration']);
         $this->assertSame(1, $data['event']['joined']);
         $this->assertSame('registered', $data['event']['userState']);
     }
@@ -91,6 +91,32 @@ class EventsApiTest extends IntegrationTestCase
 
         $this->assertSame('waitlist', $data['myRegistration']['state']);
         $this->assertSame(1, $data['event']['waitlist']);
+        $this->assertSame(1, $data['myRegistration']['waitlistPosition']);
+    }
+
+    public function testWaitlistPositionFollowsThePromotionOrderAndIsNullWhenRegistered(): void
+    {
+        $janeId = $this->member();
+        $bobId = $this->member('bob', 'Bob', 'Builder');
+        $annId = $this->member('ann', 'Ann', 'Able');
+        $eventId = DB::$events->add('Cup', '2099-06-01', 1);
+        DB::$events->register($eventId, $bobId, '');
+        DB::$events->register($eventId, $annId, '');  // waitlist place 1
+        DB::$events->register($eventId, $janeId, ''); // waitlist place 2
+        DB::$events->setRegistrationTimestamp($eventId, $annId, '2099-01-01 10:00:00');
+        DB::$events->setRegistrationTimestamp($eventId, $janeId, '2099-01-01 11:00:00');
+
+        $this->apiLoginAs('jane', 'Pass123!');
+        $this->assertSame(2, $this->json('GET', "/api/events/{$eventId}")->json()['myRegistration']['waitlistPosition']);
+
+        // Bob gives his place up: Ann moves up, Jane is next
+        DB::$events->unregister($eventId, $bobId);
+        $this->assertSame(1, $this->json('GET', "/api/events/{$eventId}")->json()['myRegistration']['waitlistPosition']);
+
+        $this->apiLoginAs('ann', 'Pass123!');
+        $mine = $this->json('GET', "/api/events/{$eventId}")->json()['myRegistration'];
+        $this->assertSame('registered', $mine['state']);
+        $this->assertNull($mine['waitlistPosition']);
     }
 
     public function testRegisterOnLockedEventIs409(): void

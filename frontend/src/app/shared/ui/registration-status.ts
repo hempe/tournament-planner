@@ -32,10 +32,11 @@ export class RegistrationStatus {
   readonly tone = input<'primary' | 'social'>('primary');
 
   /** Registered: solid club colour with a white icon (concept; like the solid icons of the info rows). The calendar
-   *  keeps its pale "done" colour – this is the detail page only. Waitlist stays light (not registered yet). */
+   *  keeps its pale "done" colour – this is the detail page only. Waitlist: solid amber with the hourglass, so it is
+   *  never taken for "registered" (members don't read, they look at the colour). */
   protected readonly circleClasses = computed(() => {
     if (this.state() === 'waitlist') {
-      return 'bg-secondary text-foreground';
+      return 'bg-amber-700 text-white';
     }
     return this.tone() === 'social' ? 'bg-[var(--social)] text-white' : 'bg-primary text-primary-foreground';
   });

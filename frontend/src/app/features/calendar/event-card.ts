@@ -169,7 +169,7 @@ export class EventCard {
     const e = this.event();
     this.busy.set(true);
     try {
-      if (await this.flow.register(e.id, '', { available: e.available, isLocked: e.isLocked })) {
+      if (await this.flow.register(e.id, '', { available: e.available, isLocked: e.isLocked, capacity: e.capacity })) {
         this.registered.emit();
       }
     } finally {

@@ -104,7 +104,7 @@ Members act only on their own registration (`/registrations/me`).
 
 | Method | Path | Access | Body | Returns | Errors |
 |---|---|---|---|---|---|
-| GET | `/{id}` | user | – | `EventDetailDto` | 404 `events.not_found`; the waitlist comes in promotion order (who moves up next), registered members alphabetically; `comment` on participants and guests only for admins and the "Kommentare lesen" role (`users.comment_reader`), else null; `event.carts` / `event.cartsAvailable` (null when the tournament offers no carts), `myRegistration.cart` |
+| GET | `/{id}` | user | – | `EventDetailDto` | 404 `events.not_found`; the waitlist comes in promotion order (who moves up next), registered members alphabetically; `comment` on participants and guests only for admins and the "Kommentare lesen" role (`users.comment_reader`), else null; `event.carts` / `event.cartsAvailable` (null when the tournament offers no carts), `myRegistration.cart`, `myRegistration.waitlistPosition` (own place on the waitlist, 1 = moves up next; null when registered) |
 | POST | `/{id}/registrations` | user | `RegisterRequest` | `EventDetailDto` | 404, 409 `events.locked_message`; `cart: true` takes a cart if one is left (waitlist too), else the member is registered without one (`myRegistration.cart` false) |
 | PATCH | `/{id}/registrations/me` | user | `CommentRequest` | `EventDetailDto` | 404, 404 `auth.not_registered`, 409 `events.locked_message` |
 | PUT | `/{id}/registrations/me/cart` | user | `CartRequest` | `EventDetailDto` | take (`cart: true`) or give back a cart while open; 404, 404 `auth.not_registered`; 409 `events.locked_message`, `events.no_carts` (none offered), `events.no_cart_left` |

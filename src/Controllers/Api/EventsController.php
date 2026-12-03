@@ -15,6 +15,7 @@ use TP\Api\Dto\MyRegistrationDto;
 use TP\Api\Dto\ParticipantDto;
 use TP\Api\Dto\PublicEventDto;
 use TP\Api\Dto\RegisterRequest;
+use TP\Api\Dto\RegistrationState;
 use TP\Api\Dto\SocialEventSummaryDto;
 use TP\Core\Attributes\Body;
 use TP\Core\Attributes\Delete;
@@ -240,10 +241,15 @@ final class EventsController
         }
 
         $registrations = DB::$events->registrations($eventId);
+        // registrations() lists the waitlist in promotion order, so the own place is a running count
         $mine = null;
+        $waitlistPlace = 0;
         foreach ($registrations as $registration) {
+            if (RegistrationState::fromDb($registration->state) === RegistrationState::Waitlist) {
+                $waitlistPlace++;
+            }
             if ($registration->userId === $userId) {
-                $mine = MyRegistrationDto::fromRegistration($registration);
+                $mine = MyRegistrationDto::fromRegistration($registration, $waitlistPlace);
                 break;
             }
         }

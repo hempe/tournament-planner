@@ -19,7 +19,7 @@ describe('RegistrationStatus with the real texts', () => {
     expect((await render('waitlist')).querySelector('h2')?.textContent?.trim()).toBe('Du stehst auf der Warteliste');
   });
 
-  it('registered: solid circle in the club colour (dinner: blue) with the white filled icon; waitlist stays light', async () => {
+  it('registered: solid circle in the club colour (dinner: blue); waitlist: solid amber (never taken for registered)', async () => {
     const circle = async (state: 'registered' | 'waitlist', tone: 'primary' | 'social' = 'primary') =>
       (await render(state, tone)).querySelector('[data-status] > span')!;
 
@@ -27,6 +27,6 @@ describe('RegistrationStatus with the real texts', () => {
     expect(green.className).toContain('bg-primary');
     expect(green.className).toContain('text-primary-foreground');
     expect((await circle('registered', 'social')).className).toContain('bg-[var(--social)]');
-    expect((await circle('waitlist')).className).toContain('bg-secondary');
+    expect((await circle('waitlist')).className).toContain('bg-amber-700');
   });
 });

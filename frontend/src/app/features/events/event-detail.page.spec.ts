@@ -58,6 +58,7 @@ describe('EventDetailPage', () => {
       actions: { understood: 'Verstanden' },
       nav: { back: 'Zurück' },
       events: {
+        waitlist_position: 'Platz :position · rückt nach',
         handicap_short: 'HCP',
         registered: 'Angemeldet', on_waitlist: 'Auf Warteliste', waitlist: 'Warteliste', register: 'Anmelden',
         unregister: 'Turnier abmelden', save: 'Speichern', save_comment: 'Kommentar speichern', edit: 'Bearbeiten', comment: 'Kommentar',
@@ -155,7 +156,7 @@ describe('EventDetailPage', () => {
       button('Anmelden')!.click();
       await fixture.whenStable();
 
-      expect(flow.register).toHaveBeenCalledWith(3, '', { available: 8, isLocked: false }, true);
+      expect(flow.register).toHaveBeenCalledWith(3, '', { available: 8, isLocked: false, capacity: 10 }, true);
     });
 
     it('shows the free carts also when the tournament has no description, prices or deadline', async () => {
@@ -183,10 +184,10 @@ describe('EventDetailPage', () => {
 
     it('registered: takes and gives back a cart while open', async () => {
       api.get.mockResolvedValue(
-        detail({ myRegistration: { state: 'registered', comment: '', cart: false } }, { userState: 'registered', carts: 2, cartsAvailable: 1 }),
+        detail({ myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null } }, { userState: 'registered', carts: 2, cartsAvailable: 1 }),
       );
       api.put.mockResolvedValue(
-        detail({ myRegistration: { state: 'registered', comment: '', cart: true } }, { userState: 'registered', carts: 2, cartsAvailable: 0 }),
+        detail({ myRegistration: { state: 'registered', comment: '', cart: true, waitlistPosition: null } }, { userState: 'registered', carts: 2, cartsAvailable: 0 }),
       );
       const { fixture, el, button } = await render();
 
@@ -200,7 +201,7 @@ describe('EventDetailPage', () => {
       expect(button('Cart zurückgeben')!.disabled).toBe(false);
 
       api.put.mockResolvedValue(
-        detail({ myRegistration: { state: 'registered', comment: '', cart: false } }, { userState: 'registered', carts: 2, cartsAvailable: 1 }),
+        detail({ myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null } }, { userState: 'registered', carts: 2, cartsAvailable: 1 }),
       );
       button('Cart zurückgeben')!.click();
       await fixture.whenStable();
@@ -222,7 +223,7 @@ describe('EventDetailPage', () => {
     });
 
     it('registered without a cart: none left → greyed out, a tap explains; nothing when locked', async () => {
-      const mine = { myRegistration: { state: 'registered' as const, comment: '', cart: false } };
+      const mine = { myRegistration: { state: 'registered' as const, comment: '', cart: false, waitlistPosition: null } };
       api.get.mockResolvedValue(detail(mine, { userState: 'registered', carts: 2, cartsAvailable: 0 }));
       const inform = vi.spyOn(TestBed.inject(ConfirmService), 'inform').mockResolvedValue();
       const first = await render();
@@ -295,7 +296,7 @@ describe('EventDetailPage', () => {
     button('Anmelden')!.click();
     await fixture.whenStable();
 
-    expect(flow.register).toHaveBeenCalledWith(3, 'Bin dabei', { available: 8, isLocked: false }, false);
+    expect(flow.register).toHaveBeenCalledWith(3, 'Bin dabei', { available: 8, isLocked: false, capacity: 10 }, false);
     expect(button('Turnier abmelden')).toBeUndefined();
     expect(el.querySelector('[data-registration] h2')).toBeNull();
   });
@@ -319,7 +320,7 @@ describe('EventDetailPage', () => {
   it('registered: save and unregister; unregister passes the social event; the page shows the returned detail', async () => {
     const social = { id: 9, tournamentId: 3, name: 'Dinner', date: '2099-06-01', isLocked: false, totalCapacity: null, registered: 0, available: null, userRegistered: true };
     api.get.mockResolvedValue(
-      detail({ myRegistration: { state: 'registered', comment: 'alt', cart: false }, socialEvent: social }, { userState: 'registered' }),
+      detail({ myRegistration: { state: 'registered', comment: 'alt', cart: false, waitlistPosition: null }, socialEvent: social }, { userState: 'registered' }),
     );
     const { fixture, el, button } = await render();
 
@@ -344,7 +345,7 @@ describe('EventDetailPage', () => {
   });
 
   it('registered: changing the comment enables save and calls updateComment', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'alt', cart: false } }, { userState: 'registered' }));
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'alt', cart: false, waitlistPosition: null } }, { userState: 'registered' }));
     const { fixture, el, button } = await render();
     const input = el.querySelector<HTMLInputElement>('input')!;
     input.value = 'neu';
@@ -366,7 +367,7 @@ describe('EventDetailPage', () => {
   });
 
   it('locked and registered: a clear notice, the comment as text – no comment field', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'x', cart: false } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'x', cart: false, waitlistPosition: null } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
     const { el, button } = await render();
 
     expect(el.querySelector('[data-locked]')?.textContent).toContain('Anmeldung geschlossen');
@@ -378,7 +379,7 @@ describe('EventDetailPage', () => {
   });
 
   it('locked and registered: "Turnier abmelden" is greyed out, and a tap says you are still registered', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: '', cart: false } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null } }, { isLocked: true, manuallyLocked: false, userState: 'registered' }));
     const inform = vi.spyOn(TestBed.inject(ConfirmService), 'inform').mockResolvedValue();
     const { fixture, button } = await render();
 
@@ -426,10 +427,12 @@ describe('EventDetailPage', () => {
   });
 
   it('waitlist: the card says so; registered members see their card before the details', async () => {
-    api.get.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false } }, { userState: 'waitlist' }));
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3 } }, { userState: 'waitlist' }));
     let { el } = await render();
     expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du stehst auf der Warteliste');
     expect(el.querySelector('[data-registration] [data-status]')?.getAttribute('data-state')).toBe('waitlist');
+    // the own place and that moving up happens by itself
+    expect(el.querySelector('[data-waitlist-position]')?.textContent?.trim()).toBe('Platz 3 · rückt nach');
     expect(el.querySelector('section[hlmCard]:not([data-registration])')?.className).toContain('order-1');
 
     api.get.mockResolvedValue(detail());

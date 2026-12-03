@@ -23,14 +23,19 @@ export class RegistrationFlow {
   async register(
     eventId: number,
     comment: string,
-    event?: { available: number; isLocked: boolean },
+    event?: { available: number; isLocked: boolean; capacity?: number },
     cart = false,
   ): Promise<EventDetailDto | null> {
     const full = event !== undefined && event.available <= 0;
-    if (!(await this.confirm.ask(this.i18n.t(full ? 'events.join_waitlist' : 'events.register_confirm')))) {
+    if (!(await (full ? this.confirmWaitlist(event.capacity) : this.confirm.ask(this.i18n.t('events.register_confirm'))))) {
       return null;
     }
     const detail = await eventsApi(this.api).register(eventId, { comment, cart });
+    if (detail.myRegistration?.state === 'waitlist') {
+      // Not "Erfolgreich angemeldet": on the waitlist the member is not registered, and gets no dinner offer yet
+      this.notify.warning('events.waitlist_success', { position: detail.myRegistration.waitlistPosition ?? '?' });
+      return detail;
+    }
     if (cart && !detail.myRegistration?.cart) {
       this.notify.info('events.registered_without_cart');
     } else {
@@ -38,6 +43,17 @@ export class RegistrationFlow {
     }
     await this.offerDinner(detail);
     return detail;
+  }
+
+  /** Full tournament: its own dialog (hourglass, amber button "Auf die Warteliste"), not the green "Bestätigen". */
+  private async confirmWaitlist(capacity: number | undefined): Promise<boolean> {
+    const answer = await this.confirm.choose({
+      icon: 'waitlist',
+      title: this.i18n.t('events.waitlist_title'),
+      message: this.i18n.t(capacity ? 'events.waitlist_message' : 'events.waitlist_message_plain', { capacity: capacity ?? 0 }),
+      actions: [{ value: 'join', label: this.i18n.t('events.waitlist_join'), warning: true }],
+    });
+    return answer === 'join';
   }
 
   async unregister(eventId: number, social: SocialEventSummaryDto | null): Promise<EventDetailDto | null> {

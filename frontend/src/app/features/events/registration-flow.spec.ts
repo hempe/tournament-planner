@@ -21,7 +21,7 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
       available: 5, isLocked: false, manuallyLocked: false, userState: 'registered', carts: null, cartsAvailable: null, description: null, socialEventId: null, ...eventOver,
     },
     description: null, priceMembers: null, priceGuests: null, registrationClose: null,
-    myRegistration: { state: 'registered', comment: '', cart: false }, participants: [], guests: [], socialEvent: null,
+    myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null }, participants: [], guests: [], socialEvent: null,
     ...over,
   };
 }
@@ -29,14 +29,14 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
 describe('RegistrationFlow', () => {
   let api: { get: ReturnType<typeof vi.fn>; post: ReturnType<typeof vi.fn>; patch: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
   let confirm: { ask: ReturnType<typeof vi.fn>; choose: ReturnType<typeof vi.fn> };
-  let notify: { success: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
+  let notify: { success: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn>; warning: ReturnType<typeof vi.fn> };
   let navigate: ReturnType<typeof vi.fn>;
   let flow: RegistrationFlow;
 
   beforeEach(() => {
     api = { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
     confirm = { ask: vi.fn().mockResolvedValue(true), choose: vi.fn().mockResolvedValue(null) };
-    notify = { success: vi.fn(), info: vi.fn() };
+    notify = { success: vi.fn(), info: vi.fn(), warning: vi.fn() };
     navigate = vi.fn().mockResolvedValue(true);
     TestBed.configureTestingModule({
       providers: [
@@ -48,7 +48,10 @@ describe('RegistrationFlow', () => {
     });
     TestBed.inject(I18n).use('de', {
       events: {
-        join_waitlist: 'WAITLIST?',
+        waitlist_title: 'Turnier ist voll',
+        waitlist_message: 'Alle :capacity Plätze sind vergeben.',
+        waitlist_message_plain: 'Alle Plätze sind vergeben.',
+        waitlist_join: 'Auf die Warteliste',
         register_confirm: 'REGISTER?',
         unregister_confirm: 'UNREGISTER?',
         comment_update_confirm: 'COMMENT?',
@@ -65,14 +68,59 @@ describe('RegistrationFlow', () => {
   });
 
   describe('register', () => {
-    it('asks the waitlist question for full events and the normal one otherwise', async () => {
+    it('full: its own waitlist dialog (hourglass, amber "Auf die Warteliste"), not the green "Bestätigen"', async () => {
+      confirm.choose.mockResolvedValue('join');
+      api.post.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3 } }));
+
+      await flow.register(3, 'hi', { available: 0, isLocked: false, capacity: 80 });
+
+      expect(confirm.ask).not.toHaveBeenCalled();
+      expect(confirm.choose).toHaveBeenCalledWith({
+        icon: 'waitlist',
+        title: 'Turnier ist voll',
+        message: 'Alle 80 Plätze sind vergeben.',
+        actions: [{ value: 'join', label: 'Auf die Warteliste', warning: true }],
+      });
+      expect(api.post).toHaveBeenCalled();
+    });
+
+    it('not full: the normal question', async () => {
       api.post.mockResolvedValue(detail());
 
-      await flow.register(3, 'hi', { available: 0, isLocked: false });
-      expect(confirm.ask).toHaveBeenLastCalledWith('WAITLIST?');
+      await flow.register(3, 'hi', { available: 2, isLocked: false, capacity: 80 });
 
-      await flow.register(3, 'hi', { available: 2, isLocked: false });
       expect(confirm.ask).toHaveBeenLastCalledWith('REGISTER?');
+    });
+
+    it('cancelling the waitlist dialog sends nothing', async () => {
+      confirm.choose.mockResolvedValue(null);
+
+      await expect(flow.register(3, 'hi', { available: 0, isLocked: false })).resolves.toBeNull();
+
+      expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it('on the waitlist: an amber note with the place instead of "Erfolgreich angemeldet", and no dinner offer', async () => {
+      confirm.choose.mockResolvedValue('join');
+      api.post.mockResolvedValue(
+        detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3 }, socialEvent: social() }),
+      );
+
+      await flow.register(3, 'hi', { available: 0, isLocked: false, capacity: 80 });
+
+      expect(notify.warning).toHaveBeenCalledWith('events.waitlist_success', { position: 3 });
+      expect(notify.success).not.toHaveBeenCalled();
+      // choose() was the waitlist dialog only, no dinner prompt after it
+      expect(confirm.choose).toHaveBeenCalledTimes(1);
+    });
+
+    it('a server-side waitlist (place taken meanwhile) also gets the amber note', async () => {
+      api.post.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 1 } }));
+
+      await flow.register(3, 'hi', { available: 1, isLocked: false, capacity: 80 });
+
+      expect(notify.warning).toHaveBeenCalledWith('events.waitlist_success', { position: 1 });
+      expect(notify.success).not.toHaveBeenCalled();
     });
 
     it('does nothing when the confirmation is cancelled', async () => {
@@ -93,7 +141,7 @@ describe('RegistrationFlow', () => {
       expect(notify.success).not.toHaveBeenCalled();
 
       const withCart = detail();
-      withCart.myRegistration = { state: 'registered', comment: '', cart: true };
+      withCart.myRegistration = { state: 'registered', comment: '', cart: true, waitlistPosition: null };
       api.post.mockResolvedValue(withCart);
       await flow.register(3, '', undefined, true);
       expect(notify.success).toHaveBeenCalledWith('events.registration_success');

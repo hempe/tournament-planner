@@ -61,6 +61,38 @@ describe('ConfirmDialog', () => {
     await expect(choice).resolves.toBe('both');
   });
 
+  it('waitlist variant: hourglass above the title and an amber (not green) action button', async () => {
+    const fixture = TestBed.createComponent(ConfirmDialog);
+    const confirm = TestBed.inject(ConfirmService);
+    await fixture.whenStable();
+
+    const answer = confirm.choose({
+      icon: 'waitlist',
+      title: 'Turnier ist voll',
+      message: 'Du kommst auf die Warteliste.',
+      actions: [{ value: 'join', label: 'Auf die Warteliste', warning: true }],
+    });
+    await fixture.whenStable();
+
+    expect(document.querySelector('[data-dialog-icon="waitlist"]')).not.toBeNull();
+    expect(button('Auf die Warteliste').className).toContain('bg-amber-700');
+    button('Auf die Warteliste').click();
+    await expect(answer).resolves.toBe('join');
+  });
+
+  it('normal questions have no icon and the usual button', async () => {
+    const fixture = TestBed.createComponent(ConfirmDialog);
+    const confirm = TestBed.inject(ConfirmService);
+    await fixture.whenStable();
+
+    void confirm.ask('Sicher?');
+    await fixture.whenStable();
+
+    expect(document.querySelector('[data-dialog-icon]')).toBeNull();
+    expect(button('Bestätigen').className).not.toContain('bg-amber-700');
+    button('Abbrechen').click();
+  });
+
   it('uses a custom cancel label', async () => {
     const fixture = TestBed.createComponent(ConfirmDialog);
     const confirm = TestBed.inject(ConfirmService);

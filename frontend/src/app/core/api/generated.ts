@@ -214,6 +214,7 @@ export interface MyRegistrationDto {
   state: RegistrationState;
   comment: string;
   cart: boolean;
+  waitlistPosition: number | null;
 }
 
 export interface ParticipantDto {

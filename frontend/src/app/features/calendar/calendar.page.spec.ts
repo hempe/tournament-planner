@@ -217,7 +217,7 @@ describe('CalendarPage', () => {
     card('Offen').querySelector<HTMLButtonElement>('button')!.click();
     await fixture.whenStable();
 
-    expect(flow.register).toHaveBeenCalledWith(3, '', { available: 5, isLocked: false });
+    expect(flow.register).toHaveBeenCalledWith(3, '', { available: 5, isLocked: false, capacity: 10 });
     expect(monthCalls()).toBe(calls + 1);
     // registered / locked tournaments offer no quick register
     expect(card('Registriert').querySelector('button')).toBeNull();

@@ -9,7 +9,7 @@ const MEMBER_BY_NAME = { username: 'Muster Max', password: USERS.member.password
 async function joinWaitlist(page: Page): Promise<void> {
   await page.goto('/events/1');
   await page.getByRole('button', { name: 'Warteliste', exact: true }).click();
-  await confirmDialog(page);
+  await confirmDialog(page, 'Auf die Warteliste');
   await expect(page.getByRole('heading', { name: 'Du stehst auf der Warteliste' })).toBeVisible();
 }
 

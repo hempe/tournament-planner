@@ -1,15 +1,24 @@
 import { Component, computed, inject } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorHourglassFill } from '@ng-icons/phosphor-icons/fill';
 import { HlmAlertDialogImports } from '@ui/alert-dialog';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { ConfirmService } from './confirm.service';
 
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [HlmAlertDialogImports, TranslatePipe],
+  imports: [HlmAlertDialogImports, NgIcon, TranslatePipe],
+  providers: [provideIcons({ phosphorHourglassFill })],
   template: `
     <hlm-alert-dialog [state]="state()" (closed)="confirm.answer(null)">
       <hlm-alert-dialog-content *hlmAlertDialogPortal>
         <hlm-alert-dialog-header>
+          @if (confirm.pending()?.icon === 'waitlist') {
+            <!-- Waitlist: the amber hourglass, so nobody takes it for a normal registration -->
+            <span data-dialog-icon="waitlist" class="mx-auto mb-1 flex size-14 items-center justify-center rounded-full bg-amber-700 text-white sm:mx-0">
+              <ng-icon name="phosphorHourglassFill" size="30" aria-hidden="true" />
+            </span>
+          }
           <h2 hlmAlertDialogTitle>{{ confirm.pending()?.title || ('calendar.confirmation' | t) }}</h2>
           <p hlmAlertDialogDescription>{{ confirm.pending()?.message }}</p>
         </hlm-alert-dialog-header>
@@ -19,6 +28,7 @@ import { ConfirmService } from './confirm.service';
             <button
               hlmAlertDialogAction
               [variant]="action.danger ? 'destructive' : 'default'"
+              [class]="action.warning ? warningClasses : ''"
               (click)="confirm.answer(action.value)"
             >
               {{ action.label || ('actions.confirm' | t) }}
@@ -31,5 +41,7 @@ import { ConfirmService } from './confirm.service';
 })
 export class ConfirmDialog {
   protected readonly confirm = inject(ConfirmService);
+  /** Amber 700 with white text (5:1). */
+  protected readonly warningClasses = 'bg-amber-700 text-white hover:bg-amber-800 focus-visible:ring-amber-700/40';
   protected readonly state = computed(() => (this.confirm.pending() ? 'open' : 'closed'));
 }
