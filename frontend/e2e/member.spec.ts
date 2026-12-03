@@ -15,8 +15,17 @@ test('register with a comment from the detail page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Du bist angemeldet' })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByLabel('Kommentar')).toHaveValue('Bringe einen Gast mit');
+  // registered: the comment as text with "Kommentar ändern", not an open field
+  await expect(page.locator('[data-my-comment]')).toContainText('Bringe einen Gast mit');
   await expect(page.getByRole('button', { name: 'Turnier abmelden' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Kommentar ändern' }).click();
+  await page.getByLabel('Kommentar').fill('Bringe zwei Gäste mit');
+  await page.getByRole('button', { name: 'Kommentar speichern' }).click();
+  await confirmDialog(page);
+  await expect(page.locator('[data-my-comment]')).toContainText('Bringe zwei Gäste mit');
+  await page.reload();
+  await expect(page.locator('[data-my-comment]')).toContainText('Bringe zwei Gäste mit');
 });
 
 test('registering for a tournament with a dinner offers the dinner and registers for it with menu and table', async ({ page }) => {

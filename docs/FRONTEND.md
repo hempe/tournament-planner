@@ -122,6 +122,10 @@ the same there). Keep these fields language-neutral ("35 € + Greenfee", "9:16�
 the labels are translated, so English and Spanish members see a complete page; only the description is German. The
 admin form and bulk create have the fields (hints with such examples); "Vorgabewirksam" is ticked for new tournaments.
 
+Own comment (registered, tournament open): shown as text "Dein Kommentar: …" with "Kommentar ändern" ("hinzufügen" when
+empty); the editor has "Kommentar speichern" and "Abbrechen" from the start, "Zurück" cancels it (as on the dinner page)
+– no field whose save button only appears while typing. Not registered: the comment field above "Anmelden" as before.
+
 Own cart (tournaments with carts): a grey line under the status ("Du hast ein Cart reserviert." `[data-my-cart]`) and
 a plain outline button "Cart reservieren / zurückgeben" (`[data-cart-toggle]`) – no framed box inside the card.
 

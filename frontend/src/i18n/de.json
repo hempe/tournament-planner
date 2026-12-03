@@ -182,6 +182,8 @@
         "bulk_description_confirm_differs": "Achtung, eine andere Beschreibung geht verloren bei: :names.",
         "bulk_description_success": "Beschreibungen aktualisiert",
         "save_comment": "Kommentar speichern",
+        "edit_comment": "Kommentar ändern",
+        "add_comment": "Kommentar hinzufügen",
         "cart_taken": "Cart reserviert",
         "cart_returned": "Cart zurückgegeben",
         "status_registered": "Du bist angemeldet",

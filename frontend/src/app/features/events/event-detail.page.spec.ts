@@ -1,5 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { BackTarget } from '../../core/layout/back-target';
 import { provideRouter } from '@angular/router';
 import { ApiClient, ApiError } from '../../core/api/api-client';
 import { EventDetailDto } from '../../core/api/generated';
@@ -56,13 +57,13 @@ describe('EventDetailPage', () => {
       ],
     });
     TestBed.inject(I18n).use('de', {
-      actions: { understood: 'Verstanden' },
+      actions: { understood: 'Verstanden', cancel: 'Abbrechen' },
       nav: { back: 'Zurück' },
       events: {
         waitlist_position: 'Platz :position · rückt nach',
         handicap_short: 'HCP',
         registered: 'Angemeldet', on_waitlist: 'Auf Warteliste', waitlist: 'Warteliste', register: 'Anmelden',
-        unregister: 'Turnier abmelden', save: 'Speichern', save_comment: 'Kommentar speichern', edit: 'Bearbeiten', comment: 'Kommentar',
+        unregister: 'Turnier abmelden', save: 'Speichern', save_comment: 'Kommentar speichern', edit_comment: 'Kommentar ändern', add_comment: 'Kommentar hinzufügen', edit: 'Bearbeiten', comment: 'Kommentar',
         description: 'Beschreibung', price_members: 'Preis für Mitglieder', price_guests: 'Preis für Gäste',
         registration_close: 'Anmeldeschluss', locked_message: 'Anmeldung geschlossen', not_found: 'Anlass nicht gefunden',
         participants: 'Teilnehmer', you: 'Du', capacity_taken: ':joined von :capacity Plätzen belegt', waitlist_count: '1 auf der Warteliste|:count auf der Warteliste', your_registration: 'Deine Anmeldung', your_comment: 'Dein Kommentar', no_participants: 'Noch keine Anmeldungen.',
@@ -319,8 +320,10 @@ describe('EventDetailPage', () => {
     );
     const { fixture, el, button } = await render();
 
-    expect(el.querySelector<HTMLInputElement>('input')!.value).toBe('alt');
-    // "Kommentar speichern" only appears after a change
+    // the comment as text with "Kommentar ändern" – no field, no save button yet
+    expect(el.querySelector('[data-my-comment]')?.textContent).toContain('alt');
+    expect(el.querySelector('input')).toBeNull();
+    expect(button('Kommentar ändern')).toBeDefined();
     expect(button('Kommentar speichern')).toBeUndefined();
     // the own state heads the card (no pill under the title); the details card moves after it
     expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du bist angemeldet');
@@ -339,18 +342,50 @@ describe('EventDetailPage', () => {
     expect(button('Anmelden')).toBeDefined();
   });
 
-  it('registered: changing the comment enables save and calls updateComment', async () => {
+  it('registered: "Kommentar ändern" opens the field with save and cancel; saving closes it again', async () => {
     api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: 'alt', cart: false, waitlistPosition: null } }, { userState: 'registered' }));
     const { fixture, el, button } = await render();
-    const input = el.querySelector<HTMLInputElement>('input')!;
+
+    button('Kommentar ändern')!.click();
+    await fixture.whenStable();
+    // both buttons are there from the start (nothing pops in while typing)
+    expect(button('Kommentar speichern')).toBeDefined();
+    expect(button('Abbrechen')).toBeDefined();
+    const input = el.querySelector<HTMLInputElement>('#my-comment')!;
+    expect(input.value).toBe('alt');
     input.value = 'neu';
     input.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
 
+    flow.updateComment.mockResolvedValue(
+      detail({ myRegistration: { state: 'registered', comment: 'neu', cart: false, waitlistPosition: null } }, { userState: 'registered' }),
+    );
     button('Kommentar speichern')!.click();
     await fixture.whenStable();
 
     expect(flow.updateComment).toHaveBeenCalledWith(3, 'neu');
+    expect(el.querySelector('[data-comment-editor]')).toBeNull();
+    expect(el.querySelector('[data-my-comment]')?.textContent).toContain('neu');
+  });
+
+  it('registered: "Abbrechen" (or "Zurück") throws the change away; without a comment the button says "hinzufügen"', async () => {
+    api.get.mockResolvedValue(detail({ myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null } }, { userState: 'registered' }));
+    const { fixture, el, button } = await render();
+
+    expect(el.querySelector('[data-my-comment]')).toBeNull();
+    button('Kommentar hinzufügen')!.click();
+    await fixture.whenStable();
+    const input = el.querySelector<HTMLInputElement>('#my-comment')!;
+    input.value = 'doch nicht';
+    input.dispatchEvent(new Event('input'));
+    // the top bar's "Zurück" closes the editor like "Abbrechen"
+    TestBed.inject(BackTarget).handleBack();
+    await fixture.whenStable();
+
+    expect(el.querySelector('[data-comment-editor]')).toBeNull();
+    expect(flow.updateComment).not.toHaveBeenCalled();
+    button('Kommentar hinzufügen')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector<HTMLInputElement>('#my-comment')!.value).toBe('');
   });
 
   it('locked: shows the message and no register button', async () => {

@@ -182,6 +182,8 @@
         "bulk_description_confirm_differs": "Atención: se perderá otra descripción en: :names.",
         "bulk_description_success": "Descripciones actualizadas",
         "save_comment": "Guardar comentario",
+        "edit_comment": "Cambiar comentario",
+        "add_comment": "Añadir comentario",
         "cart_taken": "Buggy reservado",
         "cart_returned": "Buggy devuelto",
         "status_registered": "Estás inscrito",

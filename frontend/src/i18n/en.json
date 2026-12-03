@@ -182,6 +182,8 @@
         "bulk_description_confirm_differs": "Note: a different description will be lost for: :names.",
         "bulk_description_success": "Descriptions updated",
         "save_comment": "Save comment",
+        "edit_comment": "Change comment",
+        "add_comment": "Add comment",
         "cart_taken": "Cart reserved",
         "cart_returned": "Cart given back",
         "status_registered": "You are registered",

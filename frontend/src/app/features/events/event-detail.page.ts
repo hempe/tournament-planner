@@ -1,5 +1,7 @@
 import { LoadError } from '../../shared/ui/load-error';
-import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { BackTarget } from '../../core/layout/back-target';
+import { HlmLabelImports } from '@ui/label';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
@@ -34,6 +36,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
     HlmButtonImports,
     HlmCardImports,
     HlmInputImports,
+    HlmLabelImports,
     HlmSpinner,
     TranslatePipe,
     BackLink,
@@ -148,6 +151,37 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                 </button>
               }
             } @else {
+              @if (registered()) {
+                @if (editingComment()) {
+                  <!-- Editing: field with "Kommentar speichern" and "Abbrechen", both always there ("Zurück" = Abbrechen) -->
+                  <div data-comment-editor class="flex flex-col gap-2">
+                    <label hlmLabel for="my-comment">{{ 'events.comment' | t }}</label>
+                    <input hlmInput id="my-comment" [value]="comment()" [disabled]="busy()" (input)="comment.set($any($event.target).value)" />
+                    <!-- Phones: main action on top; desktop: right, main action last -->
+                    <div class="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
+                      <button hlmBtn type="button" data-save-comment [disabled]="busy()" (click)="saveComment(d)">
+                        {{ 'events.save_comment' | t }}
+                      </button>
+                      <button hlmBtn variant="outline" type="button" data-cancel-comment [disabled]="busy()" (click)="cancelComment()">
+                        {{ 'actions.cancel' | t }}
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <!-- The comment as text with a clear "ändern" button – no field whose button appears while typing -->
+                  @if (d.myRegistration?.comment; as saved) {
+                    <p data-my-comment><span class="text-muted-foreground">{{ 'events.your_comment' | t }}:</span> {{ saved }}</p>
+                  }
+                  <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                    <button hlmBtn variant="outline" type="button" data-edit-comment [disabled]="busy()" (click)="editingComment.set(true)">
+                      {{ (d.myRegistration?.comment ? 'events.edit_comment' : 'events.add_comment') | t }}
+                    </button>
+                    <button hlmBtn variant="destructive" type="button" [disabled]="busy()" (click)="unregister(d)">
+                      {{ 'events.unregister' | t }}
+                    </button>
+                  </div>
+                }
+              } @else {
               <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input
                   hlmInput
@@ -158,24 +192,11 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   [disabled]="busy()"
                   (input)="comment.set($any($event.target).value)"
                 />
-                @if (registered()) {
-                  <div class="flex flex-col gap-2 sm:flex-row">
-                    <!-- Only once the comment was changed: no greyed-out button that does nothing -->
-                    @if (changed()) {
-                      <button hlmBtn type="button" data-save-comment [disabled]="busy()" (click)="saveComment(d)">
-                        {{ 'events.save_comment' | t }}
-                      </button>
-                    }
-                    <button hlmBtn variant="destructive" type="button" [disabled]="busy()" (click)="unregister(d)">
-                      {{ 'events.unregister' | t }}
-                    </button>
-                  </div>
-                } @else {
                   <button hlmBtn type="button" [disabled]="busy()" (click)="register(d)">
                     {{ (d.event.available <= 0 ? 'events.waitlist' : 'events.register') | t }}
                   </button>
-                }
               </div>
+              }
             }
           </div>
         </section>
@@ -261,7 +282,6 @@ export class EventDetailPage {
   /** "Ich brauche einen Cart" before registering. */
   protected readonly wantCart = signal(false);
   protected readonly registered = computed(() => (this.current()?.event.userState ?? 'none') !== 'none');
-  protected readonly changed = computed(() => this.comment() !== (this.current()?.myRegistration?.comment ?? ''));
   /** The logged-in member's own entry is highlighted in the participant list. */
   protected readonly ownName = computed(() => this.session.user()?.displayName ?? null);
   /** Seats bar: share of the places taken (capped at 100 %). */
@@ -352,8 +372,30 @@ export class EventDetailPage {
     return this.run(() => this.flow.unregister(d.event.id, d.socialEvent));
   }
 
-  protected saveComment(d: EventDetailDto): Promise<void> {
-    return this.run(() => this.flow.updateComment(d.event.id, this.comment()));
+  /** Own comment: shown as text, edited only after "Kommentar ändern / hinzufügen". */
+  protected readonly editingComment = signal(false);
+  private readonly back = inject(BackTarget);
+  /** While editing, "Zurück" in the top bar cancels the edit (as on the dinner page). */
+  private readonly backInterceptor = effect(() => {
+    if (this.editingComment()) {
+      this.back.intercept(() => this.cancelComment());
+    } else {
+      this.back.release();
+    }
+  });
+  private readonly releaseOnDestroy = inject(DestroyRef).onDestroy(() => this.back.release());
+
+  protected cancelComment(): void {
+    this.comment.set(this.current()?.myRegistration?.comment ?? '');
+    this.editingComment.set(false);
+  }
+
+  protected async saveComment(d: EventDetailDto): Promise<void> {
+    await this.run(() => this.flow.updateComment(d.event.id, this.comment()));
+    // Saved (fresh detail with the new comment): back to the text view; cancelled confirm keeps the editor open
+    if ((this.current()?.myRegistration?.comment ?? '') === this.comment()) {
+      this.editingComment.set(false);
+    }
   }
 
   private async run(action: () => Promise<EventDetailDto | null>): Promise<void> {
