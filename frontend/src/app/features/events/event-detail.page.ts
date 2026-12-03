@@ -172,11 +172,13 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   @if (d.myRegistration?.comment; as saved) {
                     <p data-my-comment><span class="text-muted-foreground">{{ 'events.your_comment' | t }}:</span> {{ saved }}</p>
                   }
-                  <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                    <button hlmBtn variant="outline" type="button" data-edit-comment [disabled]="busy()" (click)="editingComment.set(true)">
+                  <!-- Side by side in their natural proportions (no forced 50:50), filling the line; when they don't fit
+                       (long labels, narrow phones) each wraps to the full width. Desktop: compact, right-aligned -->
+                  <div class="flex flex-row flex-wrap gap-2 sm:justify-end">
+                    <button hlmBtn variant="outline" type="button" data-edit-comment class="grow sm:grow-0" [disabled]="busy()" (click)="editingComment.set(true)">
                       {{ (d.myRegistration?.comment ? 'events.edit_comment' : 'events.add_comment') | t }}
                     </button>
-                    <button hlmBtn variant="destructive" type="button" [disabled]="busy()" (click)="unregister(d)">
+                    <button hlmBtn variant="destructive" type="button" class="grow sm:grow-0" [disabled]="busy()" (click)="unregister(d)">
                       {{ 'events.unregister' | t }}
                     </button>
                   </div>

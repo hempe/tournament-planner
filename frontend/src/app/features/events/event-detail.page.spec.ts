@@ -325,6 +325,12 @@ describe('EventDetailPage', () => {
     expect(el.querySelector('input')).toBeNull();
     expect(button('Kommentar ändern')).toBeDefined();
     expect(button('Kommentar speichern')).toBeUndefined();
+    // "Kommentar ändern" and "Turnier abmelden" side by side in their natural proportions, wrapping when they don't fit
+    const row = button('Kommentar ändern')!.parentElement!;
+    expect(row.className).toContain('flex-row');
+    expect(row.className).toContain('flex-wrap');
+    expect(button('Kommentar ändern')!.className).toContain('grow');
+    expect(button('Turnier abmelden')!.className).toContain('grow');
     // the own state heads the card (no pill under the title); the details card moves after it
     expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du bist angemeldet');
     expect(el.querySelector('[data-registration] [data-status]')?.getAttribute('data-state')).toBe('registered');
