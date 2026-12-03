@@ -22,6 +22,13 @@ Run once on the old Amigos database, **after** `init.sql` (`init.sql` adds all c
 `players`/`event_registration` tables and ends with a check list of one-word and multi-part names to fix in the app.
 Rehearse it first with `bin/amigos-dry-run.sh <export.sql>`; the full cut-over is in [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md).
 
+### migrations/2026-12-03-tournament-cleanup.sql (one-off, El Faro)
+
+Run once after `init.sql` has added `events.start_time` / `location` / `handicap_relevant`: moves those facts out
+of the tournament descriptions into their fields, prices as "35 € + Greenfee", names in normal case. Matches by
+name, safe to re-run. Already applied locally and on the QS site; production still needs it (see
+[docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md), step 2).
+
 ---
 
 ## Schema

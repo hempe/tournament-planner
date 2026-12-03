@@ -88,6 +88,11 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    > New columns (2026-12-03): `events.start_time`, `events.location`, `events.handicap_relevant` (default 1 = every
    > existing tournament "Vorgabewirksam"). **Required:** without them every tournament page fails.
    > Check: `SHOW COLUMNS FROM events LIKE 'handicap_relevant';` returns one row.
+>
+   > **Then the tournament data cleanup (2026-12-03):** run `database/migrations/2026-12-03-tournament-cleanup.sql`
+   > (after `init.sql`). It moves start times, courses and "Vorgabewirksam" out of the descriptions into the new
+   > fields, sets the prices to "35 € + Greenfee" style and the names to normal case. It matches by name, so it can
+   > be run more than once. Export the `events` table first (phpMyAdmin) as a backup.
 
 3. **Upload step 1**: the contents of `dist/<flavour>/1-upload-first/` into the web root (merge into the existing
    files; keep `.env` and the existing `app/` folders). This is safe at any time: it adds `app/<version>/` and the
