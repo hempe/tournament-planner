@@ -131,6 +131,21 @@ test('lock and unlock an event', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Sperren', exact: true })).toBeVisible();
 });
 
+test('export all users as CSV (no id, roles or password)', async ({ page }) => {
+  await page.goto('/users');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Exportieren (CSV)' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^benutzer_\d{4}-\d{2}-\d{2}\.csv$/);
+  const stream = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const csv = Buffer.concat(chunks).toString('utf8');
+  expect(csv.split('\r\n')[0]).toContain('"Benutzername","Vorname","Nachname"');
+  expect(csv).toContain('"member","Max","Muster"');
+  expect(csv).not.toContain('argon2');
+});
+
 test('export the participants as CSV', async ({ page }) => {
   await page.goto('/events/2/admin');
   const downloadPromise = page.waitForEvent('download');

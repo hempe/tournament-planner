@@ -244,6 +244,7 @@
         "mrs": "Mrs.",
         "new": "New User",
         "add_user": "Add User",
+        "export": "Export (CSV)",
         "create_user": "Create User",
         "username": "Username",
         "password": "Password",

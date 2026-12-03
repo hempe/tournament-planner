@@ -191,6 +191,7 @@ generator skips it; the UI links to the URL directly.
 | Route | Body | Returns | Notes / errors |
 |---|---|---|---|
 | `GET /` | – | `AdminUserDto[]` | ordered by last name, first name, username |
+| `GET /export` | – | CSV (`#[RawResponse]`) | file download `benutzer_YYYY-MM-DD.csv`: username, first name, last name, "Anrede" (with the men/women split) and the flavour's user fields (El Faro: member number, RFEG; Amigos: phone, handicap, priority) – no id, roles or password; same formula guard as the tournament export (`TP\Services\Csv`) |
 | `POST /` | `UserCreateRequest` | `AdminUserDto` | 422; taken username: `fields.username = { key: "users.username_taken", params: { username } }` |
 | `GET /{id}` | – | `AdminUserDto` | 404 `users.not_found` |
 | `PUT /{id}` | `UserUpdateRequest` | `AdminUserDto` | empty/missing `password` keeps the old one; 422 as above (own username is fine) |

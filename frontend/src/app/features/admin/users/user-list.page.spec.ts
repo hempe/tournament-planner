@@ -77,6 +77,14 @@ describe('UserListPage', () => {
     expect(row('bert').querySelector('button')).toBeNull();
   });
 
+  it('offers the CSV export of all users as a download link', async () => {
+    const { el } = await render();
+
+    const link = el.querySelector<HTMLAnchorElement>('[data-export-users]')!;
+    expect(link.getAttribute('href')).toBe('/api/users/export');
+    expect(link.hasAttribute('download')).toBe(true);
+  });
+
   it('filters by display name or username; shows a message when nothing matches', async () => {
     const { el, search } = await render();
 

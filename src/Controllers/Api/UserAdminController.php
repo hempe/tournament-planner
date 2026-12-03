@@ -15,6 +15,7 @@ use TP\Core\Attributes\Middleware;
 use TP\Core\Attributes\Post;
 use TP\Core\Attributes\Put;
 use TP\Core\Attributes\Returns;
+use TP\Core\Attributes\RawResponse;
 use TP\Core\Attributes\RoutePrefix;
 use TP\Core\HttpStatus;
 use TP\Core\Request;
@@ -24,6 +25,7 @@ use TP\Middleware\AdminMiddleware;
 use TP\Middleware\CsrfMiddleware;
 use TP\Models\DB;
 use TP\Models\User;
+use TP\Services\UserExport;
 
 #[RoutePrefix('/api/users')]
 #[Middleware(CsrfMiddleware::class)]
@@ -39,6 +41,14 @@ final class UserAdminController
             fn(User $u) => AdminUserDto::fromUser($u, isset($conflicts[$u->id])),
             DB::$users->all(),
         ));
+    }
+
+    /** CSV of all users (personal columns of the flavour; no id, roles or password). */
+    #[Get('/export')]
+    #[RawResponse]
+    public function export(Request $request): Response
+    {
+        return UserExport::csvResponse();
     }
 
     #[Post('')]

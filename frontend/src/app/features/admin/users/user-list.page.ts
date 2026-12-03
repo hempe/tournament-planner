@@ -24,6 +24,8 @@ import { Page, PageHeader } from '../../../shared/ui/page';
   template: `
     <div appPage width="wide">
       <app-page-header [title]="'users.title' | t">
+        <!-- CSV of all users (personal columns; no id, roles or password) – a file download, the page stays -->
+        <a hlmBtn variant="outline" size="sm" data-export-users href="/api/users/export" download>{{ 'users.export' | t }}</a>
         <a hlmBtn size="sm" routerLink="/users/new"><ng-icon name="lucidePlus" />{{ 'users.add_user' | t }}</a>
       </app-page-header>
 

@@ -17,8 +17,7 @@ final class EventExport
         $registrations = DB::$events->registrations($event->id);
         $guests = DB::$guests->allForEvent($event->id);
 
-        // A leading = + - @ (or tab/CR) would make a spreadsheet run the cell as a formula: prefix with '
-        $csvField = fn(string $s): string => '"' . str_replace('"', '""', preg_match('/^[=+\-@\t\r]/', $s) ? "'" . $s : $s) . '"';
+        $csvField = Csv::field(...);
         $isoDate = fn(string $ts): string => (new DateTime($ts))->format('Y-m-d\TH:i:s');
         $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $event->date . '_' . $event->name) . '.csv';
 

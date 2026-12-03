@@ -60,7 +60,7 @@ flavors/<name>/ flavor.json, theme.css, index.html, i18n/{de,en,es}.json (overri
 | `/events/:id/guests/:guestId/edit` | `features/admin/events/guest-edit.page` | admins |
 | `/social-events/new` (`?tournamentId=`) | `features/admin/social-events/social-event-create.page` | admins |
 | `/social-events/:id/admin` | `features/admin/social-events/social-event-admin.page` | admins |
-| `/users` | `features/admin/users/user-list.page` | admins |
+| `/users` | `features/admin/users/user-list.page` (A–Z filter, "Exportieren (CSV)" → `GET /api/users/export`) | admins |
 | `/users/new` | `features/admin/users/user-create.page` | admins |
 | `/users/:id/edit` | `features/admin/users/user-edit.page` | admins |
 | anything else | `features/not-found/not-found.page` | everyone |
