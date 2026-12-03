@@ -256,6 +256,13 @@ describe('CalendarPage', () => {
     expect(el.textContent).toContain('Fehler');
   });
 
+  it('phone list: cards show the fill bar ("3 von 10") like the desktop list; the month grid does not', async () => {
+    const { el } = await render({ month: '2099-06' });
+
+    expect(el.querySelector('[data-phone-list] [data-capacity]')?.textContent).toContain('3 von 10');
+    expect(el.querySelector('[data-month-grid] [data-capacity]')).toBeNull();
+  });
+
   describe('desktop views', () => {
     it('defaults to the month view', async () => {
       const { el } = await render();

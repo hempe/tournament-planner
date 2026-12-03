@@ -88,12 +88,12 @@ function isoToday(): string {
           </div>
         </ng-template>
 
-        <!-- small screens: day-grouped list (unchanged) -->
-        <div class="flex flex-col gap-4 md:hidden">
+        <!-- small screens: day-grouped list; detailed cards with the fill bar ("54 von 80"), as in the desktop list -->
+        <div data-phone-list class="flex flex-col gap-4 md:hidden">
           @for (day of activeDays(); track day) {
             <section>
               <h2 class="mb-1 text-sm font-medium text-muted-foreground">{{ dayHeading(day) }}</h2>
-              <ng-container *ngTemplateOutlet="items; context: { $implicit: day }" />
+              <ng-container *ngTemplateOutlet="items; context: { $implicit: day, detailed: true }" />
             </section>
           } @empty {
             <p data-empty class="py-8 text-center text-muted-foreground">{{ 'calendar.no_events' | t }}</p>

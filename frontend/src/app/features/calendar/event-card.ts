@@ -21,7 +21,7 @@ import { RegistrationFlow } from '../events/registration-flow';
       <span class="block font-medium [overflow-wrap:anywhere] hyphens-auto">{{ event().name }}</span>
       <span class="block pr-10 text-xs opacity-80">{{ status().key | t: status().params }}</span>
       @if (detailed()) {
-        <!-- capacity: registered of places (desktop list only) -->
+        <!-- capacity: registered of places (phone list and desktop list; not in the month grid) -->
         <span data-capacity class="mt-2 flex items-center gap-2 pr-10 text-xs opacity-80">
           <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-current/20">
             <span class="block h-full rounded-full bg-current/70" [style.width.%]="fill()"></span>
