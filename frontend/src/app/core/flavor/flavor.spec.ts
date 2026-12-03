@@ -6,7 +6,7 @@ import { mergeTexts } from '../i18n/i18n';
 
 const amigos: FlavorConfig = {
   name: 'Amigos de Tauro', shortName: 'Amigos',
-  logo: '/logo-header.png', timezone: 'Atlantic/Canary', usernameOrder: 'lastFirst', website: null,
+  logo: '/logo-header.png', timezone: 'Atlantic/Canary', usernameOrder: 'lastFirst', website: null, resultsUrl: null,
   features: {
     socialEvents: false, guests: false, prices: false, description: false, deadline: false, genderSplit: false, eventFacts: false,
     waitlistOrder: 'priority', userFields: ['phone', 'handicap', 'priority'],

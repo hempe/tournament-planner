@@ -14,6 +14,8 @@ export interface FlavorConfig {
   timezone: string;
   usernameOrder: 'firstLast' | 'lastFirst';
   website: string | null;
+  /** The club's tournament calendar with start lists and results; linked from past and locked tournaments. */
+  resultsUrl: string | null;
   features: Record<FeatureSwitch, boolean> & { waitlistOrder: 'timestamp' | 'priority'; userFields: UserField[] };
 }
 

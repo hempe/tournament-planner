@@ -10,6 +10,7 @@ export const amigosFlavor: FlavorConfig = {
   timezone: 'Atlantic/Canary',
   usernameOrder: 'lastFirst',
   website: null,
+  resultsUrl: null,
   features: {
     socialEvents: false,
     guests: false,

@@ -9,7 +9,7 @@ import { HlmSpinner } from '@ui/spinner';
 import { ApiClient } from '../../core/api/api-client';
 import { CalendarDto, EventSummaryDto, SocialEventSummaryDto, calendarApi } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
-import { formatDate, formatMonth, parseApiDate } from '../../core/format/dates';
+import { formatDate, formatMonth, parseApiDate, isoToday } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { EventCard } from './event-card';
@@ -25,11 +25,6 @@ export type CalendarView = 'list' | 'month';
 const VIEW_STORAGE_KEY = 'tp.calendar-view';
 
 /** Today as 'YYYY-MM-DD' (local time). */
-function isoToday(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 @Component({
   selector: 'app-calendar-page',
   imports: [LoadError, NgTemplateOutlet, NgIcon, RouterLink, HlmButtonImports, HlmSpinner, TranslatePipe, EventCard, SocialEventCard, Page],

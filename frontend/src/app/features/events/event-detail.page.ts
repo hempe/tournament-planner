@@ -12,7 +12,7 @@ import { EventDetailDto, ParticipantDto, eventsApi } from '../../core/api/genera
 import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
 import { ConfirmService } from '../../core/feedback/confirm.service';
-import { formatDate } from '../../core/format/dates';
+import { formatDate, isoToday } from '../../core/format/dates';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
@@ -21,7 +21,8 @@ import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
 import { Avatar } from '../../shared/ui/avatar';
 import { ChoicePipe } from '../../core/i18n/choice.pipe';
-import { Features } from '../../core/flavor/flavor';
+import { FLAVOR, Features } from '../../core/flavor/flavor';
+import { ResultsNotice } from '../../shared/ui/results-notice';
 import { EventFacts, EventFactsValue, hasEventFacts } from './event-facts';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
@@ -31,7 +32,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
 
 @Component({
   selector: 'app-event-detail-page',
-  imports: [EventFacts, LoadError, 
+  imports: [EventFacts, ResultsNotice, LoadError, 
     RouterLink,
     HlmButtonImports,
     HlmCardImports,
@@ -62,7 +63,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
 
         @if (hasFacts(d)) {
           <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
-          <section hlmCard [class.order-1]="registered()">
+          <section hlmCard [class.order-1]="registered() || played()">
             <app-event-facts [facts]="facts(d)" />
           </section>
         }
@@ -88,8 +89,17 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
             </div>
           }
           <div hlmCardContent class="flex flex-col gap-3">
-            @if (d.event.isLocked) {
+            @if (played()) {
+              <!-- Today or over: not "Anmeldung geschlossen, bitte anrufen" but where the start list and results are
+                   (falls back to the locked notice for flavours without such a page) -->
+              @if (flavor.resultsUrl) {
+                <app-results-notice mode="played" [today]="d.event.date === today" />
+              } @else {
+                <app-locked-notice messageKey="events.locked_message" />
+              }
+            } @else if (d.event.isLocked) {
               <app-locked-notice messageKey="events.locked_message" />
+              <app-results-notice mode="startlist" />
             }
             @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
               @if (registered()) {
@@ -121,8 +131,8 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
               @if (registered() && comment()) {
                 <p data-my-comment><span class="text-muted-foreground">{{ 'events.your_comment' | t }}:</span> {{ comment() }}</p>
               }
-              <!-- Greyed out but tappable: explains that unregistering is no longer possible (B11) -->
-              @if (registered()) {
+              <!-- Greyed out but tappable: explains that unregistering is no longer possible (B11); not once it is played -->
+              @if (registered() && !played()) {
                 <button
                   hlmBtn
                   variant="destructive"
@@ -204,10 +214,10 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
         </section>
 
         @if (d.socialEvent; as social) {
-          <app-social-event-row [class.order-1]="registered()" [event]="social" [link]="['/social-events', social.id]" [queryParams]="{ from: 'event' }" />
+          <app-social-event-row [class.order-1]="registered() || played()" [event]="social" [link]="['/social-events', social.id]" [queryParams]="{ from: 'event' }" />
         }
 
-        <section hlmCard data-participants [class.order-1]="registered()">
+        <section hlmCard data-participants [class.order-1]="registered() || played()">
           <div hlmCardHeader>
             <h2 hlmCardTitle>{{ 'events.participants' | t }}</h2>
             <!-- How full it is, for members too (B4) -->
@@ -320,6 +330,13 @@ export class EventDetailPage {
   }
 
   private readonly features = inject(Features);
+  protected readonly flavor = inject(FLAVOR);
+  protected readonly today = isoToday();
+  /** Today or in the past: the tournament is (being) played – results instead of "Anmeldung geschlossen". */
+  protected readonly played = computed(() => {
+    const d = this.current();
+    return d !== undefined && d.event.date <= this.today;
+  });
 
   protected hasFacts(d: EventDetailDto): boolean {
     return hasEventFacts(this.facts(d), this.features);

@@ -35,7 +35,8 @@ flavors/<name>/ flavor.json, theme.css, index.html, i18n/{de,en,es}.json (overri
   and **unit tests always compile El Faro**.
 - The configuration swaps `core/flavor/active-flavor.ts` for `active-flavor.amigos.ts`, and sets that flavour's
   `index.html`, `theme.css` and `assets/`. Only `active-flavor*.ts` may import from `flavors/`.
-- In code: `inject(Features).has('guests')`, `.userField('handicap')`; `inject(FLAVOR)` for name, logo, website.
+- In code: `inject(Features).has('guests')`, `.userField('handicap')`; `inject(FLAVOR)` for name, logo, website and
+  `resultsUrl` (the club's tournament calendar with start lists and results; El Faro only, German page for all languages).
   Routes of switched-off features use `featureGuard('…')` (→ `/not-found`).
 - Texts: base file deep-merged with the flavour override at load time (same rule in PHP). Overrides may only use keys
   that exist in the base texts (`npm run check:i18n` and a PHPUnit test check this). Club names live only in overrides.
@@ -123,6 +124,12 @@ width on phones and inset by 1.5 rem on desktop (so the header band's rounded co
 Keep these fields language-neutral ("35 € + Greenfee", "9:16, 9:24, … / 11:32, …", "Meloneras"): the labels are
 translated, so English and Spanish members see a complete page; only the description is German. The admin form and bulk
 create have the fields (hints with such examples); "Vorgabewirksam" is ticked for new tournaments.
+
+Played and locked tournaments (`shared/ui/results-notice.ts`): from the tournament's day on, the page shows "Das Turnier
+hat stattgefunden / findet heute statt. Startliste und Resultate findest du im Turnierkalender des Clubs." with a link
+("Zum Turnierkalender", new tab, flavor.json `resultsUrl`) instead of "Anmeldung geschlossen", and that card comes first;
+no greyed "Turnier abmelden" any more. Locked but still ahead: the locked notice plus "Die Startliste erscheint im
+Turnierkalender des Clubs." with the link. Flavours without `resultsUrl` (Amigos) keep the locked notice.
 
 Own comment (registered, tournament open): shown as text "Dein Kommentar: …" with "Kommentar ändern" ("hinzufügen" when
 empty); the editor has "Kommentar speichern" and "Abbrechen" from the start, "Zurück" cancels it (as on the dinner page)

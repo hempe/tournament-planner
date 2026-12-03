@@ -1,5 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../core/flavor/testing';
 import { BackTarget } from '../../core/layout/back-target';
 import { provideRouter } from '@angular/router';
 import { ApiClient, ApiError } from '../../core/api/api-client';
@@ -39,6 +40,8 @@ describe('EventDetailPage', () => {
   let notify: { success: ReturnType<typeof vi.fn> };
   let flow: { register: ReturnType<typeof vi.fn>; unregister: ReturnType<typeof vi.fn>; updateComment: ReturnType<typeof vi.fn> };
 
+  afterEach(() => setTestFlavor(null));
+
   beforeEach(() => {
     isAdmin.set(false);
     api = { get: vi.fn().mockResolvedValue(detail()), put: vi.fn() };
@@ -47,6 +50,7 @@ describe('EventDetailPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        provideTestFlavor(),
         { provide: ApiClient, useValue: api },
         { provide: RegistrationFlow, useValue: flow },
         { provide: Notify, useValue: notify },
@@ -61,6 +65,8 @@ describe('EventDetailPage', () => {
       nav: { back: 'Zurück' },
       events: {
         waitlist_position: 'Platz :position · rückt nach',
+        played: 'Das Turnier hat stattgefunden.', played_today: 'Das Turnier findet heute statt.', results_hint: 'Resultate im Turnierkalender.',
+        startlist_hint: 'Die Startliste erscheint im Turnierkalender.', results_link: 'Zum Turnierkalender',
         handicap_short: 'HCP',
         registered: 'Angemeldet', on_waitlist: 'Auf Warteliste', waitlist: 'Warteliste', register: 'Anmelden',
         unregister: 'Turnier abmelden', save: 'Speichern', save_comment: 'Kommentar speichern', edit_comment: 'Kommentar ändern', add_comment: 'Kommentar hinzufügen', edit: 'Bearbeiten', comment: 'Kommentar',
@@ -400,6 +406,51 @@ describe('EventDetailPage', () => {
 
     expect(el.textContent).toContain('Anmeldung geschlossen');
     expect(button('Anmelden')).toBeUndefined();
+  });
+
+  it('locked but still ahead: the locked notice plus where the start list will appear', async () => {
+    api.get.mockResolvedValue(detail({}, { isLocked: true }));
+    const { el } = await render();
+
+    expect(el.querySelector('[data-locked]')).not.toBeNull();
+    const results = el.querySelector('[data-results]')!;
+    expect(results.getAttribute('data-mode')).toBe('startlist');
+    const link = results.querySelector('a')!;
+    expect(link.getAttribute('href')).toBe('https://www.golfelfaro.es/de/maspalomas/turnierkalender');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
+  });
+
+  it('played (in the past): the results link instead of "Anmeldung geschlossen", no greyed unregister', async () => {
+    api.get.mockResolvedValue(
+      detail({ myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null } }, { date: '2020-05-01', isLocked: true, userState: 'registered' }),
+    );
+    const { el } = await render();
+
+    expect(el.querySelector('[data-locked]')).toBeNull();
+    expect(el.querySelector('[data-results]')?.getAttribute('data-mode')).toBe('played');
+    expect(el.querySelector('[data-results]')?.textContent).toContain('hat stattgefunden');
+    expect(el.querySelector('[data-unregister-locked]')).toBeNull();
+    // results first: the details card moves after the registration card
+    expect(el.querySelector('section[hlmCard]:not([data-registration])')?.className).toContain('order-1');
+  });
+
+  it('played today: "findet heute statt"', async () => {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    api.get.mockResolvedValue(detail({}, { date: today, isLocked: true }));
+    const { el } = await render();
+
+    expect(el.querySelector('[data-results]')?.textContent).toContain('findet heute statt');
+  });
+
+  it('flavour without a results page (Amigos): a played tournament falls back to the locked notice', async () => {
+    setTestFlavor(amigosFlavor);
+    api.get.mockResolvedValue(detail({}, { date: '2020-05-01', isLocked: true }));
+    const { el } = await render();
+
+    expect(el.querySelector('[data-locked]')).not.toBeNull();
+    expect(el.querySelector('[data-results]')).toBeNull();
   });
 
   it('locked and registered: a clear notice, the comment as text – no comment field', async () => {

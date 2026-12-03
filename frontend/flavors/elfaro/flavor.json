@@ -5,6 +5,7 @@
   "timezone": "Europe/Zurich",
   "usernameOrder": "firstLast",
   "website": "https://www.golfelfaro.es",
+  "resultsUrl": "https://www.golfelfaro.es/de/maspalomas/turnierkalender",
   "features": {
     "socialEvents": true,
     "guests": true,
