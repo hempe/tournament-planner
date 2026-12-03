@@ -28,7 +28,7 @@ describe('Header', () => {
     });
     TestBed.inject(I18n).use('de', {
       app: { name: 'GOLF EL FARO', club_name_line1: 'CLUB DEPORTIVO DE GOLF', club_name_line2: 'EL FARO DE MASPALOMAS' },
-      nav: { home: 'Startseite', events: 'Anlässe', users: 'Benutzer', logout: 'Logout', back: 'Zurück' },
+      nav: { home: 'Startseite', events: 'Anlässe', users: 'Benutzer', logout: 'Logout', back: 'Zurück', greeting: 'Hallo :name' },
       auth: { login: 'Mitglieder Anmeldung', logout_success: 'Erfolgreich ausgeloggt' },
     });
   });
@@ -102,16 +102,21 @@ describe('Header', () => {
     expect(session.logout).toHaveBeenCalled();
   });
 
-  it('top bar: "‹ Zurück" with the back target of the page; on sub-pages the member name gives way on phones', async () => {
+  it('top bar: "‹ Zurück" with the back target of the page; the name in the bar is desktop only, the start page says who is logged in', async () => {
     user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
     const back = TestBed.inject(BackTarget);
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
 
-    // start page: no back link, name always visible
+    // start page: no back link; name in the bar on desktop only (long names didn't fit on phones), on phones
+    // "Hallo <first name>" in the start band, in white on the green band
     expect(el.querySelector('[data-top-back]')).toBeNull();
-    expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(false);
+    expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(true);
+    const signedIn = el.querySelector('[data-greeting]')!;
+    expect(signedIn.textContent?.trim()).toBe('Hallo Jane');
+    expect(signedIn.classList.contains('sm:hidden')).toBe(true);
+    expect(signedIn.classList.contains('text-white/90')).toBe(true);
 
     const target = { link: '/', queryParams: { month: '2099-06' } };
     back.set(target);
@@ -121,7 +126,7 @@ describe('Header', () => {
     expect(link.getAttribute('href')).toBe('/?month=2099-06');
     // phones only: desktop keeps the page's own back link next to the content
     expect(link.classList.contains('sm:hidden')).toBe(true);
-    expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(true);
+    expect(el.querySelector('[data-greeting]')).toBeNull();
 
     back.clear(target);
     await fixture.whenStable();
@@ -177,22 +182,34 @@ describe('Header', () => {
     expect(bar.classList.contains('max-sm:transform-gpu')).toBe(true);
   });
 
-  it('"Zurück" and the name ease in (motion-safe only), the bar blends its colour change', async () => {
-    session.user.set({ displayName: 'Max Muster' } as never);
+  it('admins: "Hallo <first name>" in grey (their start row is white with the menu, not the green band)', async () => {
+    user.set({ id: 2, username: 'ada', firstName: 'Ada', lastName: 'Admin', displayName: 'Ada Admin', isAdmin: true });
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const signedIn = (fixture.nativeElement as HTMLElement).querySelector('[data-greeting]')!;
+    expect(signedIn.textContent?.trim()).toBe('Hallo Ada');
+    expect(signedIn.classList.contains('text-muted-foreground')).toBe(true);
+  });
+
+  it('greets with the full name when the account has no first name', async () => {
+    user.set({ id: 3, username: 'old', firstName: null, lastName: null, displayName: 'old', isAdmin: false } as never);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-greeting]')?.textContent?.trim()).toBe('Hallo old');
+  });
+
+  it('"Zurück" eases in (motion-safe only), the bar blends its colour change', async () => {
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
 
-    const name = el.querySelector('[data-user-name]')!;
-    expect(name.classList.contains('motion-safe:animate-in')).toBe(true);
-    expect(name.classList.contains('motion-safe:fade-in')).toBe(true);
-    expect(name.classList.contains('animate-in')).toBe(false);
     expect(el.querySelector('[data-top-bar]')!.classList.contains('transition-colors')).toBe(true);
 
     TestBed.inject(BackTarget).set({ link: '/', queryParams: null });
     await fixture.whenStable();
     const backLink = el.querySelector('[data-top-back]')!;
     expect(backLink.classList.contains('motion-safe:slide-in-from-left-3')).toBe(true);
+    expect(backLink.classList.contains('slide-in-from-left-3')).toBe(false);
   });
 
   it('the bar hides its login button on the login page itself', async () => {

@@ -12,6 +12,7 @@
         "logout": "Logout",
         "admin": "Administration",
         "back": "Back",
+        "greeting": "Hello, :name",
         "language": "Language"
     },
     "navigation": {

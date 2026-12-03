@@ -12,6 +12,7 @@
         "logout": "Cerrar sesión",
         "admin": "Administración",
         "back": "Atrás",
+        "greeting": "Hola, :name",
         "language": "Idioma"
     },
     "navigation": {

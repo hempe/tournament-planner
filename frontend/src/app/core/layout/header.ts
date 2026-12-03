@@ -41,13 +41,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
             }
           }
           @if (session.loggedIn()) {
-            <!-- Next to "Zurück" there is no room for the name on phones: it gives way (desktop: no "Zurück" in the bar) -->
-            <span
-              data-user-name
-              class="max-w-[50vw] truncate pt-[0.3em] font-medium md:max-w-[20rem] {{ softIn }}"
-              [class.max-sm:hidden]="back.current() !== null"
-              >{{ session.user()?.displayName }}</span
-            >
+            <!-- Desktop only: on phones long names didn't fit next to "Zurück" (the start page greets "Hallo <first name>") -->
+            <span data-user-name class="truncate pt-[0.3em] font-medium max-sm:hidden md:max-w-[20rem]">{{
+              session.user()?.displayName
+            }}</span>
             <button
               type="button"
               data-logout
@@ -101,6 +98,19 @@ import { TranslatePipe } from '../i18n/translate.pipe';
             {{ 'app.club_name_line1' | t }}<br />{{ 'app.club_name_line2' | t }}
           </a>
         </div>
+        @if (back.current() === null) {
+          @if (session.user(); as user) {
+            <!-- Phones, start page: "Hallo <first name>" shows who is logged in (couples share a phone); the full name when
+                 there is no first name. Wraps instead of being cut off -->
+            <p
+              data-greeting
+              class="relative w-full pt-[0.3em] [overflow-wrap:anywhere] sm:hidden"
+              [class]="homeBand() ? 'text-white/90' : 'text-muted-foreground'"
+            >
+              {{ 'nav.greeting' | t: { name: user.firstName || user.displayName } }}
+            </p>
+          }
+        }
         @if (session.isAdmin()) {
           <!-- Admin navigation in the style of the website menu: active item green and underlined -->
           <nav class="flex w-full justify-center gap-5 text-[15px] md:ml-auto md:w-auto md:justify-end md:pr-2">
@@ -135,9 +145,7 @@ export class Header {
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
 
-  /** Phones: "Zurück" and the name ease in (fade, short slide) instead of popping in on every page change; the
-   *  animation restarts whenever the element leaves display:none. Off for "reduce motion". */
-  protected readonly softIn = 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out';
+  /** Phones: "Zurück" eases in (fade, short slide) instead of popping in on every page change. Off for "reduce motion". */
   protected readonly backClasses =
     'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-3 motion-safe:duration-300 motion-safe:ease-out mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
 
