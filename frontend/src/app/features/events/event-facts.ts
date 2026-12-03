@@ -59,6 +59,7 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
     @let f = facts();
     <div hlmCardContent class="flex flex-col gap-4">
       @if (hasRows()) {
+        @if (showFacts() || f.priceMembers || f.priceGuests) {
         <dl appInfoList>
           @if (showFacts() && f.startTime) {
             <div data-start-time [attr.data-half]="f.location ? '' : null">
@@ -90,6 +91,15 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
               <dd>{{ f.priceGuests }}</dd>
             </div>
           }
+        </dl>
+        }
+        @if (f.priceGuests && features.has('guests')) {
+          <!-- The club rule that was repeated in every description: directly under the prices (it is about guests),
+               not at the end of the list where it read like a note on the carts -->
+          <p data-guest-priority class="-mt-2 pl-9 text-sm text-muted-foreground">{{ 'events.guest_priority' | t }}</p>
+        }
+        @if (f.registrationClose || f.carts) {
+        <dl appInfoList>
           @if (f.registrationClose) {
             <div>
               <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'events.registration_close' | t }}</span></dt>
@@ -103,9 +113,6 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
             </div>
           }
         </dl>
-        @if (f.priceGuests && features.has('guests')) {
-          <!-- The club rule that was repeated in every description; in the text column, under the prices -->
-          <p data-guest-priority class="-mt-2 pl-9 text-sm text-muted-foreground">{{ 'events.guest_priority' | t }}</p>
         }
       }
       @if (f.description) {

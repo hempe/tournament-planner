@@ -74,6 +74,25 @@ describe('EventFacts', () => {
     expect(long.querySelector('[data-price-guests]')?.hasAttribute('data-half')).toBe(false);
   });
 
+  it('the club rule sits directly under the prices, before deadline and carts', async () => {
+    const el = await render({ ...copa, registrationClose: '2099-12-05T18:00:00', carts: { available: 9, total: 10 } });
+
+    const rule = el.querySelector('[data-guest-priority]')!;
+    const guests = el.querySelector('[data-price-guests]')!;
+    const carts = el.querySelector('[data-carts]')!;
+    expect(guests.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rule.compareDocumentPosition(carts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('Amigos without prices: no empty list before the deadline', async () => {
+    setTestFlavor(amigosFlavor);
+    const el = await render({ ...copa, priceMembers: null, priceGuests: null, registrationClose: '2099-12-05T18:00:00' });
+
+    const lists = Array.from(el.querySelectorAll('dl'));
+    expect(lists.length).toBe(1);
+    expect(lists[0].children.length).toBe(1);
+  });
+
   it('no guest price: no club rule line', async () => {
     const el = await render({ ...copa, priceGuests: null });
 
