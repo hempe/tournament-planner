@@ -388,6 +388,7 @@
         "legend_social": "Gesellschaftlicher Anlass",
         "add_event_on": "Anlass am :date hinzufügen",
         "today": "Heute",
+        "today_is": "Heute: :date",
         "participants": ":joined von :capacity"
     },
     "guests": {

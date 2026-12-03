@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -13,7 +12,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 
 @Component({
   selector: 'app-header',
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, NgIcon, HlmButtonImports, TranslatePipe],
+  imports: [RouterLink, RouterLinkActive, NgIcon, HlmButtonImports, TranslatePipe],
   providers: [provideIcons({ lucideChevronLeft, lucideLogIn, lucideLogOut })],
   // The host and (on phones) the <header> box dissolve, so the sticky green bar is not limited to the header's height
   host: { class: 'contents' },
@@ -81,9 +80,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
         data-branding-row
         class="relative flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden bg-background p-[10px]"
         [class]="homeBand() ? bandClasses : 'max-sm:border-b max-sm:border-border'"
-        [class.max-sm:hidden]="back.current() !== null && !session.isAdmin()"
+        [class.max-sm:pb-16]="homeBand() && band.overlap()"
+        [class.max-sm:hidden]="back.current() !== null"
       >
-        <!-- Phones, start page / login (members): the band look of the tournament page – club name in white on the club
+        <!-- Phones, start page / login (members and admins – admins have their menu in the tab bar): the band look of the tournament page – club name in white on the club
              green, the crest faded behind (the crest itself stays in full colour) -->
         @if (homeBand()) {
           <img [src]="flavor.logo" alt="" aria-hidden="true" class="pointer-events-none absolute -top-10 -right-12 size-52 opacity-[0.1] select-none sm:hidden" />
@@ -106,15 +106,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
             {{ 'app.club_name_line1' | t }}<br />{{ 'app.club_name_line2' | t }}
           </a>
         </div>
-        @if (homeBand()) {
-          @if (band.content(); as bandContent) {
-            <!-- Content a page puts into the band (the calendar's month navigation), phones only -->
-            <div data-band-slot class="relative w-full sm:hidden"><ng-container *ngTemplateOutlet="bandContent" /></div>
-          }
-        }
         @if (session.isAdmin()) {
-          <!-- Admin navigation in the style of the website menu: active item green and underlined -->
-          <nav class="flex w-full justify-center gap-5 text-[15px] md:ml-auto md:w-auto md:justify-end md:pr-2">
+          <!-- Admin navigation in the style of the website menu: active item green and underlined. Desktop only – on phones
+               the admin has the tab bar at the bottom (AdminTabBar) and the same green start band as members -->
+          <nav data-admin-nav class="flex w-full justify-center gap-5 text-[15px] max-sm:hidden md:ml-auto md:w-auto md:justify-end md:pr-2">
             <a
               routerLink="/"
               routerLinkActive="text-primary! border-primary!"
@@ -138,9 +133,9 @@ export class Header {
   protected readonly session = inject(SessionStore);
   protected readonly flavor = inject(FLAVOR);
   protected readonly back = inject(BackTarget);
-  /** Phones: the logo row of the start page and login looks like the tournament page's header band (not for admins –
-   *  their menu sits in this row). */
-  protected readonly homeBand = computed(() => this.back.current() === null && !this.session.isAdmin());
+  /** Phones: the logo row of the start page and login looks like the tournament page's header band – for admins too
+   *  (their menu is the tab bar at the bottom on phones). */
+  protected readonly homeBand = computed(() => this.back.current() === null);
   protected readonly bandClasses =
     'max-sm:bg-linear-to-br max-sm:from-primary max-sm:to-[color-mix(in_oklch,var(--primary)_70%,black)] max-sm:pb-4';
   private readonly notify = inject(Notify);
@@ -150,7 +145,7 @@ export class Header {
   protected readonly greetingClasses =
     'mr-auto min-w-0 truncate pt-[0.3em] font-semibold sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out';
   protected readonly band = inject(HeaderBand);
-  /** Tell pages whether the green start band is there (they put e.g. the month navigation into it). */
+  /** Tell pages whether the green start band is there (the calendar then pulls its month card into it). */
   private readonly bandAvailable = effect(() => this.band.available.set(this.homeBand()));
   protected readonly backClasses =
     'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-3 motion-safe:duration-300 motion-safe:ease-out mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';

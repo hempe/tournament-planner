@@ -388,6 +388,7 @@
         "legend_social": "Evento social",
         "add_event_on": "Añadir evento el :date",
         "today": "Hoy",
+        "today_is": "Hoy: :date",
         "participants": ":joined de :capacity"
     },
     "guests": {

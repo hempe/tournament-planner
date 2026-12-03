@@ -1,27 +1,15 @@
-import { Injectable, TemplateRef, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 /**
- * Lets a page put content into the green start band of the header (phones, start page, members): the calendar's
- * "‹ Dezember 2026 ›" then sits in the band instead of a plain row below it.
+ * The green start band of the header (phones, start page and lists) and a page that wants a card to reach into it
+ * (the calendar's month navigation, like the status card on the tournament page reaches into its header band).
  *
- * The header sets `available` while it shows the band; a page registers a template while it is shown and falls back to
- * its own markup whenever the band is not there (desktop, admins, other pages).
+ * The header sets `available` while it shows the band and leaves room at its bottom while `overlap` is requested.
  */
 @Injectable({ providedIn: 'root' })
 export class HeaderBand {
   /** The header currently shows the green start band (phones). */
   readonly available = signal(false);
-  private readonly _content = signal<TemplateRef<unknown> | null>(null);
-  readonly content = this._content.asReadonly();
-
-  set(template: TemplateRef<unknown>): void {
-    this._content.set(template);
-  }
-
-  /** Only clears the slot if it still holds this page's template (the next page may have set its own already). */
-  clear(template: TemplateRef<unknown>): void {
-    if (this._content() === template) {
-      this._content.set(null);
-    }
-  }
+  /** A page puts a card over the band's lower edge: the band gets extra room at the bottom. */
+  readonly overlap = signal(false);
 }

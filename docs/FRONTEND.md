@@ -114,9 +114,14 @@ strong = open, not to an exact colour. Tournament cards show the fill bar ("54 v
 phone list and the desktop list, not in the desktop month grid (cells too small).
 In the lists the card icons (state, register button) sit top right, so the fill bar has the full width; in the month
 grid they stay bottom right. Phones, start page: "Hallo <Vorname>" sits in the green bar where "‹ Zurück" appears on
-sub-pages (both fade in), and for members the month navigation "‹ Dezember 2026 ›" (+ "Heute") lives in the green band
-(`core/layout/header-band.ts`: the calendar hands a template to the header; admins, desktop and other pages keep the
-page's own row).
+sub-pages (both fade in). The month navigation is a white card reaching into the green band (like the status card on the
+tournament page; `core/layout/header-band.ts`: the calendar asks the header for room at the band's bottom), with a line
+below the month that keeps its height (variants for that line: `docs/ux/2026-12-03/concept-month-card.jpg`). Desktop
+keeps the page's own row.
+
+Admins on phones (`core/layout/admin-tab-bar.ts`): Startseite, Anlässe and Benutzer as a tab bar at the bottom (members
+have none); the menu row under the logo is desktop only, so admins get the same green start band. The tournament list's
+selection bar sits just above the tab bar.
 
 Tournament facts (`features/events/event-facts.ts`, tournament and guest pages), in the order of the questions a member
 asks before deciding (the same in every language): Start + Ort (when/where; side by side only when both are set),

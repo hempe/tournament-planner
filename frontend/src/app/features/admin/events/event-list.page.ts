@@ -126,10 +126,10 @@ function bulkValue(e: EventSummaryDto, field: BulkField): string | boolean {
         </ng-template>
 
         @if (selectedEvents().length > 0) {
-          <!-- Desktop: sticky above the list; phones: fixed at the bottom (the green bar is sticky at the top) -->
+          <!-- Desktop: sticky above the list; phones: fixed at the bottom, just above the admin tab bar (the green bar is sticky at the top) -->
           <div
             data-selection-bar
-            class="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-background p-2 pl-3 shadow-sm max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:z-30 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))] max-sm:shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+            class="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-background p-2 pl-3 shadow-sm max-sm:fixed max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-sm:z-30 max-sm:rounded-none max-sm:border-x-0 max-sm:shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
           >
             <span class="pt-[0.3em] text-sm font-medium sm:flex-1">{{ 'events.selected_count' | tc: selectedEvents().length }}</span>
             @if (!editingDescription()) {

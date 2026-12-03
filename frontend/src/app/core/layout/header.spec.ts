@@ -1,4 +1,4 @@
-import { Component, TemplateRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { UserDto } from '../api/generated';
@@ -8,16 +8,6 @@ import { I18n } from '../i18n/i18n';
 import { BackTarget } from './back-target';
 import { HeaderBand } from './header-band';
 import { Header } from './header';
-
-@Component({
-  imports: [Header],
-  template: `<app-header /><ng-template #nav><span>Dezember 2026</span></ng-template>`,
-})
-class Slotted {
-  private readonly nav = viewChild.required<TemplateRef<unknown>>('nav');
-  private readonly band = inject(HeaderBand);
-  private readonly register = effect(() => this.band.set(this.nav()));
-}
 
 describe('Header', () => {
   const user = signal<UserDto | null>(null);
@@ -159,7 +149,7 @@ describe('Header', () => {
     expect(el.querySelector('[data-login]')).not.toBeNull();
   });
 
-  it('branding row: on phones hidden on sub-pages (admins keep their menu), always shown from sm up', async () => {
+  it('branding row: on phones hidden on sub-pages (admins too – their menu is the tab bar), always shown from sm up', async () => {
     user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
     const back = TestBed.inject(BackTarget);
     const fixture = TestBed.createComponent(Header);
@@ -178,9 +168,9 @@ describe('Header', () => {
 
     user.set({ ...user()!, isAdmin: true });
     await fixture.whenStable();
-    expect(hiddenOnPhones('[data-branding-row]')).toBe(false);
-    expect(hiddenOnPhones('[data-branding]')).toBe(true);
-    expect(el.querySelector('nav')).not.toBeNull();
+    expect(hiddenOnPhones('[data-branding-row]')).toBe(true);
+    // the admin menu stays for desktop, hidden on phones
+    expect(hiddenOnPhones('[data-admin-nav]')).toBe(true);
   });
 
   it('green bar: sticky on phones only, the header box dissolves there so the bar can stay pinned', async () => {
@@ -198,7 +188,7 @@ describe('Header', () => {
     expect(bar.classList.contains('max-sm:transform-gpu')).toBe(true);
   });
 
-  it('admins: "Hallo <first name>" in the bar too; their start row has the menu, not the band (no band slot)', async () => {
+  it('admins: "Hallo <first name>" in the bar too, and the same green start band (their menu is the tab bar on phones)', async () => {
     user.set({ id: 2, username: 'ada', firstName: 'Ada', lastName: 'Admin', displayName: 'Ada Admin', isAdmin: true });
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
@@ -206,23 +196,28 @@ describe('Header', () => {
     const signedIn = el.querySelector('[data-greeting]')!;
     expect(signedIn.textContent?.trim()).toBe('Hallo Ada');
     expect(signedIn.closest('[data-top-bar]')).not.toBeNull();
-    expect(TestBed.inject(HeaderBand).available()).toBe(false);
+    expect(TestBed.inject(HeaderBand).available()).toBe(true);
+    expect(el.querySelector('[data-branding-row]')?.className).toContain('max-sm:from-primary');
   });
 
-  it('members on the start page: the band is there and shows what a page puts into it (calendar month navigation)', async () => {
+  it('start page: the band is there; when a page puts a card over its edge (calendar), it leaves room at the bottom', async () => {
     user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
-    const fixture = TestBed.createComponent(Slotted);
+    const band = TestBed.inject(HeaderBand);
+    const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
+    const row = () => (fixture.nativeElement as HTMLElement).querySelector('[data-branding-row]')!;
 
-    expect(TestBed.inject(HeaderBand).available()).toBe(true);
-    expect(el.querySelector('[data-band-slot]')?.textContent).toContain('Dezember 2026');
+    expect(band.available()).toBe(true);
+    expect(row().classList.contains('max-sm:pb-16')).toBe(false);
+    band.overlap.set(true);
+    await fixture.whenStable();
+    expect(row().classList.contains('max-sm:pb-16')).toBe(true);
 
-    // a sub-page ("Zurück"): no band, nothing in it
+    // a sub-page ("Zurück"): no band
     TestBed.inject(BackTarget).set({ link: '/', queryParams: null });
     await fixture.whenStable();
-    expect(TestBed.inject(HeaderBand).available()).toBe(false);
-    expect(el.querySelector('[data-band-slot]')).toBeNull();
+    expect(band.available()).toBe(false);
+    band.overlap.set(false);
   });
 
   it('greets with the full name when the account has no first name', async () => {
@@ -285,7 +280,7 @@ describe('Header', () => {
     expect(link().getAttribute('href')).toBe('/');
   });
 
-  it('phones: the start page logo row looks like the tournament header band (members), not for admins or sub-pages', async () => {
+  it('phones: the start page logo row looks like the tournament header band (members and admins), not on sub-pages', async () => {
     const back = TestBed.inject(BackTarget);
     user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
     const fixture = TestBed.createComponent(Header);
@@ -302,7 +297,7 @@ describe('Header', () => {
     back.clear(back.current()!);
     user.set({ ...user()!, isAdmin: true });
     await fixture.whenStable();
-    expect(row().className).not.toContain('max-sm:from-primary');
+    expect(row().className).toContain('max-sm:from-primary');
   });
 
   it('phones: the green bar takes the colour of a dinner band', async () => {

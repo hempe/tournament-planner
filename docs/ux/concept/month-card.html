@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: #fff; padding: 24px; width: 1720px; }
+  h1.page { font-size: 24px; margin-bottom: 4px; }
+  p.lead { color: var(--ink2); font-size: 15px; margin-bottom: 18px; max-width: 1500px; }
+  .grid { display: grid; grid-template-columns: 120px repeat(4, 380px); gap: 18px 24px; align-items: start; }
+  .colhead h2 { font-size: 18px; }
+  .colhead p { font-size: 14px; color: var(--ink2); margin-top: 2px; }
+  .rowhead { font-size: 15px; font-weight: 600; color: var(--ink2); padding-top: 120px; }
+  .phone { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #fff; height: 360px; position: relative; }
+  .band { background: linear-gradient(160deg, var(--g700), var(--g900)); color: #fff; padding: 0 16px 72px; position: relative; overflow: hidden; }
+  .band .topbar { height: 54px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 17px; }
+  .band .topbar .lo { background: rgba(255,255,255,.18); border-radius: 99px; padding: 7px 14px 4px; font-size: 15px; }
+  .band .brand { display: flex; gap: 14px; align-items: center; }
+  .band .brand img { width: 58px; height: 58px; background: #fff; border-radius: 50%; }
+  .band .brand span { font-size: 12px; font-weight: 600; line-height: 1.2; }
+  .band .crest { position: absolute; right: -60px; top: 40px; width: 200px; opacity: .1; }
+  .mc { position: relative; margin: -56px 14px 0; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgb(30 40 10/.08), 0 6px 20px rgb(30 40 10/.08); padding: 10px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .arrow { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 22px; color: var(--ink); flex: none; }
+  .title { font-size: 20px; font-weight: 600; text-align: center; }
+  .sub { font-size: 13px; color: var(--ink2); text-align: center; margin-top: 2px; height: 26px; display: flex; align-items: center; justify-content: center; }
+  .pill { background: rgba(79,116,16,.1); color: var(--g700); font-weight: 600; border-radius: 99px; padding: 4px 12px 2px; font-size: 13px; }
+  .link { color: var(--g700); font-weight: 600; font-size: 14px; }
+  .ev { margin: 12px 14px 0; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .ev.reg { background: #d0e8b7; } .ev.open { background: var(--g700); color: #fff; }
+  .ev small { display: block; opacity: .8; font-size: 12px; }
+  .bad { outline: 3px solid #e0a3ad; outline-offset: 3px; border-radius: 6px; }
+  /* B */
+  .nbtn { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 12px 0 8px; border-radius: 99px; border: 1.5px solid var(--line); font-size: 15px; font-weight: 500; color: var(--ink); }
+  .nbtn.r { padding: 0 8px 0 12px; }
+  /* C */
+  .strip { display: flex; gap: 6px; overflow: hidden; padding: 2px 2px 0; }
+  .chip { flex: 1; text-align: center; border-radius: 12px; padding: 7px 0 4px; font-size: 15px; font-weight: 600; color: var(--ink2); border: 1.5px solid var(--line); position: relative; }
+  .chip.sel { background: var(--g700); color: #fff; border-color: var(--g700); }
+  .chip .now { display: block; font-size: 10px; font-weight: 600; letter-spacing: .03em; color: var(--g700); margin-top: -1px; }
+  .chip.sel .now { color: #fff; opacity: .9; }
+  .chip .y { display: block; font-size: 10px; font-weight: 500; opacity: .7; }
+  .stitle { font-size: 13px; color: var(--ink2); text-align: center; margin-top: 6px; }
+  /* D */
+  .tile { width: 44px; height: 44px; border-radius: 12px; background: var(--g50); color: var(--g700); display: grid; place-items: center; text-align: center; line-height: 1; flex: none; }
+  .tile b { font-size: 11px; letter-spacing: .05em; } .tile i { font-style: normal; font-size: 17px; font-weight: 700; }
+  .d-arrows { display: flex; gap: 6px; }
+  .d-today { height: 44px; border-radius: 99px; padding: 0 12px; display: flex; align-items: center; gap: 5px; background: rgba(79,116,16,.1); color: var(--g700); font-weight: 600; font-size: 14px; }
+  .note { font-size: 13px; color: var(--ink2); margin: 10px 4px 0; }
+  .verdict { font-size: 14px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+  .verdict b { color: var(--g700); }
+</style></head><body>
+<h1 class="page t">Monatsnavigation auf dem Handy – Varianten</h1>
+<p class="lead t">Oben jeweils der aktuelle Monat (Dezember), darunter ein anderer Monat (Januar). Die Karte ragt wie „Du bist angemeldet“ in das grüne Band. Gesucht: klar, wohin ein Tipp führt, und keine Sprünge in der Höhe beim Blättern.</p>
+
+<div class="grid">
+  <div></div>
+  <div class="colhead"><h2 class="t">A – wie jetzt gebaut</h2><p class="t">Datum bzw. „Heute“-Knopf in der Zeile unter dem Monat</p></div>
+  <div class="colhead"><h2 class="t">B – Nachbarmonate beschriftet</h2><p class="t">Pfeile sagen, wohin sie führen; zurück mit Verb und Ziel</p></div>
+  <div class="colhead"><h2 class="t">C – Monatsleiste</h2><p class="t">Monate als Chips, der heutige mit Punkt „heute“</p></div>
+  <div class="colhead"><h2 class="t">D – Kalenderblatt + Zusammenfassung</h2><p class="t">Monat als Kachel, Anzahl Termine, Pfeile rechts</p></div>
+
+  <!-- ================= current month ================= -->
+  <div class="rowhead t">Aktueller Monat<br>(Dezember)</div>
+  <!-- A -->
+  <div class="phone">
+    <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+      <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+      <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+    <div class="mc"><div class="row"><span class="arrow">‹</span><div class="title t">Dezember 2026</div><span class="arrow">›</span></div>
+      <div class="sub t">Heute: Donnerstag, 3. Dezember</div></div>
+    <div class="ev reg t">Damen- und Herrentag<small>Angemeldet</small></div>
+  </div>
+  <!-- B -->
+  <div class="phone">
+    <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+      <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+      <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+    <div class="mc"><div class="row"><span class="nbtn t">‹ Nov</span><div class="title t">Dezember</div><span class="nbtn r t">Jan ›</span></div>
+      <div class="sub t">Heute ist Donnerstag, 3. Dezember</div></div>
+    <div class="ev reg t">Damen- und Herrentag<small>Angemeldet</small></div>
+  </div>
+  <!-- C -->
+  <div class="phone">
+    <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+      <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+      <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+    <div class="mc"><div class="strip">
+        <span class="chip t">Nov</span><span class="chip sel t">Dez<span class="now">● heute</span></span><span class="chip t">Jan<span class="y">2027</span></span><span class="chip t">Feb</span><span class="chip t">Mär</span></div>
+      <div class="stitle t">Dezember 2026 · 6 Turniere</div></div>
+    <div class="ev reg t">Damen- und Herrentag<small>Angemeldet</small></div>
+  </div>
+  <!-- D -->
+  <div class="phone">
+    <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+      <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+      <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+    <div class="mc"><div class="row" style="justify-content:flex-start;gap:12px">
+        <span class="tile t"><span><b>DEZ</b><br><i>26</i></span></span>
+        <div style="flex:1"><div class="title t" style="text-align:left;font-size:18px">Dezember 2026</div><div class="t" style="font-size:13px;color:var(--ink2)">6 Turniere · 2 angemeldet</div></div>
+        <div class="d-arrows"><span class="arrow">‹</span><span class="arrow">›</span></div></div></div>
+    <div class="ev reg t">Damen- und Herrentag<small>Angemeldet</small></div>
+  </div>
+
+  <!-- ================= another month ================= -->
+  <div class="rowhead t">Anderer Monat<br>(Januar)</div>
+  <!-- A -->
+  <div>
+    <div class="phone">
+      <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+        <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+        <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+      <div class="mc"><div class="row"><span class="arrow">‹</span><div class="title t">Januar 2027</div><span class="arrow">›</span></div>
+        <div class="sub"><span class="pill bad t">Heute</span></div></div>
+      <div class="ev open t">Gemischtes Turnier<small>18 Plätze frei</small></div>
+    </div>
+    <div class="verdict t">„Heute“ liest sich wie eine Beschriftung („das ist heute“), nicht wie „bring mich zu heute“.</div>
+  </div>
+  <!-- B -->
+  <div>
+    <div class="phone">
+      <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+        <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+        <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+      <div class="mc"><div class="row"><span class="nbtn t">‹ Dez</span><div class="title t">Januar 2027</div><span class="nbtn r t">Feb ›</span></div>
+        <div class="sub"><span class="link t">↩ Zurück zum Dezember</span></div></div>
+      <div class="ev open t">Gemischtes Turnier<small>18 Plätze frei</small></div>
+    </div>
+    <div class="verdict t"><b>Eindeutig:</b> jeder Knopf sagt sein Ziel. Gleiche Höhe in beiden Zuständen. Klein: zwei Zeilen Text.</div>
+  </div>
+  <!-- C -->
+  <div>
+    <div class="phone">
+      <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+        <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+        <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+      <div class="mc"><div class="strip">
+          <span class="chip t">Nov</span><span class="chip t">Dez<span class="now">● heute</span></span><span class="chip sel t">Jan<span class="y">2027</span></span><span class="chip t">Feb</span><span class="chip t">Mär</span></div>
+        <div class="stitle t">Januar 2027 · 8 Turniere</div></div>
+      <div class="ev open t">Gemischtes Turnier<small>18 Plätze frei</small></div>
+    </div>
+    <div class="verdict t"><b>App-artig:</b> kein „zurück“ nötig, der heutige Monat ist immer sichtbar und markiert. Monate weit weg (Sommer) brauchen Wischen.</div>
+  </div>
+  <!-- D -->
+  <div>
+    <div class="phone">
+      <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+        <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+        <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+      <div class="mc"><div class="row" style="justify-content:flex-start;gap:12px">
+          <span class="tile t"><span><b>JAN</b><br><i>27</i></span></span>
+          <div style="flex:1"><div class="title t" style="text-align:left;font-size:18px">Januar 2027</div><div class="t" style="font-size:13px;color:var(--ink2)">8 Turniere · 1 angemeldet</div></div>
+          <div class="d-arrows"><span class="arrow">‹</span><span class="arrow">›</span></div></div>
+        <div class="sub" style="justify-content:flex-start;margin-top:8px"><span class="link t">↩ Zurück zum Dezember</span></div></div>
+      <div class="ev open t">Gemischtes Turnier<small>18 Plätze frei</small></div>
+    </div>
+    <div class="verdict t">Schön kompakt und informativ – aber der „zurück“-Link ändert wieder die Höhe (oder braucht eine Reserve-Zeile).</div>
+  </div>
+</div>
+</body></html>

@@ -4,11 +4,12 @@ import { HlmToasterImports } from '@ui/sonner';
 import { ConfirmDialog } from './core/feedback/confirm-dialog';
 import { Footer } from './core/layout/footer';
 import { Header } from './core/layout/header';
+import { AdminTabBar } from './core/layout/admin-tab-bar';
 import { UpdateService } from './core/update/update.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Footer, ConfirmDialog, HlmToasterImports],
+  imports: [RouterOutlet, Header, Footer, AdminTabBar, ConfirmDialog, HlmToasterImports],
   template: `
     <!--
       Phones: extra space at the bottom (as on the previous site, 150px) so mobile browser toolbars
@@ -21,6 +22,8 @@ import { UpdateService } from './core/update/update.service';
       </main>
       <app-footer />
     </div>
+    <!-- Admins on phones: Startseite / Anlässe / Benutzer at the bottom -->
+    <app-admin-tab-bar />
     <hlm-toaster />
     <app-confirm-dialog />
   `,

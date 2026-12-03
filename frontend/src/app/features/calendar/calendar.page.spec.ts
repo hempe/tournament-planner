@@ -264,16 +264,22 @@ describe('CalendarPage', () => {
     expect(el.querySelector('[data-month-grid] [data-card-icons]')?.className).toContain('bottom-1.5');
   });
 
-  it('with the green start band (members, phones): the month navigation goes into the band, the page row hides on phones', async () => {
+  it('with the green start band (phones): the month navigation is a card reaching into the band; the page row hides', async () => {
     const band = TestBed.inject(HeaderBand);
     band.available.set(true);
     const { el, fixture } = await render({ month: '2099-06' });
 
-    expect(band.content()).not.toBeNull();
+    expect(band.overlap()).toBe(true);
+    const card = el.querySelector('[data-month-card]')!;
+    expect(card.className).toContain('-mt-14');
+    expect(card.querySelector('h1')?.textContent).toContain('2099');
+    // another month: "Heute" to jump back, in the same line the date takes on the current month (no jump)
+    expect(card.querySelector('[data-today]')).not.toBeNull();
     expect(el.querySelector('[data-month-nav]')?.className).toContain('max-sm:hidden');
 
     fixture.destroy();
-    expect(band.content()).toBeNull();
+    expect(band.overlap()).toBe(false);
+    band.available.set(false);
   });
 
   it('phone list: cards show the fill bar ("3 von 10") like the desktop list; the month grid does not', async () => {
