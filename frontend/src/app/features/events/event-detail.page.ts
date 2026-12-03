@@ -76,13 +76,13 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
               @if (d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
               <dl appInfoList [class.border-t]="d.description" [class.pt-4]="d.description">
               @if (d.priceMembers) {
-                <div>
+                <div data-half>
                   <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
                   <dd>{{ d.priceMembers }}</dd>
                 </div>
               }
               @if (d.priceGuests) {
-                <div>
+                <div data-half>
                   <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
                   <dd>{{ d.priceGuests }}</dd>
                 </div>

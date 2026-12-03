@@ -48,13 +48,13 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
               @if (e.priceMembers || e.priceGuests || e.registrationClose) {
               <dl appInfoList [class.border-t]="e.description" [class.pt-4]="e.description">
               @if (e.priceMembers) {
-                <div>
+                <div data-half>
                   <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
                   <dd>{{ e.priceMembers }}</dd>
                 </div>
               }
               @if (e.priceGuests) {
-                <div>
+                <div data-half>
                   <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
                   <dd>{{ e.priceGuests }}</dd>
                 </div>

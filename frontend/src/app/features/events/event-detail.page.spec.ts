@@ -263,6 +263,11 @@ describe('EventDetailPage', () => {
     const rows = Array.from(list.querySelectorAll(':scope > div'));
     expect(rows.map((r) => r.querySelector('dt ng-icon')?.getAttribute('aria-hidden'))).toEqual(rows.map(() => 'true'));
     expect(rows.map((r) => r.querySelector('dt')?.textContent?.trim())).toContain('Preis für Mitglieder');
+    // the two prices share a line (InfoList data-half), the rest take the full width
+    expect(rows.filter((r) => r.hasAttribute('data-half')).map((r) => r.querySelector('dt')?.textContent?.trim())).toEqual([
+      'Preis für Mitglieder',
+      'Preis für Gäste',
+    ]);
   });
 
   it('details card without a description: no divider above the icon rows', async () => {
