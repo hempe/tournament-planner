@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { HeaderBand } from '../../core/layout/header-band';
 import { Router, provideRouter } from '@angular/router';
 import { ApiClient } from '../../core/api/api-client';
 import { CalendarDto, EventSummaryDto, SocialEventSummaryDto } from '../../core/api/generated';
@@ -254,6 +255,25 @@ describe('CalendarPage', () => {
     const { el } = await render();
 
     expect(el.textContent).toContain('Fehler');
+  });
+
+  it('lists: card icons top right (the fill bar takes the full width); month grid: bottom right', async () => {
+    const { el } = await render({ month: '2099-06' });
+
+    expect(el.querySelector('[data-phone-list] [data-card-icons]')?.className).toContain('top-2.5');
+    expect(el.querySelector('[data-month-grid] [data-card-icons]')?.className).toContain('bottom-1.5');
+  });
+
+  it('with the green start band (members, phones): the month navigation goes into the band, the page row hides on phones', async () => {
+    const band = TestBed.inject(HeaderBand);
+    band.available.set(true);
+    const { el, fixture } = await render({ month: '2099-06' });
+
+    expect(band.content()).not.toBeNull();
+    expect(el.querySelector('[data-month-nav]')?.className).toContain('max-sm:hidden');
+
+    fixture.destroy();
+    expect(band.content()).toBeNull();
   });
 
   it('phone list: cards show the fill bar ("3 von 10") like the desktop list; the month grid does not', async () => {

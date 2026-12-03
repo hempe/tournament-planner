@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideLogIn, lucideLogOut } from '@ng-icons/lucide';
@@ -7,11 +8,12 @@ import { SessionStore } from '../auth/session.store';
 import { FLAVOR } from '../flavor/flavor';
 import { Notify } from '../feedback/notify';
 import { BackTarget } from './back-target';
+import { HeaderBand } from './header-band';
 import { TranslatePipe } from '../i18n/translate.pipe';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, NgIcon, HlmButtonImports, TranslatePipe],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, NgIcon, HlmButtonImports, TranslatePipe],
   providers: [provideIcons({ lucideChevronLeft, lucideLogIn, lucideLogOut })],
   // The host and (on phones) the <header> box dissolve, so the sticky green bar is not limited to the header's height
   host: { class: 'contents' },
@@ -39,6 +41,11 @@ import { TranslatePipe } from '../i18n/translate.pipe';
                 <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
               </a>
             }
+          } @else if (session.user(); as user) {
+            <!-- Phones, start page: "Hallo <first name>" in the place of "‹ Zurück", both fade in – a page change is a soft
+                 swap in the same spot, not a jump. Shows who is logged in (couples share a phone); full name without a first
+                 name -->
+            <span data-greeting [class]="greetingClasses">{{ 'nav.greeting' | t: { name: user.firstName || user.displayName } }}</span>
           }
           @if (session.loggedIn()) {
             <!-- Desktop only: on phones long names didn't fit next to "Zurück" (the start page greets "Hallo <first name>") -->
@@ -99,17 +106,10 @@ import { TranslatePipe } from '../i18n/translate.pipe';
             {{ 'app.club_name_line1' | t }}<br />{{ 'app.club_name_line2' | t }}
           </a>
         </div>
-        @if (back.current() === null) {
-          @if (session.user(); as user) {
-            <!-- Phones, start page: "Hallo <first name>" shows who is logged in (couples share a phone); the full name when
-                 there is no first name. Wraps instead of being cut off -->
-            <p
-              data-greeting
-              class="relative w-full pt-[0.3em] [overflow-wrap:anywhere] sm:hidden"
-              [class]="homeBand() ? 'text-white/90' : 'text-muted-foreground'"
-            >
-              {{ 'nav.greeting' | t: { name: user.firstName || user.displayName } }}
-            </p>
+        @if (homeBand()) {
+          @if (band.content(); as bandContent) {
+            <!-- Content a page puts into the band (the calendar's month navigation), phones only -->
+            <div data-band-slot class="relative w-full sm:hidden"><ng-container *ngTemplateOutlet="bandContent" /></div>
           }
         }
         @if (session.isAdmin()) {
@@ -147,6 +147,11 @@ export class Header {
   private readonly router = inject(Router);
 
   /** Phones: "Zurück" eases in (fade, short slide) instead of popping in on every page change. Off for "reduce motion". */
+  protected readonly greetingClasses =
+    'mr-auto min-w-0 truncate pt-[0.3em] font-semibold sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out';
+  protected readonly band = inject(HeaderBand);
+  /** Tell pages whether the green start band is there (they put e.g. the month navigation into it). */
+  private readonly bandAvailable = effect(() => this.band.available.set(this.homeBand()));
   protected readonly backClasses =
     'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-3 motion-safe:duration-300 motion-safe:ease-out mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
 

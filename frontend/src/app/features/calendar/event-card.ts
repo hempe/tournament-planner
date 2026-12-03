@@ -18,11 +18,13 @@ import { RegistrationFlow } from '../events/registration-flow';
   providers: [provideIcons({ phosphorUserCheckFill, phosphorHourglassFill, phosphorLockFill, lucideUserPlus })],
   template: `
     <ng-template #body>
-      <span class="block font-medium [overflow-wrap:anywhere] hyphens-auto">{{ event().name }}</span>
-      <span class="block pr-10 text-xs opacity-80">{{ status().key | t: status().params }}</span>
+      <!-- Lists (detailed): the icons sit top right, so the name leaves room there and the fill bar gets the full width;
+           month grid: bottom right as before (the cells are too narrow) -->
+      <span class="block font-medium [overflow-wrap:anywhere] hyphens-auto" [class.pr-10]="detailed()">{{ event().name }}</span>
+      <span class="block text-xs opacity-80" [class.pr-10]="!detailed()">{{ status().key | t: status().params }}</span>
       @if (detailed()) {
         <!-- capacity: registered of places (phone list and desktop list; not in the month grid) -->
-        <span data-capacity class="mt-2 flex items-center gap-2 pr-10 text-xs opacity-80">
+        <span data-capacity class="mt-2 flex items-center gap-2 text-xs opacity-80">
           <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-current/20">
             <span class="block h-full rounded-full bg-current/70" [style.width.%]="fill()"></span>
           </span>
@@ -77,13 +79,13 @@ import { RegistrationFlow } from '../events/registration-flow';
       class="relative rounded-md text-sm"
       [class]="stateClasses()"
     >
-      <!-- Name gets the full width; the state icon / register button sits bottom right -->
+      <!-- State icon / register button: top right in the lists (detailed), bottom right in the month grid -->
       @if (link(); as target) {
         <a [routerLink]="target" class="block p-2" [class.p-3]="detailed()"><ng-container *ngTemplateOutlet="body" /></a>
       } @else {
         <div class="p-2" [class.p-3]="detailed()"><ng-container *ngTemplateOutlet="body" /></div>
       }
-      <span class="absolute right-1.5 bottom-1.5 flex items-center gap-1">
+      <span data-card-icons class="absolute flex items-center gap-1" [class]="detailed() ? 'top-2.5 right-2.5' : 'right-1.5 bottom-1.5'">
         <ng-container *ngTemplateOutlet="icons" />
       </span>
     </div>

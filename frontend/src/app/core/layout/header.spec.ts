@@ -1,4 +1,4 @@
-import { computed, signal } from '@angular/core';
+import { Component, TemplateRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { UserDto } from '../api/generated';
@@ -6,7 +6,18 @@ import { SessionStore } from '../auth/session.store';
 import { Notify } from '../feedback/notify';
 import { I18n } from '../i18n/i18n';
 import { BackTarget } from './back-target';
+import { HeaderBand } from './header-band';
 import { Header } from './header';
+
+@Component({
+  imports: [Header],
+  template: `<app-header /><ng-template #nav><span>Dezember 2026</span></ng-template>`,
+})
+class Slotted {
+  private readonly nav = viewChild.required<TemplateRef<unknown>>('nav');
+  private readonly band = inject(HeaderBand);
+  private readonly register = effect(() => this.band.set(this.nav()));
+}
 
 describe('Header', () => {
   const user = signal<UserDto | null>(null);
@@ -119,7 +130,9 @@ describe('Header', () => {
     const signedIn = el.querySelector('[data-greeting]')!;
     expect(signedIn.textContent?.trim()).toBe('Hallo Jane');
     expect(signedIn.classList.contains('sm:hidden')).toBe(true);
-    expect(signedIn.classList.contains('text-white/90')).toBe(true);
+    // in the green bar, in the place of "‹ Zurück" (both fade in: a soft swap, not a jump)
+    expect(signedIn.closest('[data-top-bar]')).not.toBeNull();
+    expect(signedIn.className).toContain('motion-safe:fade-in');
 
     const target = { link: '/', queryParams: { month: '2099-06' } };
     back.set(target);
@@ -185,13 +198,31 @@ describe('Header', () => {
     expect(bar.classList.contains('max-sm:transform-gpu')).toBe(true);
   });
 
-  it('admins: "Hallo <first name>" in grey (their start row is white with the menu, not the green band)', async () => {
+  it('admins: "Hallo <first name>" in the bar too; their start row has the menu, not the band (no band slot)', async () => {
     user.set({ id: 2, username: 'ada', firstName: 'Ada', lastName: 'Admin', displayName: 'Ada Admin', isAdmin: true });
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
-    const signedIn = (fixture.nativeElement as HTMLElement).querySelector('[data-greeting]')!;
+    const el = fixture.nativeElement as HTMLElement;
+    const signedIn = el.querySelector('[data-greeting]')!;
     expect(signedIn.textContent?.trim()).toBe('Hallo Ada');
-    expect(signedIn.classList.contains('text-muted-foreground')).toBe(true);
+    expect(signedIn.closest('[data-top-bar]')).not.toBeNull();
+    expect(TestBed.inject(HeaderBand).available()).toBe(false);
+  });
+
+  it('members on the start page: the band is there and shows what a page puts into it (calendar month navigation)', async () => {
+    user.set({ id: 1, username: 'jane', firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe', isAdmin: false });
+    const fixture = TestBed.createComponent(Slotted);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(TestBed.inject(HeaderBand).available()).toBe(true);
+    expect(el.querySelector('[data-band-slot]')?.textContent).toContain('Dezember 2026');
+
+    // a sub-page ("Zurück"): no band, nothing in it
+    TestBed.inject(BackTarget).set({ link: '/', queryParams: null });
+    await fixture.whenStable();
+    expect(TestBed.inject(HeaderBand).available()).toBe(false);
+    expect(el.querySelector('[data-band-slot]')).toBeNull();
   });
 
   it('greets with the full name when the account has no first name', async () => {

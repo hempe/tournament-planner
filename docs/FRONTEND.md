@@ -112,6 +112,11 @@ gave only 2.4:1), everywhere including open tournaments in the calendar. `--prim
 derived from it (`#d0e8b7`: same OKLCH hue, lightness 0.90) – members are used to the contrast pale = registered,
 strong = open, not to an exact colour. Tournament cards show the fill bar ("54 von 80", `[data-capacity]`) in the
 phone list and the desktop list, not in the desktop month grid (cells too small).
+In the lists the card icons (state, register button) sit top right, so the fill bar has the full width; in the month
+grid they stay bottom right. Phones, start page: "Hallo <Vorname>" sits in the green bar where "‹ Zurück" appears on
+sub-pages (both fade in), and for members the month navigation "‹ Dezember 2026 ›" (+ "Heute") lives in the green band
+(`core/layout/header-band.ts`: the calendar hands a template to the header; admins, desktop and other pages keep the
+page's own row).
 
 Tournament facts (`features/events/event-facts.ts`, tournament and guest pages), in the order of the questions a member
 asks before deciding (the same in every language): Start + Ort (when/where; side by side only when both are set),

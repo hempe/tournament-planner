@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { LoadError } from '../../shared/ui/load-error';
-import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
+import { Component, DestroyRef, TemplateRef, computed, effect, inject, input, resource, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendarDays, lucideChevronLeft, lucideChevronRight, lucideList, lucidePlus } from '@ng-icons/lucide';
 import { Router, RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ import { EventCard } from './event-card';
 import { monthGrid, monthOf, resolveMonth, shiftMonth } from './month';
 import { SocialEventCard } from './social-event-card';
 import { Page } from '../../shared/ui/page';
+import { HeaderBand } from '../../core/layout/header-band';
 
 type DayItem =
   | { type: 'event'; event: EventSummaryDto }
@@ -30,8 +31,27 @@ const VIEW_STORAGE_KEY = 'tp.calendar-view';
   imports: [LoadError, NgTemplateOutlet, NgIcon, RouterLink, HlmButtonImports, HlmSpinner, TranslatePipe, EventCard, SocialEventCard, Page],
   providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePlus, lucideList, lucideCalendarDays })],
   template: `
+    <!-- Phones with the green start band: the month navigation lives in the band (HeaderBand), white on green -->
+    <ng-template #bandNav>
+      <div data-band-month class="flex items-center justify-between gap-2 pt-3">
+        <button type="button" [class]="bandButtonClasses" [attr.aria-label]="'calendar.previous_month' | t" (click)="go(-1)">
+          <ng-icon name="lucideChevronLeft" size="22" />
+        </button>
+        <div class="flex min-w-0 flex-col items-center">
+          <h1 class="pt-[0.3em] text-xl font-semibold text-white">{{ title() }}</h1>
+          @if (!isCurrentMonth()) {
+            <button type="button" data-today class="rounded-full bg-white/15 px-3 pt-[0.3em] text-sm font-medium text-white hover:bg-white/25" (click)="goToday()">
+              {{ 'calendar.today' | t }}
+            </button>
+          }
+        </div>
+        <button type="button" [class]="bandButtonClasses" [attr.aria-label]="'calendar.next_month' | t" (click)="go(1)">
+          <ng-icon name="lucideChevronRight" size="22" />
+        </button>
+      </div>
+    </ng-template>
     <div appPage width="wide">
-      <div class="flex items-center justify-between gap-2">
+      <div data-month-nav class="flex items-center justify-between gap-2" [class.max-sm:hidden]="band.available()">
         <button hlmBtn variant="outline" size="icon" type="button" [attr.aria-label]="'calendar.previous_month' | t" (click)="go(-1)">
           <ng-icon name="lucideChevronLeft" />
         </button>
@@ -77,7 +97,7 @@ const VIEW_STORAGE_KEY = 'tp.calendar-view';
               @if (item.type === 'event') {
                 <app-event-card [event]="item.event" [loggedIn]="session.loggedIn()" [detailed]="detailed" (registered)="reload()" />
               } @else {
-                <app-social-event-card [event]="item.social" />
+                <app-social-event-card [event]="item.social" [detailed]="detailed" />
               }
             }
           </div>
@@ -248,6 +268,13 @@ const VIEW_STORAGE_KEY = 'tp.calendar-view';
   `,
 })
 export class CalendarPage {
+  protected readonly band = inject(HeaderBand);
+  protected readonly bandButtonClasses =
+    'flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none';
+  private readonly bandNav = viewChild.required<TemplateRef<unknown>>('bandNav');
+  /** Hand the month navigation to the header's green band while this page is shown. */
+  private readonly bandSlot = effect(() => this.band.set(this.bandNav()));
+  private readonly bandRelease = inject(DestroyRef).onDestroy(() => this.band.clear(this.bandNav()));
   /** ?month=YYYY-MM (component input binding). */
   readonly month = input<string>();
   /** Legacy ?date=YYYY-MM-D from old bookmarks. */
