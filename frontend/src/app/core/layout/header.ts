@@ -172,11 +172,11 @@ export class Header {
   private static readonly swap = '[grid-area:1/1] transition-opacity ease-in-out motion-reduce:transition-none';
 
   /**
-   * A real crossfade: both start and end together (300 ms), so one text turns into the other. `starting:` makes a newly
+   * A real crossfade: both start and end together (500 ms), so one text turns into the other. `starting:` makes a newly
    * created "‹ Zurück" start transparent too – without it, it popped in at full opacity while "Hallo" still faded out.
    */
   protected swapState(visible: boolean): string {
-    return visible ? 'opacity-100 duration-300 starting:opacity-0' : 'pointer-events-none opacity-0 duration-300';
+    return visible ? 'opacity-100 duration-500 starting:opacity-0' : 'pointer-events-none opacity-0 duration-500';
   }
   /** Not interactive: lets every tap through to "‹ Zurück" underneath (the transparent greeting caught the taps). */
   protected readonly greetingClasses = `${Header.swap} pointer-events-none min-w-0 self-center truncate pt-[5px] font-semibold`;

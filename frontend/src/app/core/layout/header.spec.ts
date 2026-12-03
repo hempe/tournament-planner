@@ -255,7 +255,7 @@ describe('Header', () => {
     expect(backLink.className).not.toContain('slide-in');
     expect(backLink.className).not.toContain('animate-in');
     // a crossfade: both run at the same time and length (no delay); a newly created one starts transparent
-    expect(backLink.classList.contains('duration-300')).toBe(true);
+    expect(backLink.classList.contains('duration-500')).toBe(true);
     expect(backLink.className).not.toContain('delay-');
     expect(backLink.classList.contains('starting:opacity-0')).toBe(true);
   });
