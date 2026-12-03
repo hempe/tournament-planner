@@ -116,6 +116,12 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   <!-- Waitlist: the own place and that moving up happens by itself -->
                   <p data-waitlist-position class="text-muted-foreground">{{ 'events.waitlist_position' | t: { position } }}</p>
                 }
+                @if (d.event.carts !== null) {
+                  <!-- The own cart as a line under the status (like menu · table on the dinner page), no extra box -->
+                  <p data-my-cart class="text-muted-foreground">
+                    {{ (d.myRegistration?.cart ? 'events.has_cart' : 'events.no_cart_reserved') | t }}
+                  </p>
+                }
               </app-registration-status>
             </div>
           }
@@ -125,25 +131,21 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
             }
             @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
               @if (registered()) {
-                <!-- Own box: the cart is saved at once, separate from the comment's "Kommentar speichern" -->
-                <div data-my-cart class="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center">
-                  <span class="sm:flex-1">
-                    {{ (d.myRegistration?.cart ? 'events.has_cart' : 'events.no_cart_reserved') | t }}
-                  </span>
-                  @if (!d.event.isLocked) {
-                    <button
-                      hlmBtn
-                      variant="outline"
-                      type="button"
-                      class="w-full aria-disabled:opacity-50 sm:w-auto"
-                      [attr.aria-disabled]="noCartLeft(d) ? 'true' : null"
-                      [disabled]="busy()"
-                      (click)="noCartLeft(d) ? explainNoCart() : toggleCart(d)"
-                    >
-                      {{ (d.myRegistration?.cart ? 'events.return_cart' : 'events.take_cart') | t }}
-                    </button>
-                  }
-                </div>
+                <!-- Saved at once (separate from "Kommentar speichern"); a plain button, the card is the only frame -->
+                @if (!d.event.isLocked) {
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    type="button"
+                    data-cart-toggle
+                    class="w-full aria-disabled:opacity-50 sm:w-auto sm:self-start"
+                    [attr.aria-disabled]="noCartLeft(d) ? 'true' : null"
+                    [disabled]="busy()"
+                    (click)="noCartLeft(d) ? explainNoCart() : toggleCart(d)"
+                  >
+                    {{ (d.myRegistration?.cart ? 'events.return_cart' : 'events.take_cart') | t }}
+                  </button>
+                }
                 @if (!d.myRegistration?.cart && d.event.cartsAvailable === 0 && !d.event.isLocked) {
                   <p class="text-sm text-muted-foreground">{{ 'events.no_cart_left' | t }}</p>
                 }

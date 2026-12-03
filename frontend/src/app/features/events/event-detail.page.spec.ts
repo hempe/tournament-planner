@@ -192,6 +192,9 @@ describe('EventDetailPage', () => {
       const { fixture, el, button } = await render();
 
       expect(el.querySelector('[data-my-cart]')?.textContent).toContain('Du hast kein Cart reserviert.');
+      // a line under the status, not a framed box inside the card (no nested borders)
+      expect(el.querySelector('[data-my-cart]')?.closest('app-registration-status')).not.toBeNull();
+      expect(el.querySelector('[data-cart-toggle]')?.parentElement?.className).not.toContain('border');
       button('Cart reservieren')!.click();
       await fixture.whenStable();
 

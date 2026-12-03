@@ -112,6 +112,9 @@ derived from it (`#d0e8b7`: same OKLCH hue, lightness 0.90) – members are used
 strong = open, not to an exact colour. Tournament cards show the fill bar ("54 von 80", `[data-capacity]`) in the
 phone list and the desktop list, not in the desktop month grid (cells too small).
 
+Own cart (tournaments with carts): a grey line under the status ("Du hast ein Cart reserviert." `[data-my-cart]`) and
+a plain outline button "Cart reservieren / zurückgeben" (`[data-cart-toggle]`) – no framed box inside the card.
+
 Waitlist (full tournament): its own dialog (`ConfirmRequest.icon: 'waitlist'`, amber hourglass, "Turnier ist voll",
 "noch nicht angemeldet", amber button "Auf die Warteliste" via `ConfirmAction.warning`) instead of the green
 "Bestätigen"; afterwards an amber toast (`Notify.warning`) "Du stehst auf der Warteliste (Platz n)" instead of
