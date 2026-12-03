@@ -31,10 +31,12 @@ export class RegistrationStatus {
   readonly state = input.required<'registered' | 'waitlist'>();
   readonly tone = input<'primary' | 'social'>('primary');
 
+  /** Registered: solid club colour with a white icon (concept; like the solid icons of the info rows). The calendar
+   *  keeps its pale "done" colour – this is the detail page only. Waitlist stays light (not registered yet). */
   protected readonly circleClasses = computed(() => {
-    if (this.tone() === 'social') {
-      return 'bg-[var(--social-light)] text-[var(--social)]';
+    if (this.state() === 'waitlist') {
+      return 'bg-secondary text-foreground';
     }
-    return this.state() === 'waitlist' ? 'bg-secondary text-foreground' : 'bg-[var(--primary-light)] text-primary';
+    return this.tone() === 'social' ? 'bg-[var(--social)] text-white' : 'bg-primary text-primary-foreground';
   });
 }
