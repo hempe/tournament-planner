@@ -125,6 +125,10 @@ Keep these fields language-neutral ("35 € + Greenfee", "9:16, 9:24, … / 11:3
 translated, so English and Spanish members see a complete page; only the description is German. The admin form and bulk
 create have the fields (hints with such examples); "Vorgabewirksam" is ticked for new tournaments.
 
+External links (club website behind the logo, tournament calendar) always use `target="_blank" rel="noopener"`: the app
+is never navigated away – a new tab in the browser, the phone's browser layer in the installed app (no need to detect
+`display-mode: standalone`).
+
 Played and locked tournaments (`shared/ui/results-notice.ts`): from the tournament's day on, the page shows "Das Turnier
 hat stattgefunden / findet heute statt. Startliste und Resultate findest du im Turnierkalender des Clubs." with a link
 ("Zum Turnierkalender", new tab, flavor.json `resultsUrl`) instead of "Anmeldung geschlossen", and that card comes first;

@@ -41,6 +41,9 @@ describe('Header', () => {
     const logo = el.querySelector('img:not([aria-hidden])');
     expect(logo?.getAttribute('src')).toBe('/favicon.svg');
     expect(logo?.closest('a')?.getAttribute('href')).toBe('https://www.golfelfaro.es');
+    // external: never navigates the app away (new tab, or the phone's browser layer in the installed app)
+    expect(logo?.closest('a')?.getAttribute('target')).toBe('_blank');
+    expect(logo?.closest('a')?.getAttribute('rel')).toBe('noopener');
     const name = el.querySelector('[data-testid="site-name"]');
     expect(name?.textContent).toContain('CLUB DEPORTIVO DE GOLF');
     expect(name?.textContent).toContain('EL FARO DE MASPALOMAS');

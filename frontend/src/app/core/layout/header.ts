@@ -84,7 +84,8 @@ import { TranslatePipe } from '../i18n/translate.pipe';
         <div data-branding class="flex min-w-0 gap-5" [class.max-sm:hidden]="back.current() !== null">
           <!-- Logo from flavor.json; links to the club website when the flavour has one -->
           @if (flavor.website; as website) {
-            <a [href]="website" class="shrink-0"><img [src]="flavor.logo" [alt]="flavor.name" class="size-[75px] md:size-[100px]" /></a>
+            <!-- Leaves the app: a new tab / the phone's browser layer, so the app is never navigated away -->
+            <a [href]="website" target="_blank" rel="noopener" class="shrink-0"><img [src]="flavor.logo" [alt]="flavor.name" class="size-[75px] md:size-[100px]" /></a>
           } @else {
             <a routerLink="/" class="shrink-0"><img [src]="flavor.logo" [alt]="flavor.name" class="size-[75px] md:size-[100px]" /></a>
           }
