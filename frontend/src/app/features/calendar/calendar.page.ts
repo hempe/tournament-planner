@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { LoadError } from '../../shared/ui/load-error';
-import { Component, DestroyRef, computed, effect, inject, input, resource, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, resource, signal, linkedSignal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendarDays, lucideChevronLeft, lucideChevronRight, lucideList, lucidePlus } from '@ng-icons/lucide';
 import { Router, RouterLink } from '@angular/router';
@@ -35,32 +35,36 @@ const VIEW_STORAGE_KEY = 'tp.calendar-view';
       @if (band.available()) {
         <!-- Phones with the green start band: the month navigation as a white card reaching into the band (like the
              status card on the tournament page) – softens the hard edge between green and white -->
-        <div data-month-card class="relative -mt-14 rounded-2xl bg-card px-2 py-2 shadow-[0_1px_3px_rgb(30_40_10/0.08),0_6px_20px_rgb(30_40_10/0.08)] ring-1 ring-foreground/5 sm:hidden">
-          <!-- Arrows on the month's line; the "Heute" line hangs below and is always reserved (no jump when paging) -->
-          <div class="flex items-start justify-between gap-2">
-            <button hlmBtn variant="outline" size="icon" type="button" class="size-11 rounded-full" [attr.aria-label]="'calendar.previous_month' | t" (click)="go(-1)">
-              <ng-icon name="lucideChevronLeft" size="22" />
-            </button>
-            <div class="flex min-w-0 flex-col items-center">
-              <h1 class="pt-[0.2em] text-xl leading-[2.75rem] font-semibold">{{ title() }}</h1>
-              <!-- Same height in both states (no jump when paging): today's date on the current month, else the way back -->
-              @if (isCurrentMonth()) {
-                <p data-today-date class="flex h-7 items-center pt-[0.3em] text-sm text-muted-foreground">{{ 'calendar.today_is' | t: { date: todayLabel() } }}</p>
-              } @else {
-                <button
-                  type="button"
-                  data-today
-                  class="h-7 rounded-full bg-primary/10 px-3 pt-[0.3em] text-sm font-medium text-primary hover:bg-primary/15"
-                  (click)="goToday()"
-                >
-                  {{ 'calendar.today' | t }}
-                </button>
-              }
-            </div>
-            <button hlmBtn variant="outline" size="icon" type="button" class="size-11 rounded-full" [attr.aria-label]="'calendar.next_month' | t" (click)="go(1)">
-              <ng-icon name="lucideChevronRight" size="22" />
-            </button>
+        <!-- Phones with the green start band: the months as a strip in a white card reaching into the band (like the
+             status card on the tournament page). Only months with entries plus the current one ("heute"); a tap opens
+             the month. Same height in every state – no jump when switching -->
+        <div data-month-card class="relative -mt-16 rounded-2xl bg-card px-2 pt-2.5 pb-2 shadow-[0_1px_3px_rgb(30_40_10/0.08),0_6px_20px_rgb(30_40_10/0.08)] ring-1 ring-foreground/5 sm:hidden">
+          <div data-month-strip class="grid grid-flow-col gap-1 overflow-x-auto" [class]="stripMonths().length > 8 ? 'auto-cols-[2.6rem]' : 'auto-cols-fr'" role="group" [attr.aria-label]="'calendar.months' | t">
+            @for (m of stripMonths(); track m.month) {
+              <button
+                type="button"
+                [attr.data-month]="m.month"
+                class="flex h-[3.25rem] flex-col items-center justify-center rounded-xl border-[1.5px] pt-[0.3em] text-[15px] leading-tight font-semibold"
+                [class]="m.month === current() ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-foreground hover:bg-muted'"
+                [attr.aria-pressed]="m.month === current()"
+                [attr.aria-label]="m.title"
+                (click)="openMonth(m.month)"
+              >
+                {{ m.short }}
+                @if (m.isToday) {
+                  <span data-strip-today class="text-[10px] font-semibold" [class]="m.month === current() ? 'text-primary-foreground' : 'text-primary'">{{ 'calendar.today_short' | t }}</span>
+                } @else if (m.year) {
+                  <span class="text-[10px] font-medium" [class]="m.month === current() ? 'text-primary-foreground/85' : 'text-muted-foreground'">{{ m.year }}</span>
+                }
+              </button>
+            }
           </div>
+          <p data-month-summary class="mt-2 pt-[0.3em] text-center text-sm text-muted-foreground">
+            <span class="font-semibold text-foreground">{{ title() }}</span>
+            @if (monthSummary(); as summary) {
+              · {{ summary }}
+            }
+          </p>
         </div>
       }
       <div data-month-nav class="flex items-center justify-between gap-2" [class.max-sm:hidden]="band.available()">
@@ -434,16 +438,49 @@ export class CalendarPage {
   }
 
   protected readonly isCurrentMonth = computed(() => shiftMonth(this.current(), 0) === this.today.slice(0, 7));
-  /** "Donnerstag, 3. Dezember" in the app language (month card on phones). */
-  protected readonly todayLabel = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(parseApiDate(this.today)),
-  );
 
   protected goToday(): void {
     void this.router.navigate([], {
       queryParams: { month: this.today.slice(0, 7), date: null },
       queryParamsHandling: 'merge',
     });
+  }
+
+  /**
+   * Month strip (phones): the months the API reports (current month, running season, months ahead with entries) plus
+   * the open one if it was reached by URL. Short name, "heute" under today's month, the year under the first month of
+   * a new year.
+   */
+  /** The strip's months, kept while the next month loads (the list barely changes; without this the strip collapsed to
+   *  one full-width green chip for a moment on every switch). */
+  private readonly knownMonths = linkedSignal<string[] | undefined, string[]>({
+    source: () => (this.calendar.hasValue() ? this.calendar.value().months : undefined),
+    computation: (months, previous) => months ?? previous?.value ?? [this.today.slice(0, 7)],
+  });
+  protected readonly stripMonths = computed(() => {
+    const months = [...new Set([...this.knownMonths(), this.current()])].sort();
+    const short = new Intl.DateTimeFormat(this.i18n.locale(), { month: 'short' });
+    return months.map((month, index) => ({
+      month,
+      short: short.format(parseApiDate(`${month}-01`)).replace('.', ''),
+      title: formatMonth(month, this.i18n.locale()),
+      isToday: month === this.today.slice(0, 7),
+      year: index > 0 && month.slice(0, 4) !== months[index - 1].slice(0, 4) ? month.slice(0, 4) : null,
+    }));
+  });
+
+  /** "6 Turniere" / "keine Turniere" for the open month – only once that month has loaded (no wrong count meanwhile). */
+  protected readonly monthSummary = computed(() => {
+    const value = this.calendar.hasValue() ? this.calendar.value() : undefined;
+    if (value?.month !== this.current()) {
+      return null;
+    }
+    const count = value.events.length;
+    return count === 0 ? this.i18n.t('calendar.no_tournaments') : this.i18n.choice('calendar.tournament_count', count);
+  });
+
+  protected openMonth(month: string): void {
+    void this.router.navigate([], { queryParams: { month, date: null }, queryParamsHandling: 'merge' });
   }
 
   protected go(delta: number): void {

@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
 import { BackTarget } from '../../core/layout/back-target';
 import { FLAVOR } from '../../core/flavor/flavor';
+import { BAND_CREST, BAND_MIN_HEIGHT } from './band';
 
 /**
  * Header band of the tournament and dinner pages: date and title in white on the club colour, the club crest faded
@@ -13,8 +14,10 @@ import { FLAVOR } from '../../core/flavor/flavor';
   // from sm up a rounded card above the content column
   host: { class: 'block max-sm:-mx-4 max-sm:-mt-6' },
   template: `
+    <!-- Phones: at least as tall as the start band (BAND_MIN_HEIGHT), so switching pages doesn't move the band's edge -->
     <header data-hero class="relative overflow-hidden px-5 pt-5 text-white sm:rounded-2xl sm:shadow-sm" [class]="bandClasses()">
-      <img [src]="flavor.logo" alt="" aria-hidden="true" class="pointer-events-none absolute -top-8 -right-12 size-48 opacity-[0.1] select-none sm:-top-12 sm:size-60" />
+      <!-- Phones: the faded crest has the same size and place as in the start band (BAND_CREST), so it doesn't move -->
+      <img [src]="flavor.logo" alt="" aria-hidden="true" [class]="crestClasses" />
       <div class="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div class="min-w-0">
           <p data-hero-subtitle class="pt-[0.3em] text-white/85">{{ subtitle() }}</p>
@@ -26,6 +29,7 @@ import { FLAVOR } from '../../core/flavor/flavor';
   `,
 })
 export class Hero {
+  protected readonly crestClasses = `pointer-events-none absolute opacity-[0.1] select-none ${BAND_CREST} sm:-top-12 sm:-right-12 sm:size-60`;
   readonly title = input.required<string>();
   readonly subtitle = input<string>('');
   readonly tone = input<'primary' | 'social'>('primary');
@@ -42,6 +46,7 @@ export class Hero {
         ? 'bg-linear-to-br from-[var(--social)] to-[color-mix(in_oklch,var(--social)_70%,black)]'
         : 'bg-linear-to-br from-primary to-[color-mix(in_oklch,var(--primary)_70%,black)]',
       this.overlap() ? 'pb-16' : 'pb-6',
+      BAND_MIN_HEIGHT,
     ].join(' '),
   );
 }

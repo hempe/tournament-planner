@@ -7,6 +7,7 @@ import { Notify } from '../feedback/notify';
 import { I18n } from '../i18n/i18n';
 import { BackTarget } from './back-target';
 import { HeaderBand } from './header-band';
+import { BAND_CREST, BAND_MIN_HEIGHT } from '../../shared/ui/band';
 import { Header } from './header';
 
 describe('Header', () => {
@@ -289,6 +290,11 @@ describe('Header', () => {
 
     expect(row().className).toContain('max-sm:from-primary');
     expect(fixture.nativeElement.querySelector('[data-testid="site-name"]').className).toContain('max-sm:text-white');
+    // same minimum height and crest as the tournament header band (no jump between the pages)
+    expect(row().className).toContain(BAND_MIN_HEIGHT);
+    for (const cls of BAND_CREST.split(' ')) {
+      expect(row().querySelector('img[aria-hidden="true"]')!.classList.contains(cls)).toBe(true);
+    }
 
     back.set({ link: '/', queryParams: null });
     await fixture.whenStable();

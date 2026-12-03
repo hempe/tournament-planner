@@ -98,7 +98,7 @@ Members act only on their own registration (`/registrations/me`).
 
 | Method | Path | Access | Returns | Errors |
 |---|---|---|---|---|
-| GET | `/api/calendar/{month}` (`YYYY-MM`) | public (guests see fewer events) | `CalendarDto` | 404 for an invalid month |
+| GET | `/api/calendar/{month}` (`YYYY-MM`) | public (guests see fewer events) | `CalendarDto` | 404 for an invalid month; `months` = the phone month strip relative to today: the current month, the unbroken run of months with entries before it (running season) and every month with entries in the next 12 months (visitors: tournaments only) |
 
 ### Tournaments (`/api/events`)
 

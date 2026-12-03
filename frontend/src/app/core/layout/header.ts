@@ -8,6 +8,7 @@ import { FLAVOR } from '../flavor/flavor';
 import { Notify } from '../feedback/notify';
 import { BackTarget } from './back-target';
 import { HeaderBand } from './header-band';
+import { BAND_CREST, BAND_MIN_HEIGHT } from '../../shared/ui/band';
 import { TranslatePipe } from '../i18n/translate.pipe';
 
 @Component({
@@ -86,7 +87,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
         <!-- Phones, start page / login (members and admins – admins have their menu in the tab bar): the band look of the tournament page – club name in white on the club
              green, the crest faded behind (the crest itself stays in full colour) -->
         @if (homeBand()) {
-          <img [src]="flavor.logo" alt="" aria-hidden="true" class="pointer-events-none absolute -top-10 -right-12 size-52 opacity-[0.1] select-none sm:hidden" />
+          <img [src]="flavor.logo" alt="" aria-hidden="true" [class]="'pointer-events-none absolute opacity-[0.1] select-none sm:hidden ' + bandCrest" />
         }
         <div data-branding class="flex min-w-0 gap-5" [class.max-sm:hidden]="back.current() !== null">
           <!-- Logo from flavor.json; links to the club website when the flavour has one -->
@@ -137,7 +138,8 @@ export class Header {
    *  (their menu is the tab bar at the bottom on phones). */
   protected readonly homeBand = computed(() => this.back.current() === null);
   protected readonly bandClasses =
-    'max-sm:bg-linear-to-br max-sm:from-primary max-sm:to-[color-mix(in_oklch,var(--primary)_70%,black)] max-sm:pb-4';
+    'max-sm:bg-linear-to-br max-sm:from-primary max-sm:to-[color-mix(in_oklch,var(--primary)_70%,black)] max-sm:pb-4 ' + BAND_MIN_HEIGHT;
+  protected readonly bandCrest = BAND_CREST;
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
 

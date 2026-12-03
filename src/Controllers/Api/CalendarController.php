@@ -45,6 +45,37 @@ final class CalendarController
             $month,
             array_map(EventSummaryDto::fromEvent(...), $events),
             array_map(SocialEventSummaryDto::fromSocialEvent(...), $socialEvents),
+            self::stripMonths($loggedIn),
         ));
+    }
+
+    /**
+     * The months of the phone month strip: the current month; before it only the unbroken run of months with entries
+     * (the running season – in June the past season is not repeated); after it every month with entries in the next
+     * 12 months. Visitors only count tournaments (they don't see dinners).
+     *
+     * @return list<string>
+     */
+    public static function stripMonths(bool $withDinners, ?DateTime $today = null): array
+    {
+        $today ??= new DateTime();
+        $current = $today->format('Y-m');
+        $from = (clone $today)->modify('first day of -12 months')->format('Y-m-01');
+        $to = (clone $today)->modify('last day of +12 months')->format('Y-m-t');
+
+        $withEntries = DB::$events->monthsWithEntries($from, $to);
+        if ($withDinners) {
+            $withEntries = array_merge($withEntries, DB::$socialEvents->monthsWithEntries($from, $to));
+        }
+        $withEntries = array_flip(array_unique($withEntries));
+
+        $past = [];
+        for ($m = (clone $today)->modify('first day of -1 month'); isset($withEntries[$m->format('Y-m')]); $m->modify('-1 month')) {
+            array_unshift($past, $m->format('Y-m'));
+        }
+        $future = array_values(array_filter(array_keys($withEntries), fn(string $month) => $month > $current));
+        sort($future);
+
+        return [...$past, $current, ...$future];
     }
 }

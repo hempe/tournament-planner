@@ -350,6 +350,22 @@ final class EventRepository extends BaseRepository
         );
     }
 
+    /**
+     * Months (YYYY-MM) that have at least one entry between the two dates (inclusive), oldest first – for the month strip
+     * of the calendar on phones.
+     *
+     * @return list<string>
+     */
+    public function monthsWithEntries(string $from, string $to): array
+    {
+        return $this->fetchMappedRows(
+            "SELECT DISTINCT DATE_FORMAT(date, '%Y-%m') AS m FROM events WHERE date BETWEEN ? AND ? ORDER BY m",
+            'ss',
+            [$from, $to],
+            fn(array $row): string => (string) $row['m'],
+        );
+    }
+
     /** Cart limit of a tournament; null = it offers none. */
     public function setCarts(int $eventId, ?int $carts): void
     {

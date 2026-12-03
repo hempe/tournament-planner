@@ -115,9 +115,11 @@ phone list and the desktop list, not in the desktop month grid (cells too small)
 In the lists the card icons (state, register button) sit top right, so the fill bar has the full width; in the month
 grid they stay bottom right. Phones, start page: "Hallo <Vorname>" sits in the green bar where "‹ Zurück" appears on
 sub-pages (both fade in). The month navigation is a white card reaching into the green band (like the status card on the
-tournament page; `core/layout/header-band.ts`: the calendar asks the header for room at the band's bottom), with a line
-below the month that keeps its height (variants for that line: `docs/ux/2026-12-03/concept-month-card.jpg`). Desktop
-keeps the page's own row.
+tournament page; `core/layout/header-band.ts`: the calendar asks the header for room at the band's bottom) holding a
+month strip: the current month ("heute"), the running season's months before it and every month with entries ahead
+(`CalendarDto.months`, only months with entries), the year under the first month of a new year, "Dezember 2026 · 6
+Turniere" below. The strip keeps its months while the next month loads (no collapse). Mock-ups:
+`docs/ux/2026-12-03/concept-month-strip.jpg`. Desktop keeps the page's own row with arrows.
 
 Admins on phones (`core/layout/admin-tab-bar.ts`): Startseite, Anlässe and Benutzer as a tab bar at the bottom (members
 have none); the menu row under the logo is desktop only, so admins get the same green start band. The tournament list's

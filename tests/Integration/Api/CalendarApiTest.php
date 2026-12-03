@@ -66,4 +66,45 @@ class CalendarApiTest extends IntegrationTestCase
             $this->assertSame(['error' => 'errors.not_found'], $response->json(), $month);
         }
     }
+
+    public function testStripMonthsAreTheRunningSeasonAndTheMonthsAheadWithEntries(): void
+    {
+        foreach (['2099-08-05', '2099-10-03', '2099-11-07', '2100-01-09', '2100-03-06'] as $date) {
+            DB::$events->add('Cup', $date, 10);
+        }
+        DB::$socialEvents->add('Dinner', '2100-02-14', null);
+
+        // December: Okt and Nov before (Sep has nothing, so August is not part of the running season), all months ahead
+        $this->assertSame(
+            ['2099-10', '2099-11', '2099-12', '2100-01', '2100-02', '2100-03'],
+            \TP\Controllers\Api\CalendarController::stripMonths(true, new \DateTime('2099-12-03')),
+        );
+        // visitors don't see dinners: February only had a dinner
+        $this->assertSame(
+            ['2099-10', '2099-11', '2099-12', '2100-01', '2100-03'],
+            \TP\Controllers\Api\CalendarController::stripMonths(false, new \DateTime('2099-12-03')),
+        );
+    }
+
+    public function testInSummerThePastSeasonIsNotRepeated(): void
+    {
+        $ids = [];
+        foreach (['2100-03-06', '2100-04-03', '2100-10-02'] as $date) {
+            $ids[$date] = DB::$events->add('Cup', $date, 10);
+        }
+
+        // June: May is empty, so March/April stay out; the current month is always there (for "heute")
+        $this->assertSame(['2100-06', '2100-10'], \TP\Controllers\Api\CalendarController::stripMonths(true, new \DateTime('2100-06-15')));
+
+        // the admin deletes October: the month disappears from the strip
+        DB::$events->delete($ids['2100-10-02']);
+        $this->assertSame(['2100-06'], \TP\Controllers\Api\CalendarController::stripMonths(true, new \DateTime('2100-06-15')));
+    }
+
+    public function testTheCalendarResponseCarriesTheStripMonths(): void
+    {
+        $months = $this->json('GET', '/api/calendar/2099-06')->json()['months'];
+
+        $this->assertContains((new \DateTime())->format('Y-m'), $months);
+    }
 }

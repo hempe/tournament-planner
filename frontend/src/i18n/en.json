@@ -388,7 +388,10 @@
         "legend_social": "Social event",
         "add_event_on": "Add event on :date",
         "today": "Today",
-        "today_is": "Today: :date",
+        "months": "Months",
+        "today_short": "today",
+        "no_tournaments": "no tournaments",
+        "tournament_count": "1 tournament|:count tournaments",
         "participants": ":joined of :capacity"
     },
     "guests": {

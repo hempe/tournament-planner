@@ -160,6 +160,22 @@ final class SocialEventRepository extends BaseRepository
         $this->executeUpdateQuery("UPDATE social_events SET locked = 0 WHERE id = ?", 'i', [$id]);
     }
 
+    /**
+     * Months (YYYY-MM) that have at least one entry between the two dates (inclusive), oldest first – for the month strip
+     * of the calendar on phones.
+     *
+     * @return list<string>
+     */
+    public function monthsWithEntries(string $from, string $to): array
+    {
+        return $this->fetchMappedRows(
+            "SELECT DISTINCT DATE_FORMAT(date, '%Y-%m') AS m FROM social_events WHERE date BETWEEN ? AND ? ORDER BY m",
+            'ss',
+            [$from, $to],
+            fn(array $row): string => (string) $row['m'],
+        );
+    }
+
     public function isLocked(int $id): bool
     {
         return (bool) $this->fetchSingleValue(

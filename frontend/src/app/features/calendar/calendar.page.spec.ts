@@ -35,6 +35,7 @@ function calendar(over: Partial<CalendarDto> = {}): CalendarDto {
       ev(6, 'Letzter', { available: 1, date: '2099-06-20' }),
     ],
     socialEvents: [social],
+    months: ['2099-05', '2099-06', '2099-07'],
     ...over,
   };
 }
@@ -55,7 +56,7 @@ describe('CalendarPage', () => {
     // the page loads the shown month; logged-in users also load this and next month for "Meine nächsten Anmeldungen"
     api = {
       get: vi.fn().mockImplementation(async (path: string) =>
-        path === '/calendar/2099-06' ? calendar() : { month: path.slice(-7), events: [], socialEvents: [] },
+        path === '/calendar/2099-06' ? calendar() : { month: path.slice(-7), events: [], socialEvents: [], months: [] },
       ),
     };
     flow = { register: vi.fn().mockResolvedValue(null) };
@@ -264,23 +265,51 @@ describe('CalendarPage', () => {
     expect(el.querySelector('[data-month-grid] [data-card-icons]')?.className).toContain('bottom-1.5');
   });
 
-  it('with the green start band (phones): the month navigation is a card reaching into the band; the page row hides', async () => {
+  it('with the green start band (phones): a card with the month strip reaching into the band; the page row hides', async () => {
     const band = TestBed.inject(HeaderBand);
     band.available.set(true);
     const { el, fixture } = await render({ month: '2099-06' });
 
     expect(band.overlap()).toBe(true);
     const card = el.querySelector('[data-month-card]')!;
-    expect(card.className).toContain('-mt-14');
-    expect(card.querySelector('h1')?.textContent).toContain('2099');
-    // another month: "Heute" to jump back, in the same line the date takes on the current month (no jump)
-    expect(card.querySelector('[data-today]')).not.toBeNull();
+    // reaches into the band exactly as far as the status card on the tournament page (no jump between the pages)
+    expect(card.className).toContain('-mt-16');
+    const chips = Array.from(card.querySelectorAll<HTMLButtonElement>('[data-month-strip] button'));
+    // the API's months (only months with entries) – the open one pressed
+    expect(chips.map((c) => c.getAttribute('data-month'))).toEqual(['2099-05', '2099-06', '2099-07']);
+    expect(chips.map((c) => c.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
     expect(el.querySelector('[data-month-nav]')?.className).toContain('max-sm:hidden');
+
+    chips[2].click();
+    expect(navigate).toHaveBeenLastCalledWith([], { queryParams: { month: '2099-07', date: null }, queryParamsHandling: 'merge' });
 
     fixture.destroy();
     expect(band.overlap()).toBe(false);
     band.available.set(false);
   });
+
+  it('month strip: the year under the first month of a new year; the list stays while the next month loads', async () => {
+    api.get.mockResolvedValue(calendar({ months: ['2099-11', '2099-12', '2100-01', '2100-02'] }));
+    const band = TestBed.inject(HeaderBand);
+    band.available.set(true);
+    const { el, fixture } = await render({ month: '2099-06' });
+
+    const chip = (month: string) => el.querySelector(`[data-month="${month}"]`)!;
+    expect(chip('2100-01').textContent).toContain('2100');
+    expect(chip('2100-02').textContent).not.toContain('2100');
+    expect(chip('2099-12').textContent).not.toContain('2099');
+
+    // the next month is still loading: the strip keeps its months (no collapse to one full-width chip)
+    api.get.mockReturnValue(new Promise(() => undefined));
+    fixture.componentRef.setInput('month', '2099-12');
+    fixture.detectChanges();
+    // Nov, Dez, Jan, Feb – without keeping the list it would collapse to today + December
+    expect(el.querySelectorAll('[data-month-strip] button').length).toBe(4);
+    expect(chip('2099-12').getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('[data-month-summary]')?.textContent).not.toContain('Turnier');
+    band.available.set(false);
+  });
+
 
   it('phone list: cards show the fill bar ("3 von 10") like the desktop list; the month grid does not', async () => {
     const { el } = await render({ month: '2099-06' });
@@ -376,7 +405,7 @@ describe('CalendarPage', () => {
             socialEvents: [{ ...social, id: 13, name: 'Mein Essen', date: '2099-01-02', userRegistered: true }],
           };
         }
-        return { month: path.slice(-7), events: [ev(14, 'Vorbei', { userState: 'registered', date: '2000-01-01' })], socialEvents: [] };
+        return { month: path.slice(-7), events: [ev(14, 'Vorbei', { userState: 'registered', date: '2000-01-01' })], socialEvents: [], months: [] };
       });
       const { el } = await render({ month: '2099-06', view: 'list' });
       const box = el.querySelector('[data-my-registrations]')!;

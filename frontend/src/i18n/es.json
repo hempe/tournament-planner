@@ -388,7 +388,10 @@
         "legend_social": "Evento social",
         "add_event_on": "Añadir evento el :date",
         "today": "Hoy",
-        "today_is": "Hoy: :date",
+        "months": "Meses",
+        "today_short": "hoy",
+        "no_tournaments": "sin torneos",
+        "tournament_count": "1 torneo|:count torneos",
         "participants": ":joined de :capacity"
     },
     "guests": {

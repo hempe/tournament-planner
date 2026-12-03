@@ -388,7 +388,10 @@
         "legend_social": "Gesellschaftlicher Anlass",
         "add_event_on": "Anlass am :date hinzufügen",
         "today": "Heute",
-        "today_is": "Heute: :date",
+        "months": "Monate",
+        "today_short": "heute",
+        "no_tournaments": "keine Turniere",
+        "tournament_count": "1 Turnier|:count Turniere",
         "participants": ":joined von :capacity"
     },
     "guests": {

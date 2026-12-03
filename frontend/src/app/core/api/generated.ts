@@ -114,6 +114,7 @@ export interface CalendarDto {
   month: string;
   events: EventSummaryDto[];
   socialEvents: SocialEventSummaryDto[];
+  months: string[];
 }
 
 export interface CartRequest {
