@@ -64,6 +64,16 @@ describe('EventFacts', () => {
     expect(el.querySelector('[data-description]')).toBeNull();
   });
 
+  it('side by side only when it fits: start alone or long prices take the full width', async () => {
+    const short = await render({ ...copa, location: null });
+    expect(short.querySelector('[data-start-time]')?.hasAttribute('data-half')).toBe(false);
+    expect(short.querySelector('[data-price-members]')?.hasAttribute('data-half')).toBe(true);
+
+    const long = await render({ ...copa, priceMembers: '35 € + Greenfee (inkl. 3-Gänge-Menü und Getränke)' });
+    expect(long.querySelector('[data-price-members]')?.hasAttribute('data-half')).toBe(false);
+    expect(long.querySelector('[data-price-guests]')?.hasAttribute('data-half')).toBe(false);
+  });
+
   it('no guest price: no club rule line', async () => {
     const el = await render({ ...copa, priceGuests: null });
 

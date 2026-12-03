@@ -64,9 +64,9 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
           </section>
         }
 
-        <!-- Registered: the status card is pulled up into the header band (concept); same width and shadow as the
-             other cards -->
-        <section hlmCard data-registration [class.relative]="registered()" [class.-mt-14]="registered()">
+        <!-- Registered: the status card is pulled up into the header band (concept); same shadow as the other cards.
+             Phones: full width; desktop: inset, so the band's rounded corners stay visible beside it -->
+        <section hlmCard data-registration [class.relative]="registered()" [class.-mt-14]="registered()" [class.sm:mx-6]="registered()">
           @if (registered()) {
             <!-- The own state as the card heading (B2), not a small pill under the title -->
             <div hlmCardHeader>

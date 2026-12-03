@@ -61,13 +61,13 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
       @if (hasRows()) {
         <dl appInfoList>
           @if (showFacts() && f.startTime) {
-            <div data-half data-start-time>
+            <div data-start-time [attr.data-half]="f.location ? '' : null">
               <dt><ng-icon name="phosphorClockFill" size="22" aria-hidden="true" /><span>{{ 'events.start_time' | t }}</span></dt>
               <dd>{{ f.startTime }}</dd>
             </div>
           }
           @if (showFacts() && f.location) {
-            <div data-half data-location>
+            <div data-location [attr.data-half]="f.startTime ? '' : null">
               <dt><ng-icon name="phosphorMapPinFill" size="22" aria-hidden="true" /><span>{{ 'events.location' | t }}</span></dt>
               <dd>{{ f.location }}</dd>
             </div>
@@ -79,13 +79,13 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
             </div>
           }
           @if (f.priceMembers) {
-            <div data-half>
+            <div data-price-members [attr.data-half]="pricesSideBySide() ? '' : null">
               <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
               <dd>{{ f.priceMembers }}</dd>
             </div>
           }
           @if (f.priceGuests) {
-            <div data-half>
+            <div data-price-guests [attr.data-half]="pricesSideBySide() ? '' : null">
               <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
               <dd>{{ f.priceGuests }}</dd>
             </div>
@@ -128,6 +128,14 @@ export class EventFacts {
     const f = this.facts();
     return this.showFacts() || !!(f.priceMembers || f.priceGuests || f.registrationClose || f.carts);
   });
+
+  /** Short prices ("10 € + Greenfee") share a line; long ones ("… inkl. 3-Gänge-Menü und Getränke") take the full width
+   *  instead of wrapping over four lines in a half column. */
+  protected readonly pricesSideBySide = computed(() => {
+    const f = this.facts();
+    return Math.max(f.priceMembers?.length ?? 0, f.priceGuests?.length ?? 0) <= EventFacts.SHORT_PRICE;
+  });
+  static readonly SHORT_PRICE = 22;
 
   protected formatDateTime(value: string): string {
     return formatDateTime(value, this.i18n.locale());
