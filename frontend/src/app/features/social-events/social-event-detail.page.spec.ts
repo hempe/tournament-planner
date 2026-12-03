@@ -197,6 +197,13 @@ describe('SocialEventDetailPage', () => {
     expect(list.querySelector('dt')?.textContent?.trim()).toBe('Anmeldeschluss');
   });
 
+  it('register form: menu and table in the icon column layout of the details card (fork and knife, chair)', async () => {
+    const { el } = await render();
+
+    const icons = ['menu', 'table'].map((id) => el.querySelector(`#${id}`)?.closest('app-icon-field')?.getAttribute('icon'));
+    expect(icons).toEqual(['phosphorForkKnifeFill', 'phosphorChairFill']);
+  });
+
   it('registered without a table shows libero', async () => {
     api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', null) }, { userRegistered: true }));
     const { el } = await render();

@@ -25,7 +25,8 @@ import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
 import { InfoList } from '../../shared/ui/info-list';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorCalendarFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill, phosphorUserFill } from '@ng-icons/phosphor-icons/fill';
+import { IconField } from '../../shared/forms/icon-field';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { SocialChoiceFields } from './social-choice-fields';
@@ -33,7 +34,7 @@ import { tableOptionLabel } from './table-option';
 
 @Component({
   selector: 'app-social-event-detail-page',
-  providers: [provideIcons({ phosphorCalendarFill, phosphorInfoFill })],
+  providers: [provideIcons({ phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill, phosphorUserFill })],
   imports: [Description, LoadError, 
     FormField,
     RouterLink,
@@ -49,6 +50,7 @@ import { tableOptionLabel } from './table-option';
     YouChip,
     LockedNotice,
     InfoList,
+    IconField,
     NgIcon,
     Page,
     Hero,
@@ -176,7 +178,7 @@ import { tableOptionLabel } from './table-option';
                 <div data-guest-form class="flex flex-col gap-3 rounded-md border p-3">
                   <h3 class="font-medium">{{ 'social_events.add_guest' | t }}</h3>
                   <div class="flex flex-col gap-3 sm:flex-row">
-                    <div class="flex flex-col gap-1.5 sm:flex-1">
+                    <app-icon-field icon="phosphorUserFill" tone="social" class="sm:flex-1">
                       <label hlmLabel for="guest-first-name">{{ 'guests.first_name' | t }} *</label>
                       <input
                         hlmInput
@@ -189,8 +191,9 @@ import { tableOptionLabel } from './table-option';
                       @if (guestFirstNameError(); as message) {
                         <p id="guest-first-name-error" class="text-sm text-destructive">{{ message }}</p>
                       }
-                    </div>
-                    <div class="flex flex-col gap-1.5 sm:flex-1">
+                    </app-icon-field>
+                    <!-- No second person icon: an empty icon column keeps the input aligned -->
+                    <app-icon-field [icon]="null" class="sm:flex-1">
                       <label hlmLabel for="guest-last-name">{{ 'guests.last_name' | t }} *</label>
                       <input
                         hlmInput
@@ -203,7 +206,7 @@ import { tableOptionLabel } from './table-option';
                       @if (guestLastNameError(); as message) {
                         <p id="guest-last-name-error" class="text-sm text-destructive">{{ message }}</p>
                       }
-                    </div>
+                    </app-icon-field>
                   </div>
                   <div class="flex flex-col gap-3 sm:flex-row">
                     <app-social-choice-fields
@@ -217,7 +220,7 @@ import { tableOptionLabel } from './table-option';
                     />
                   </div>
                   <!-- Never a silently disabled button: a click on an incomplete form names the missing fields -->
-                  <div class="flex flex-col gap-2 sm:flex-row-reverse">
+                  <div class="flex flex-col gap-2 pl-9 sm:flex-row-reverse sm:pl-0">
                     <button hlmBtn type="button" class="w-full sm:w-auto" [disabled]="busy()" (click)="addGuest()">
                       {{ 'social_events.add_guest' | t }}
                     </button>
@@ -266,8 +269,9 @@ import { tableOptionLabel } from './table-option';
               <p class="text-muted-foreground">{{ 'social_events.full' | t }}</p>
             } @else {
               <form class="flex flex-col gap-3 sm:flex-row sm:items-start" novalidate (submit)="$event.preventDefault(); editing() ? save() : register()">
+                <!-- Icon column as in the details card: the inputs line up with its text -->
                 @if (d.menus.length > 0) {
-                  <div class="flex flex-col gap-2 sm:flex-1">
+                  <app-icon-field icon="phosphorForkKnifeFill" tone="social" class="sm:flex-1">
                     <label hlmLabel for="menu">{{ 'social_events.menu' | t }} *</label>
                     <select id="menu" [class]="selectClasses" [formField]="registerForm.menuId">
                       <option value="">{{ 'social_events.select_menu' | t }}</option>
@@ -278,10 +282,10 @@ import { tableOptionLabel } from './table-option';
                     @if (menuError(); as message) {
                       <p id="menu-error" class="text-sm text-destructive">{{ message }}</p>
                     }
-                  </div>
+                  </app-icon-field>
                 }
                 @if (d.tables.length > 0) {
-                  <div class="flex flex-col gap-2 sm:flex-1">
+                  <app-icon-field icon="phosphorChairFill" tone="social" class="sm:flex-1">
                     <label hlmLabel for="table">{{ 'social_events.table' | t }}</label>
                     <select id="table" [class]="selectClasses" [formField]="registerForm.tableId">
                       <option value="">{{ 'social_events.libero' | t }}</option>
@@ -292,13 +296,13 @@ import { tableOptionLabel } from './table-option';
                     @if (tableError(); as message) {
                       <p id="table-error" class="text-sm text-destructive">{{ message }}</p>
                     }
-                  </div>
+                  </app-icon-field>
                 }
-                <button hlmBtn type="submit" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()">
+                <button hlmBtn type="submit" class="ml-9 w-[calc(100%-2.25rem)] sm:mt-[1.375rem] sm:ml-0 sm:w-auto" [disabled]="busy()">
                   {{ (editing() ? 'social_events.save' : 'social_events.register') | t }}
                 </button>
                 @if (editing()) {
-                  <button hlmBtn variant="outline" type="button" class="w-full sm:mt-[1.375rem] sm:w-auto" [disabled]="busy()" (click)="cancelEditing()">
+                  <button hlmBtn variant="outline" type="button" class="ml-9 w-[calc(100%-2.25rem)] sm:mt-[1.375rem] sm:ml-0 sm:w-auto" [disabled]="busy()" (click)="cancelEditing()">
                     {{ 'actions.cancel' | t }}
                   </button>
                 }

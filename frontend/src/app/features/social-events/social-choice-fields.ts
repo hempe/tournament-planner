@@ -1,5 +1,9 @@
 import { Component, computed, inject, input, model } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { provideIcons } from '@ng-icons/core';
+import { phosphorChairFill, phosphorForkKnifeFill } from '@ng-icons/phosphor-icons/fill';
 import { HlmLabelImports } from '@ui/label';
+import { IconField } from '../../shared/forms/icon-field';
 import { hlm } from '@ui/utils';
 import { MenuDto, TableDto } from '../../core/api/generated';
 import { I18n } from '../../core/i18n/i18n';
@@ -14,11 +18,20 @@ import { tableOptionLabel } from './table-option';
  */
 @Component({
   selector: 'app-social-choice-fields',
-  imports: [HlmLabelImports, TranslatePipe],
+  imports: [HlmLabelImports, NgTemplateOutlet, TranslatePipe, IconField],
+  providers: [provideIcons({ phosphorChairFill, phosphorForkKnifeFill })],
   host: { class: 'contents' },
   template: `
     @if (menus().length > 0) {
-      <div [class]="fieldClasses()">
+      @if (labelled()) {
+        <app-icon-field icon="phosphorForkKnifeFill" tone="social" class="sm:flex-1">
+          <ng-container *ngTemplateOutlet="menuField" />
+        </app-icon-field>
+      } @else {
+        <ng-container *ngTemplateOutlet="menuField" />
+      }
+    }
+    <ng-template #menuField>
         @if (labelled()) {
           <label hlmLabel [for]="idPrefix() + '-menu'">{{ 'social_events.menu' | t }} *</label>
         }
@@ -39,10 +52,17 @@ import { tableOptionLabel } from './table-option';
         @if (menuError(); as message) {
           <p [id]="idPrefix() + '-menu-error'" class="text-sm text-destructive">{{ message }}</p>
         }
-      </div>
-    }
+    </ng-template>
     @if (tables().length > 0) {
-      <div [class]="fieldClasses()">
+      @if (labelled()) {
+        <app-icon-field icon="phosphorChairFill" tone="social" class="sm:flex-1">
+          <ng-container *ngTemplateOutlet="tableField" />
+        </app-icon-field>
+      } @else {
+        <ng-container *ngTemplateOutlet="tableField" />
+      }
+    }
+    <ng-template #tableField>
         @if (labelled()) {
           <label hlmLabel [for]="idPrefix() + '-table'">{{ 'social_events.table' | t }}</label>
         }
@@ -60,8 +80,7 @@ import { tableOptionLabel } from './table-option';
             </option>
           }
         </select>
-      </div>
-    }
+    </ng-template>
   `,
 })
 export class SocialChoiceFields {
@@ -79,7 +98,6 @@ export class SocialChoiceFields {
   readonly menuError = input<string | null>(null);
 
   private readonly i18n = inject(I18n);
-  protected readonly fieldClasses = computed(() => (this.labelled() ? 'flex flex-col gap-1.5 sm:flex-1' : 'contents'));
   protected readonly selectClasses = computed(() => hlm(SELECT_CLASSES, this.labelled() ? '' : 'sm:w-auto sm:min-w-36'));
   protected readonly String = String;
 
