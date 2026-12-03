@@ -118,7 +118,9 @@ Handicap ("Vorgabewirksam" / "Nicht vorgabewirksam (Spassturnier)"), prices, dea
 guests, the club rule "Mitglieder haben Vorrang vor Gästen…" as a grey line (no need to repeat it in every description);
 the description last with the info icon. The own status card is full width on phones and inset by 1.5 rem on desktop
 (so the header band's rounded corners stay visible). Beginn, Ort and Handicap only with the `eventFacts` switch (Amigos: off, always
-the same there). The admin form and bulk create have the fields; "Vorgabewirksam" is ticked for new tournaments.
+the same there). Keep these fields language-neutral ("35 € + Greenfee", "9:16–9:48 / 11:32–11:48", "Meloneras"):
+the labels are translated, so English and Spanish members see a complete page; only the description is German. The
+admin form and bulk create have the fields (hints with such examples); "Vorgabewirksam" is ticked for new tournaments.
 
 Own cart (tournaments with carts): a grey line under the status ("Du hast ein Cart reserviert." `[data-my-cart]`) and
 a plain outline button "Cart reservieren / zurückgeben" (`[data-cart-toggle]`) – no framed box inside the card.
