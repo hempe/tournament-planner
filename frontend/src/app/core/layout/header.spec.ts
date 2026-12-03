@@ -120,10 +120,10 @@ describe('Header', () => {
     expect(el.querySelector('[data-user-name]')?.classList.contains('max-sm:hidden')).toBe(true);
     const signedIn = el.querySelector('[data-greeting]')!;
     expect(signedIn.textContent?.trim()).toBe('Hallo Jane');
-    expect(signedIn.classList.contains('sm:hidden')).toBe(true);
-    // in the green bar, in the place of "‹ Zurück" (both fade in: a soft swap, not a jump)
+    // phones only, in the green bar in the place of "‹ Zurück"
+    expect(signedIn.closest('[data-top-left]')?.classList.contains('sm:hidden')).toBe(true);
     expect(signedIn.closest('[data-top-bar]')).not.toBeNull();
-    expect(signedIn.className).toContain('motion-safe:fade-in');
+    expect(signedIn.classList.contains('opacity-100')).toBe(true);
 
     const target = { link: '/', queryParams: { month: '2099-06' } };
     back.set(target);
@@ -132,12 +132,23 @@ describe('Header', () => {
     expect(link.textContent?.trim()).toBe('Zurück');
     expect(link.getAttribute('href')).toBe('/?month=2099-06');
     // phones only: desktop keeps the page's own back link next to the content
-    expect(link.classList.contains('sm:hidden')).toBe(true);
-    expect(el.querySelector('[data-greeting]')).toBeNull();
+    expect(link.closest('[data-top-left]')?.classList.contains('sm:hidden')).toBe(true);
+    expect(link.getAttribute('aria-hidden')).toBeNull();
+    // the greeting fades out in the same spot (transparent, not hit by taps, hidden from screen readers)
+    const greeting = el.querySelector('[data-greeting]')!;
+    expect(greeting.classList.contains('opacity-0')).toBe(true);
+    expect(greeting.getAttribute('aria-hidden')).toBe('true');
+    expect(greeting.className).toContain('pointer-events-none');
 
+    // back on the start page: "Zurück" stays in place (keeps its last target) but is transparent and inert
     back.clear(target);
     await fixture.whenStable();
-    expect(el.querySelector('[data-top-back]')).toBeNull();
+    const hidden = el.querySelector('[data-top-back]')!;
+    expect(hidden.classList.contains('opacity-0')).toBe(true);
+    expect(hidden.classList.contains('pointer-events-none')).toBe(true);
+    expect(hidden.hasAttribute('inert')).toBe(true);
+    expect(hidden.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('[data-greeting]')!.classList.contains('opacity-100')).toBe(true);
   });
 
   it('top bar: "Zurück" also for visitors, next to the login', async () => {
@@ -228,7 +239,7 @@ describe('Header', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-greeting]')?.textContent?.trim()).toBe('Hallo old');
   });
 
-  it('"Zurück" eases in (motion-safe only), the bar blends its colour change', async () => {
+  it('"Zurück" and the greeting swap one after the other (opacity only, no motion for "reduce motion"); the bar blends its colour', async () => {
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
@@ -238,9 +249,15 @@ describe('Header', () => {
     TestBed.inject(BackTarget).set({ link: '/', queryParams: null });
     await fixture.whenStable();
     const backLink = el.querySelector('[data-top-back]')!;
-    // a pure fade in the greeting's spot – no slide (it read as "moves a few pixels")
-    expect(backLink.classList.contains('motion-safe:fade-in')).toBe(true);
+    // opacity only (a transform snapped the text by a pixel at the end), no slide
+    expect(backLink.classList.contains('transition-opacity')).toBe(true);
+    expect(backLink.classList.contains('motion-reduce:transition-none')).toBe(true);
     expect(backLink.className).not.toContain('slide-in');
+    expect(backLink.className).not.toContain('animate-in');
+    // a crossfade: both run at the same time and length (no delay); a newly created one starts transparent
+    expect(backLink.classList.contains('duration-300')).toBe(true);
+    expect(backLink.className).not.toContain('delay-');
+    expect(backLink.classList.contains('starting:opacity-0')).toBe(true);
   });
 
   it('the bar hides its login button on the login page itself', async () => {

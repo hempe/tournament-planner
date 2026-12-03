@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideLogIn, lucideLogOut } from '@ng-icons/lucide';
@@ -6,7 +6,7 @@ import { HlmButtonImports } from '@ui/button';
 import { SessionStore } from '../auth/session.store';
 import { FLAVOR } from '../flavor/flavor';
 import { Notify } from '../feedback/notify';
-import { BackTarget } from './back-target';
+import { BackTarget, BackTargetValue } from './back-target';
 import { HeaderBand } from './header-band';
 import { BAND_CREST, BAND_MIN_HEIGHT } from '../../shared/ui/band';
 import { TranslatePipe } from '../i18n/translate.pipe';
@@ -30,23 +30,47 @@ import { TranslatePipe } from '../i18n/translate.pipe';
         <div class="flex h-14 items-center justify-end gap-2 px-3 text-lg md:h-16">
           <!-- Phones only (app convention, an installed PWA has no browser back button); desktop keeps the page's own
                "‹ Zurück" next to the content. Same target as that link. -->
-          @if (back.current(); as target) {
-            <!-- While the page has an editor open, "Zurück" is a button that closes it (same look) -->
-            @if (back.intercepting()) {
-              <button type="button" data-top-back [class]="backClasses" (click)="back.handleBack()">
-                <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
-              </button>
-            } @else {
-              <a data-top-back [routerLink]="target.link" [queryParams]="target.queryParams" [class]="backClasses">
-                <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[0.3em]">{{ 'nav.back' | t }}</span>
-              </a>
+          <!-- Phones only (app convention, an installed PWA has no browser back button; desktop keeps the page's own
+               "‹ Zurück"). "‹ Zurück" and "Hallo <Vorname>" share one spot and crossfade: both stay in the DOM, the one not
+               in use is transparent, inert and hidden from screen readers – no element pops in or vanishes, and an
+               opacity-only transition with whole-pixel text offsets doesn't snap the text by a pixel when it ends -->
+          <div data-top-left class="mr-auto grid min-w-0 sm:hidden">
+            @if (shownBack(); as target) {
+              <!-- While the page has an editor open, "Zurück" is a button that closes it (same look) -->
+              @if (back.intercepting()) {
+                <button
+                  type="button"
+                  data-top-back
+                  [class]="backClasses + ' ' + swapState(backVisible())"
+                  [attr.aria-hidden]="backVisible() ? null : 'true'"
+                  [attr.inert]="backVisible() ? null : ''"
+                  (click)="back.handleBack()"
+                >
+                  <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[5px]">{{ 'nav.back' | t }}</span>
+                </button>
+              } @else {
+                <a
+                  data-top-back
+                  [routerLink]="target.link"
+                  [queryParams]="target.queryParams"
+                  [class]="backClasses + ' ' + swapState(backVisible())"
+                  [attr.aria-hidden]="backVisible() ? null : 'true'"
+                  [attr.inert]="backVisible() ? null : ''"
+                >
+                  <ng-icon name="lucideChevronLeft" size="24" aria-hidden="true" /><span class="pt-[5px]">{{ 'nav.back' | t }}</span>
+                </a>
+              }
             }
-          } @else if (session.user(); as user) {
-            <!-- Phones, start page: "Hallo <first name>" in the place of "‹ Zurück", both fade in – a page change is a soft
-                 swap in the same spot, not a jump. Shows who is logged in (couples share a phone); full name without a first
-                 name -->
-            <span data-greeting [class]="greetingClasses">{{ 'nav.greeting' | t: { name: user.firstName || user.displayName } }}</span>
-          }
+            @if (session.user(); as user) {
+              <!-- Start page: who is logged in (couples share a phone); full name without a first name -->
+              <span
+                data-greeting
+                [class]="greetingClasses + ' ' + swapState(!backVisible())"
+                [attr.aria-hidden]="backVisible() ? 'true' : null"
+                >{{ 'nav.greeting' | t: { name: user.firstName || user.displayName } }}</span
+              >
+            }
+          </div>
           @if (session.loggedIn()) {
             <!-- Desktop only: on phones long names didn't fit next to "Zurück" (the start page greets "Hallo <first name>") -->
             <span data-user-name class="truncate pt-[0.3em] font-medium max-sm:hidden md:max-w-[20rem]">{{
@@ -143,15 +167,30 @@ export class Header {
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
 
-  /** Phones: "Zurück" fades in (like "Hallo <Vorname>" in the same spot – no slide, which read as a jump). Off for
-   *  "reduce motion". */
-  protected readonly greetingClasses =
-    'mr-auto min-w-0 truncate pt-[0.3em] font-semibold sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out';
+  /** "‹ Zurück" and "Hallo <Vorname>" share one grid cell; opacity only (no transform, which snapped the text by a pixel
+   *  at the end), off for "reduce motion". */
+  private static readonly swap = '[grid-area:1/1] transition-opacity ease-in-out motion-reduce:transition-none';
+
+  /**
+   * A real crossfade: both start and end together (300 ms), so one text turns into the other. `starting:` makes a newly
+   * created "‹ Zurück" start transparent too – without it, it popped in at full opacity while "Hallo" still faded out.
+   */
+  protected swapState(visible: boolean): string {
+    return visible ? 'opacity-100 duration-300 starting:opacity-0' : 'pointer-events-none opacity-0 duration-300';
+  }
+  /** Not interactive: lets every tap through to "‹ Zurück" underneath (the transparent greeting caught the taps). */
+  protected readonly greetingClasses = `${Header.swap} pointer-events-none min-w-0 self-center truncate pt-[5px] font-semibold`;
+  /** Is there a page to go back to (sub-page)? */
+  protected readonly backVisible = computed(() => this.back.current() !== null);
+  /** The last back target, kept while "‹ Zurück" fades out on the way to the start page. */
+  protected readonly shownBack = linkedSignal<BackTargetValue | null, BackTargetValue | null>({
+    source: () => this.back.current(),
+    computation: (current, previous) => current ?? previous?.value ?? null,
+  });
   protected readonly band = inject(HeaderBand);
   /** Tell pages whether the green start band is there (the calendar then pulls its month card into it). */
   private readonly bandAvailable = effect(() => this.band.available.set(this.homeBand()));
-  protected readonly backClasses =
-    'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
+  protected readonly backClasses = `${Header.swap} -ml-1 flex shrink-0 items-center gap-1 self-center rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none`;
 
   protected async logout(): Promise<void> {
     await this.session.logout();
