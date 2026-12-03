@@ -19,7 +19,7 @@ export class HlmCard {
   constructor() {
     classes(
       () =>
-        'ring-foreground/5 bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-base shadow-[0_1px_2px_rgb(30_40_10/0.06),0_4px_14px_rgb(30_40_10/0.05)] ring-1 [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(4)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col',
+        'ring-foreground/5 bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-base shadow-[0_1px_3px_rgb(30_40_10/0.08),0_6px_20px_rgb(30_40_10/0.08)] ring-1 [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(4)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col',
     );
   }
 }
