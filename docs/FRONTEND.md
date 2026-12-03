@@ -10,7 +10,7 @@ The new UI lives in `frontend/` — an Angular 22 single-page app that talks to 
 | `npm start` | regenerate the API client, then `ng serve` on :4200 (proxies `/api` to :5000) |
 | `npm test` | Vitest unit/component tests |
 | `npm run lint` | ESLint (incl. the RxJS/HttpClient ban) |
-| `npm run check:i18n` | fail on translation keys that don't exist |
+| `npm run check:i18n` | fail on translation keys that don't exist or appear twice in one object |
 | `npm run build` | regenerate the API client, then production build |
 | `npm run api` | regenerate `src/app/core/api/generated.ts` |
 | `npm run e2e` | Playwright E2E against Apache + MariaDB in Docker (needs Docker; see `docs/TESTING.md`) |
@@ -120,6 +120,13 @@ month strip: the current month ("heute"), the running season's months before it 
 (`CalendarDto.months`, only months with entries), the year under the first month of a new year, "Dezember 2026 · 6
 Turniere" below. The strip keeps its months while the next month loads (no collapse). Mock-ups:
 `docs/ux/2026-12-03/concept-month-strip.jpg`. Desktop keeps the page's own row with arrows.
+
+Page transitions: the router uses view transitions (`withViewTransitions()`, `routerFeatures` in `app.config.ts`) – on
+every navigation the old page fades out while the new one fades in, the browser's own crossfade at 0.5 s (`styles.css`;
+off for "reduce motion"; browsers without the API just switch). Custom curves were tried and dropped: with different
+curves for old and new, the page background shone through mid-fade. On phones the band's content is pinned to the top
+(`content-start`): when the calendar's card stops reaching into the band, the band's bottom padding shrinks, and centred
+content dropped by 24 px.
 
 Admins on phones (`core/layout/admin-tab-bar.ts`): Startseite, Anlässe and Benutzer as a tab bar at the bottom (members
 have none); the menu row under the logo is desktop only, so admins get the same green start band. The tournament list's

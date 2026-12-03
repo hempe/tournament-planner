@@ -1,4 +1,6 @@
-// Fails when code in src/app references a translation key that does not exist in de.json.
+// Fails when code in src/app references a translation key that does not exist in de.json, when a flavour override
+// adds a key the base texts don't have, or when a text file has a key twice in one object (JSON.parse silently keeps
+// the last one).
 // Run with: node scripts/check-i18n-keys.mts   (Node runs TypeScript directly)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -67,8 +69,50 @@ for (const flavor of readdirSync(flavorsDir)) {
   }
 }
 
+// Duplicate keys within one object (JSON.parse would hide them)
+function duplicateKeys(json: string): string[] {
+  const found: string[] = [];
+  const stack: { keys: Set<string>; path: string }[] = [];
+  let lastKey = '';
+  for (let i = 0; i < json.length; i++) {
+    const c = json[i];
+    if (c === '"') {
+      let end = i + 1;
+      while (json[end] !== '"') {
+        end += json[end] === '\\' ? 2 : 1;
+      }
+      const value = JSON.parse(json.slice(i, end + 1)) as string;
+      const rest = json.slice(end + 1).trimStart();
+      const top = stack.at(-1);
+      if (rest.startsWith(':') && top) {
+        if (top.keys.has(value)) {
+          found.push(top.path + value);
+        }
+        top.keys.add(value);
+        lastKey = value;
+      }
+      i = end;
+    } else if (c === '{') {
+      const parent = stack.at(-1);
+      stack.push({ keys: new Set(), path: parent ? `${parent.path}${lastKey}.` : '' });
+    } else if (c === '}') {
+      stack.pop();
+    }
+  }
+  return found;
+}
+const textFiles = [
+  ...readdirSync(join(src, 'i18n')).map((file) => join(src, 'i18n', file)),
+  ...readdirSync(flavorsDir).flatMap((flavor) => readdirSync(join(flavorsDir, flavor, 'i18n')).map((file) => join(flavorsDir, flavor, 'i18n', file))),
+];
+for (const file of textFiles.filter((f) => f.endsWith('.json'))) {
+  for (const key of duplicateKeys(readFileSync(file, 'utf8'))) {
+    missing.push(`${relative(join(src, '..'), file)}: ${key} (twice in one object)`);
+  }
+}
+
 if (missing.length > 0) {
-  console.error(`Unknown translation keys:\n${missing.join('\n')}`);
+  console.error(`Translation key problems:\n${missing.join('\n')}`);
   process.exit(1);
 }
 console.log('All translation keys used in src/app exist.');

@@ -94,3 +94,18 @@
 }
 
 /* Club colours, fonts and page background come from frontend/flavors/<name>/theme.css (angular.json configuration). */
+
+/* Page transition (View Transitions API, Angular withViewTransitions in app.config.ts): the old page fades out while
+   the new one fades in – the browser's own crossfade (same curve for both, so nothing shines through), 0.5 s.
+   Off for "reduce motion". */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

@@ -143,7 +143,7 @@ Three layers; run all of them for cross-cutting changes.
 | Layer | Command | Count |
 |---|---|---|
 | PHPUnit (API, core, models, security) | `composer test` | 558 tests |
-| Vitest (Angular unit/component tests) | `cd frontend && npm test` | 454 tests in 55 files |
+| Vitest (Angular unit/component tests) | `cd frontend && npm test` | 456 tests in 55 files |
 | Playwright E2E (Apache + MariaDB in Docker) | `cd frontend && npm run e2e` | 95 tests: 85 El Faro (desktop + iPhone 13) + 10 against an Amigos build (desktop + dark-mode iPhone 13) |
 
 **Flavours:** PHPUnit and Vitest always run as El Faro; each switch is tested in both states within the same run
@@ -362,7 +362,7 @@ The Angular app in `frontend/` has its own tests (see [FRONTEND.md](FRONTEND.md)
 |---|---|
 | `npm test` | Vitest unit/component tests |
 | `npm run lint` | ESLint (incl. the RxJS/HttpClient ban) |
-| `npm run check:i18n` | fail on translation keys that don't exist |
+| `npm run check:i18n` | fail on translation keys that don't exist or appear twice in one object |
 
 ## End-to-end tests (Playwright)
 

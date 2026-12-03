@@ -105,11 +105,13 @@ import { TranslatePipe } from '../i18n/translate.pipe';
            the admin menu in this row stays. Desktop: always. -->
       <div
         data-branding-row
-        class="relative flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden bg-background p-[10px]"
+        class="relative flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden bg-background p-[10px] max-sm:content-start max-sm:items-start"
         [class]="homeBand() ? bandClasses : 'max-sm:border-b max-sm:border-border'"
         [class.max-sm:pb-16]="homeBand() && band.overlap()"
         [class.max-sm:hidden]="back.current() !== null"
       >
+        <!-- Phones: the content is pinned to the top of the band (content-start): when a page's card stops reaching into the
+             band (navigating away from the calendar), its bottom padding shrinks – centred content dropped by 24 px -->
         <!-- Phones, start page / login (members and admins – admins have their menu in the tab bar): the band look of the tournament page – club name in white on the club
              green, the crest faded behind (the crest itself stays in full colour) -->
         @if (homeBand()) {

@@ -23,7 +23,7 @@ describe('Header', () => {
     user.set(null);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         { provide: SessionStore, useValue: session },
         { provide: Notify, useValue: { success: vi.fn(), error: vi.fn() } },
       ],
@@ -266,6 +266,14 @@ describe('Header', () => {
     expect(greeting.classList.contains('delay-[50ms]')).toBe(true);
     expect(greeting.classList.contains('duration-[250ms]')).toBe(true);
     expect(greeting.classList.contains('ease-linear')).toBe(true);
+  });
+
+  it('phones: the band content is pinned to the top, so a shrinking bottom padding cannot move the logo', () => {
+    const fixture = TestBed.createComponent(Header);
+    fixture.detectChanges();
+    const row: HTMLElement = fixture.nativeElement.querySelector('[data-branding-row]');
+    expect(row.className).toContain('max-sm:content-start');
+    expect(row.className).toContain('max-sm:items-start');
   });
 
   it('the bar hides its login button on the login page itself', async () => {
