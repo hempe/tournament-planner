@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  body { background: #fff; padding: 24px; width: 1300px; }
+  h1.page { font-size: 24px; margin-bottom: 4px; }
+  p.lead { color: var(--ink2); font-size: 15px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 390px); gap: 24px; align-items: start; }
+  .colhead h2 { font-size: 18px; } .colhead p { font-size: 14px; color: var(--ink2); margin-top: 2px; }
+  .phone { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #fff; height: 380px; position: relative; margin-top: 8px; }
+  .band { background: linear-gradient(160deg, var(--g700), var(--g900)); color: #fff; padding: 0 16px 72px; position: relative; overflow: hidden; }
+  .band .topbar { height: 54px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 17px; }
+  .band .topbar .lo { background: rgba(255,255,255,.18); border-radius: 99px; padding: 7px 14px 4px; font-size: 15px; }
+  .band .brand { display: flex; gap: 14px; align-items: center; }
+  .band .brand img { width: 58px; height: 58px; background: #fff; border-radius: 50%; }
+  .band .brand span { font-size: 12px; font-weight: 600; line-height: 1.2; }
+  .band .crest { position: absolute; right: -60px; top: 40px; width: 200px; opacity: .1; }
+  .mc { position: relative; margin: -56px 14px 0; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgb(30 40 10/.08), 0 6px 20px rgb(30 40 10/.08); padding: 10px 8px 8px; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .strip.eight { grid-template-columns: repeat(8, 1fr); }
+  .chip { text-align: center; border-radius: 12px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--ink); border: 1.5px solid var(--line); line-height: 1.1; }
+  .chip.sel { background: var(--g700); color: #fff; border-color: var(--g700); }
+  .chip .s { font-size: 10px; font-weight: 600; color: var(--g700); margin-top: 1px; }
+  .chip.sel .s { color: #fff; }
+  .chip .y { font-size: 10px; font-weight: 500; color: var(--ink2); }
+  .chip.sel .y { color: #fff; opacity: .85; }
+  .chip.off { color: var(--ink2); border-style: dashed; }
+  .stitle { font-size: 14px; color: var(--ink2); text-align: center; margin-top: 8px; }
+  .stitle b { color: var(--ink); font-weight: 600; }
+  .ev { margin: 12px 14px 0; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .ev.reg { background: #d0e8b7; } .ev.open { background: var(--g700); color: #fff; }
+  .ev small { display: block; opacity: .8; font-size: 12px; }
+  .empty { margin: 18px 14px 0; text-align: center; color: var(--ink2); font-size: 14px; }
+  .note { font-size: 14px; margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+</style></head><body>
+<h1 class="page t">C – Monatsleiste für die Saison (Oktober bis April)</h1>
+<p class="lead t">Die Karte ragt in das grüne Band. Alle Saison-Monate in einer Reihe (7 Chips à ~42 px), kein Wischen. Gewählter Monat grün gefüllt, der heutige mit „heute“, beim Jahreswechsel die Jahreszahl klein unter dem Monat.</p>
+<div class="grid">
+  <div><div class="colhead"><h2 class="t">Aktueller Monat (Dezember)</h2><p class="t">„heute“ steht unter dem gewählten Monat</p></div>
+    <div class="phone">
+      <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+        <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+        <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+      <div class="mc"><div class="strip">
+          <span class="chip t">Okt</span><span class="chip t">Nov</span><span class="chip sel t">Dez<span class="s">heute</span></span><span class="chip t">Jan<span class="y">2027</span></span><span class="chip t">Feb</span><span class="chip t">Mär</span><span class="chip t">Apr</span></div>
+        <div class="stitle t"><b>Dezember 2026</b> · 6 Turniere</div></div>
+      <div class="ev reg t">Damen- und Herrentag<small>Angemeldet</small></div>
+    </div>
+    <div class="note t">Ein Blick zeigt die ganze Saison; „heute“ markiert, wo man steht.</div>
+  </div>
+  <div><div class="colhead"><h2 class="t">Anderer Monat (März)</h2><p class="t">„heute“ bleibt beim Dezember – ein Tipp darauf führt zurück</p></div>
+    <div class="phone">
+      <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+        <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+        <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+      <div class="mc"><div class="strip">
+          <span class="chip t">Okt</span><span class="chip t">Nov</span><span class="chip t">Dez<span class="s">heute</span></span><span class="chip t">Jan<span class="y">2027</span></span><span class="chip t">Feb</span><span class="chip sel t">Mär</span><span class="chip t">Apr</span></div>
+        <div class="stitle t"><b>März 2027</b> · 8 Turniere</div></div>
+      <div class="ev open t">Gemischtes Turnier<small>18 Plätze frei</small></div>
+    </div>
+    <div class="note t">Kein eigener „zurück“-Knopf nötig: der Dezember mit „heute“ ist immer sichtbar. Gleiche Höhe in jedem Zustand.</div>
+  </div>
+  <div><div class="colhead"><h2 class="t">Sommer (Juni, keine Turniere)</h2><p class="t">Juni als eigener Chip, dann die nächste Saison</p></div>
+    <div class="phone">
+      <div class="band"><div class="topbar"><span class="t">Hallo Hans</span><span class="lo t">⎋ Logout</span></div>
+        <div class="brand"><img src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""><span class="t">CLUB DEPORTIVO DE GOLF<br>EL FARO DE MASPALOMAS</span></div>
+        <img class="crest" src="../../../frontend/flavors/elfaro/assets/favicon.svg" alt=""></div>
+      <div class="mc"><div class="strip eight">
+          <span class="chip sel t">Jun<span class="s">heute</span></span><span class="chip t">Okt</span><span class="chip t">Nov</span><span class="chip t">Dez</span><span class="chip t">Jan<span class="y">2028</span></span><span class="chip t">Feb</span><span class="chip t">Mär</span><span class="chip t">Apr</span></div>
+        <div class="stitle t"><b>Juni 2027</b> · keine Turniere</div></div>
+      <div class="empty t">Die nächsten Turniere ab Oktober – oben antippen.</div>
+    </div>
+    <div class="note t">Nur Monate mit Turnieren (plus der heutige). Sind noch keine geplant, steht nur „Jun · heute“ da.</div>
+  </div>
+</div>
+</body></html>
