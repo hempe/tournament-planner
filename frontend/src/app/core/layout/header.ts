@@ -143,14 +143,15 @@ export class Header {
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
 
-  /** Phones: "Zurück" eases in (fade, short slide) instead of popping in on every page change. Off for "reduce motion". */
+  /** Phones: "Zurück" fades in (like "Hallo <Vorname>" in the same spot – no slide, which read as a jump). Off for
+   *  "reduce motion". */
   protected readonly greetingClasses =
     'mr-auto min-w-0 truncate pt-[0.3em] font-semibold sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out';
   protected readonly band = inject(HeaderBand);
   /** Tell pages whether the green start band is there (the calendar then pulls its month card into it). */
   private readonly bandAvailable = effect(() => this.band.available.set(this.homeBand()));
   protected readonly backClasses =
-    'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-3 motion-safe:duration-300 motion-safe:ease-out mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
+    'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
 
   protected async logout(): Promise<void> {
     await this.session.logout();

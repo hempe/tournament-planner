@@ -238,8 +238,9 @@ describe('Header', () => {
     TestBed.inject(BackTarget).set({ link: '/', queryParams: null });
     await fixture.whenStable();
     const backLink = el.querySelector('[data-top-back]')!;
-    expect(backLink.classList.contains('motion-safe:slide-in-from-left-3')).toBe(true);
-    expect(backLink.classList.contains('slide-in-from-left-3')).toBe(false);
+    // a pure fade in the greeting's spot – no slide (it read as "moves a few pixels")
+    expect(backLink.classList.contains('motion-safe:fade-in')).toBe(true);
+    expect(backLink.className).not.toContain('slide-in');
   });
 
   it('the bar hides its login button on the login page itself', async () => {
