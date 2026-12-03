@@ -16,7 +16,9 @@ import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Description } from '../../shared/text/description';
 import { BackLink } from '../../shared/ui/back-link';
-import { DetailList } from '../../shared/ui/detail-list';
+import { InfoList } from '../../shared/ui/info-list';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorCalendarFill, phosphorCurrencyEurFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { translateFieldErrors } from '../../shared/forms/field-errors';
@@ -24,7 +26,8 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
 @Component({
   selector: 'app-guest-registration-page',
-  imports: [Description, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, DetailList, Page, Hero],
+  providers: [provideIcons({ phosphorCalendarFill, phosphorCurrencyEurFill, phosphorInfoFill })],
+  imports: [Description, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, InfoList, NgIcon, Page, Hero],
   template: `
     @if (info.hasValue()) {
       @let e = info.value();
@@ -34,32 +37,37 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
         @if (e.description || e.priceMembers || e.priceGuests || e.registrationClose) {
           <section hlmCard>
-            <dl hlmCardContent appDetailList>
+            <div hlmCardContent class="flex flex-col gap-4">
+              <!-- Description first (info icon, no label); the facts below as icon rows (label small above the value) -->
               @if (e.description) {
-                <div>
-                  <dt>{{ 'events.description' | t }}</dt>
-                  <dd><app-description [text]="e.description" /></dd>
+                <div class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3">
+                  <ng-icon name="phosphorInfoFill" size="22" aria-hidden="true" class="mt-0.5 text-primary" />
+                  <app-description data-description [text]="e.description" />
                 </div>
               }
+              @if (e.priceMembers || e.priceGuests || e.registrationClose) {
+              <dl appInfoList [class.border-t]="e.description" [class.pt-4]="e.description">
               @if (e.priceMembers) {
                 <div>
-                  <dt>{{ 'events.price_members' | t }}</dt>
+                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
                   <dd>{{ e.priceMembers }}</dd>
                 </div>
               }
               @if (e.priceGuests) {
                 <div>
-                  <dt>{{ 'events.price_guests' | t }}</dt>
+                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
                   <dd>{{ e.priceGuests }}</dd>
                 </div>
               }
               @if (e.registrationClose) {
                 <div>
-                  <dt>{{ 'events.registration_close' | t }}</dt>
+                  <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'events.registration_close' | t }}</span></dt>
                   <dd>{{ formatDateTime(e.registrationClose) }}</dd>
                 </div>
               }
-            </dl>
+              </dl>
+              }
+            </div>
           </section>
         }
 

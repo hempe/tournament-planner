@@ -189,6 +189,16 @@ describe('SocialEventDetailPage', () => {
     expect(pairs).toEqual([['Menü', 'Fisch'], ['Tisch', 'Tisch 2']]);
   });
 
+  it('details: description without a label, the deadline as an icon row in the dinner blue', async () => {
+    api.get.mockResolvedValue(detail());
+    const { el } = await render();
+
+    expect(el.querySelector('[data-description]')?.closest('dl')).toBeNull();
+    const list = el.querySelector('dl[data-slot="info-list"]')!;
+    expect(list.classList.contains('[&_dt>ng-icon]:text-[var(--social)]')).toBe(true);
+    expect(list.querySelector('dt')?.textContent?.trim()).toBe('Anmeldeschluss');
+  });
+
   it('registered without a table shows libero', async () => {
     api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', null) }, { userRegistered: true }));
     const { el } = await render();

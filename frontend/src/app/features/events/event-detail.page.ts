@@ -20,7 +20,9 @@ import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
 import { Avatar } from '../../shared/ui/avatar';
 import { ChoicePipe } from '../../core/i18n/choice.pipe';
-import { DetailList } from '../../shared/ui/detail-list';
+import { InfoList } from '../../shared/ui/info-list';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorCalendarFill, phosphorCarProfileFill, phosphorCurrencyEurFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { SocialEventRow } from '../social-events/social-event-row';
@@ -29,6 +31,7 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
 
 @Component({
   selector: 'app-event-detail-page',
+  providers: [provideIcons({ phosphorCalendarFill, phosphorCarProfileFill, phosphorCurrencyEurFill, phosphorInfoFill })],
   imports: [Description, LoadError, 
     RouterLink,
     HlmButtonImports,
@@ -42,7 +45,8 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
     Avatar,
     ChoicePipe,
     LockedNotice,
-    DetailList,
+    InfoList,
+    NgIcon,
     Page,
     Hero,
     SocialEventRow,
@@ -61,38 +65,43 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
         @if (d.description || d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
           <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
           <section hlmCard [class.order-1]="registered()">
-            <dl hlmCardContent appDetailList>
+            <div hlmCardContent class="flex flex-col gap-4">
+              <!-- Description first (info icon, no label); the facts below as icon rows (label small above the value) -->
               @if (d.description) {
-                <div>
-                  <dt>{{ 'events.description' | t }}</dt>
-                  <dd><app-description [text]="d.description" /></dd>
+                <div class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3">
+                  <ng-icon name="phosphorInfoFill" size="22" aria-hidden="true" class="mt-0.5 text-primary" />
+                  <app-description data-description [text]="d.description" />
                 </div>
               }
+              @if (d.priceMembers || d.priceGuests || d.registrationClose || d.event.carts !== null) {
+              <dl appInfoList [class.border-t]="d.description" [class.pt-4]="d.description">
               @if (d.priceMembers) {
                 <div>
-                  <dt>{{ 'events.price_members' | t }}</dt>
+                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_members' | t }}</span></dt>
                   <dd>{{ d.priceMembers }}</dd>
                 </div>
               }
               @if (d.priceGuests) {
                 <div>
-                  <dt>{{ 'events.price_guests' | t }}</dt>
+                  <dt><ng-icon name="phosphorCurrencyEurFill" size="22" aria-hidden="true" /><span>{{ 'events.price_guests' | t }}</span></dt>
                   <dd>{{ d.priceGuests }}</dd>
                 </div>
               }
               @if (d.registrationClose) {
                 <div>
-                  <dt>{{ 'events.registration_close' | t }}</dt>
+                  <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'events.registration_close' | t }}</span></dt>
                   <dd>{{ formatDateTime(d.registrationClose) }}</dd>
                 </div>
               }
               @if (d.event.carts !== null) {
                 <div data-carts>
-                  <dt>{{ 'events.carts' | t }}</dt>
+                  <dt><ng-icon name="phosphorCarProfileFill" size="22" aria-hidden="true" /><span>{{ 'events.carts' | t }}</span></dt>
                   <dd>{{ 'events.carts_available' | t: { available: d.event.cartsAvailable ?? 0, total: d.event.carts } }}</dd>
                 </div>
               }
-            </dl>
+              </dl>
+              }
+            </div>
           </section>
         }
 

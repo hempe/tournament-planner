@@ -243,11 +243,34 @@ describe('EventDetailPage', () => {
     api.get.mockResolvedValue(detail({ description: 'Vorgabewirksam. Mitglieder haben Vorrang, z. B. vor Gästen.' }));
     const { el } = await render();
 
-    const dd = Array.from(el.querySelectorAll('dd')).find((d) => d.textContent?.includes('Vorgabewirksam'))!;
-    expect(Array.from(dd.querySelectorAll('app-description p')).map((p) => p.textContent)).toEqual([
+    expect(Array.from(el.querySelectorAll('[data-description] p')).map((p) => p.textContent)).toEqual([
       'Vorgabewirksam.',
       'Mitglieder haben Vorrang, z. B. vor Gästen.',
     ]);
+  });
+
+  it('details card: description first without a label, the facts as icon rows with their labels', async () => {
+    api.get.mockResolvedValue(detail({ description: 'Vorgabewirksam.' }));
+    const { el } = await render();
+
+    const description = el.querySelector('[data-description]')!;
+    expect(description.closest('dl')).toBeNull();
+    // same left edge as the rows: an info icon instead of a label
+    expect(description.parentElement?.querySelector('ng-icon')?.getAttribute('name')).toBe('phosphorInfoFill');
+    expect(el.querySelector('dt')?.textContent?.trim()).not.toBe('Beschreibung');
+    const list = el.querySelector('dl[data-slot="info-list"]')!;
+    expect(list.classList.contains('border-t')).toBe(true);
+    const rows = Array.from(list.querySelectorAll(':scope > div'));
+    expect(rows.map((r) => r.querySelector('dt ng-icon')?.getAttribute('aria-hidden'))).toEqual(rows.map(() => 'true'));
+    expect(rows.map((r) => r.querySelector('dt')?.textContent?.trim())).toContain('Preis für Mitglieder');
+  });
+
+  it('details card without a description: no divider above the icon rows', async () => {
+    api.get.mockResolvedValue(detail({ description: null }));
+    const { el } = await render();
+
+    expect(el.querySelector('[data-description]')).toBeNull();
+    expect(el.querySelector('dl[data-slot="info-list"]')?.classList.contains('border-t')).toBe(false);
   });
 
   it('shows an empty state without participants', async () => {

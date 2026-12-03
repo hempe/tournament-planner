@@ -23,7 +23,9 @@ import { BackLink } from '../../shared/ui/back-link';
 import { LockedNotice } from '../../shared/ui/locked-notice';
 import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
-import { DetailList } from '../../shared/ui/detail-list';
+import { InfoList } from '../../shared/ui/info-list';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { SocialChoiceFields } from './social-choice-fields';
@@ -31,6 +33,7 @@ import { tableOptionLabel } from './table-option';
 
 @Component({
   selector: 'app-social-event-detail-page',
+  providers: [provideIcons({ phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill })],
   imports: [Description, LoadError, 
     FormField,
     RouterLink,
@@ -45,7 +48,8 @@ import { tableOptionLabel } from './table-option';
     RegistrationStatus,
     YouChip,
     LockedNotice,
-    DetailList,
+    InfoList,
+    NgIcon,
     Page,
     Hero,
   ],
@@ -63,20 +67,25 @@ import { tableOptionLabel } from './table-option';
         @if (d.description || d.registrationClose) {
           <!-- Registered: "Deine Anmeldung" (status) comes first, the details after it (CSS order in the page column) -->
           <section hlmCard [class.order-1]="d.event.userRegistered">
-            <dl hlmCardContent appDetailList>
+            <div hlmCardContent class="flex flex-col gap-4">
+              <!-- Description first (info icon, no label); the facts below as icon rows (label small above the value) -->
               @if (d.description) {
-                <div>
-                  <dt>{{ 'social_events.description' | t }}</dt>
-                  <dd><app-description [text]="d.description" /></dd>
+                <div class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3">
+                  <ng-icon name="phosphorInfoFill" size="22" aria-hidden="true" class="mt-0.5 text-[var(--social)]" />
+                  <app-description data-description [text]="d.description" />
                 </div>
               }
               @if (d.registrationClose) {
+              <dl appInfoList tone="social" [class.border-t]="d.description" [class.pt-4]="d.description">
+              @if (d.registrationClose) {
                 <div>
-                  <dt>{{ 'social_events.registration_close' | t }}</dt>
+                  <dt><ng-icon name="phosphorCalendarFill" size="22" aria-hidden="true" /><span>{{ 'social_events.registration_close' | t }}</span></dt>
                   <dd>{{ formatDateTime(d.registrationClose) }}</dd>
                 </div>
               }
-            </dl>
+              </dl>
+              }
+            </div>
           </section>
         }
 
@@ -100,15 +109,16 @@ import { tableOptionLabel } from './table-option';
           }
           <div hlmCardContent class="flex flex-col gap-3">
             @if (d.event.userRegistered && !editing() && d.myRegistration; as mine) {
-              <dl appDetailList>
+              <!-- Same icon rows as the details card below (menu: fork and knife, table: chair = your seat) -->
+              <dl appInfoList tone="social">
                 @if (mine.menuName) {
                   <div>
-                    <dt>{{ 'social_events.menu' | t }}</dt>
+                    <dt><ng-icon name="phosphorForkKnifeFill" size="22" aria-hidden="true" /><span>{{ 'social_events.menu' | t }}</span></dt>
                     <dd>{{ mine.menuName }}</dd>
                   </div>
                 }
                 <div>
-                  <dt>{{ 'social_events.table' | t }}</dt>
+                  <dt><ng-icon name="phosphorChairFill" size="22" aria-hidden="true" /><span>{{ 'social_events.table' | t }}</span></dt>
                   <dd>{{ mine.tableNumber === null ? ('social_events.libero' | t) : tableLabel(mine.tableNumber) }}</dd>
                 </div>
               </dl>

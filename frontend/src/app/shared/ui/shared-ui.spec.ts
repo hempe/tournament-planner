@@ -5,11 +5,11 @@ import { I18n } from '../../core/i18n/i18n';
 import { BackTarget } from '../../core/layout/back-target';
 import { BackLink } from './back-link';
 import { Badge } from './badge';
-import { DetailList } from './detail-list';
+import { InfoList } from './info-list';
 import { Page, PageHeader } from './page';
 
 @Component({
-  imports: [BackLink, Badge, DetailList, Page, PageHeader],
+  imports: [BackLink, Badge, InfoList, Page, PageHeader],
   template: `
     <div appPage width="wide" data-testid="page">
       <app-back-link [link]="['/events', 3]" [queryParams]="{ month: '2099-06' }" />
@@ -18,8 +18,11 @@ import { Page, PageHeader } from './page';
         <button type="button">Aktion</button>
       </app-page-header>
       <app-page-header title="Ohne" data-testid="plain" />
-      <dl appDetailList>
-        <div><dt>Menü</dt><dd>Fisch</dd></div>
+      <dl appInfoList data-testid="green">
+        <div><dt><span>Menü</span></dt><dd>Fisch</dd></div>
+      </dl>
+      <dl appInfoList tone="social" data-testid="blue">
+        <div><dt><span>Tisch</span></dt><dd>Tisch 2</dd></div>
       </dl>
     </div>
   `,
@@ -96,11 +99,16 @@ describe('shared UI', () => {
     expect(badge.className).toContain('pt-[0.3em]');
   });
 
-  it('detail list: two columns from sm up', async () => {
+  it('info list: icon column left, label and value stacked right; icon in club green or dinner blue', async () => {
     const el = await render();
-    const dl = el.querySelector('dl')!;
+    const green = el.querySelector('[data-testid="green"]')!;
+    const blue = el.querySelector('[data-testid="blue"]')!;
 
-    expect(dl.getAttribute('data-slot')).toBe('detail-list');
-    expect(dl.className).toContain('sm:[&>div]:grid-cols-[10rem_minmax(0,1fr)]');
+    expect(green.getAttribute('data-slot')).toBe('info-list');
+    expect(green.className).toContain('[&>div]:grid-cols-[1.5rem_minmax(0,1fr)]');
+    expect(green.className).toContain('[&_dt]:contents');
+    expect(green.className).toContain('[&_dt>ng-icon]:text-primary');
+    expect(blue.className).toContain('[&_dt>ng-icon]:text-[var(--social)]');
+    expect(blue.className).not.toContain('[&_dt>ng-icon]:text-primary');
   });
 });
