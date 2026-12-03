@@ -32,12 +32,19 @@ export class RegistrationFlow {
     }
     const detail = await eventsApi(this.api).register(eventId, { comment, cart });
     if (detail.myRegistration?.state === 'waitlist') {
-      // Not "Erfolgreich angemeldet": on the waitlist the member is not registered, and gets no dinner offer yet
-      this.notify.warning('events.waitlist_success', { position: detail.myRegistration.waitlistPosition ?? '?' });
+      // Not "Erfolgreich angemeldet": on the waitlist the member is not registered (a dialog with the hourglass that has
+      // to be acknowledged, not a toast), and gets no dinner offer yet
+      await this.confirm.choose({
+        icon: 'waitlist',
+        title: this.i18n.t('events.status_waitlist'),
+        message: this.i18n.t('events.waitlist_success', { position: detail.myRegistration.waitlistPosition ?? '?' }),
+        actions: [],
+        cancelLabel: this.i18n.t('actions.understood'),
+      });
       return detail;
     }
     if (cart && !detail.myRegistration?.cart) {
-      this.notify.info('events.registered_without_cart');
+      this.notify.warning('events.registered_without_cart');
     } else {
       this.notify.success('events.registration_success');
     }

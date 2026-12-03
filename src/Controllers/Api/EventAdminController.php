@@ -288,6 +288,10 @@ final class EventAdminController
             : EventExport::csvResponse($event);
     }
 
+    /**
+     * Admins add, change and remove registrations also when the tournament is locked (manually, by deadline or on the
+     * day): "Anmeldung geschlossen – bitte anrufen" sends members to exactly them. Members stay blocked.
+     */
     #[Post('/{id}/registrations/{userId}')]
     #[Body(RegisterRequest::class)]
     #[Returns(EventAdminDto::class)]
@@ -297,9 +301,6 @@ final class EventAdminController
             $userId = (int) $params['userId'];
             if (DB::$users->get($userId) === null) {
                 return Response::apiError('users.not_found', HttpStatus::NOT_FOUND);
-            }
-            if (DB::$events->isLocked($id)) {
-                return Response::apiError('events.locked_message', HttpStatus::CONFLICT);
             }
 
             DB::$events->register($id, $userId, $request->getString('comment'), $request->getBool('cart'));
@@ -335,9 +336,6 @@ final class EventAdminController
     {
         return $this->withEvent($params, function (int $id) use ($request, $params) {
             $userId = (int) $params['userId'];
-            if (DB::$events->isLocked($id)) {
-                return Response::apiError('events.locked_message', HttpStatus::CONFLICT);
-            }
             if (!$this->isRegistered($id, $userId)) {
                 return Response::apiError('auth.not_registered', HttpStatus::NOT_FOUND);
             }
@@ -353,9 +351,6 @@ final class EventAdminController
     public function unregister(Request $request, array $params): Response
     {
         return $this->withEvent($params, function (int $id) use ($params) {
-            if (DB::$events->isLocked($id)) {
-                return Response::apiError('events.locked_message', HttpStatus::CONFLICT);
-            }
 
             DB::$events->unregister($id, (int) $params['userId']);
 

@@ -15,6 +15,10 @@
         "greeting": "Hallo :name",
         "language": "Sprache"
     },
+    "feedback": {
+        "error_title": "Das hat nicht geklappt",
+        "warning_title": "Bitte beachten"
+    },
     "navigation": {
         "home": "Zur Startseite",
         "events": "Zu den Anlässen",
@@ -105,7 +109,7 @@
         "waitlist_message": "Alle :capacity Plätze sind vergeben. Du kommst auf die Warteliste und bist noch nicht angemeldet. Wird ein Platz frei, rückst du automatisch nach.",
         "waitlist_message_plain": "Alle Plätze sind vergeben. Du kommst auf die Warteliste und bist noch nicht angemeldet. Wird ein Platz frei, rückst du automatisch nach.",
         "waitlist_join": "Auf die Warteliste",
-        "waitlist_success": "Du stehst auf der Warteliste (Platz :position) – noch nicht angemeldet.",
+        "waitlist_success": "Platz :position – du bist noch nicht angemeldet. Wird ein Platz frei, rückst du automatisch nach.",
         "waitlist_position": "Platz :position · Du rückst automatisch nach, wenn ein Platz frei wird.",
         "waitlist_place": "Platz :position",
         "spots_available": ":count Plätze frei",

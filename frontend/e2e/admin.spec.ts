@@ -107,6 +107,18 @@ test('set the start of several tournaments at once', async ({ page }) => {
   }
 });
 
+test('admins add members also to a locked tournament (members are told to call them)', async ({ page }) => {
+  await page.goto('/events/3/admin');
+  const add = page.locator('[data-add-member]');
+  await add.getByLabel('Mitglied suchen').fill('olga');
+  await add.locator('[data-match]').first().click();
+  await add.getByRole('button', { name: /^(Anmelden|Warteliste)$/ }).click();
+  await confirmDialog(page);
+  // no "Anmeldung geschlossen" for the admin
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.locator('[data-registrations]')).toContainText('Olga');
+});
+
 test('lock and unlock an event', async ({ page }) => {
   await page.goto('/events/5/admin');
   await page.getByRole('button', { name: 'Sperren', exact: true }).click();

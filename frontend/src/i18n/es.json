@@ -15,6 +15,10 @@
         "greeting": "Hola, :name",
         "language": "Idioma"
     },
+    "feedback": {
+        "error_title": "No ha funcionado",
+        "warning_title": "Ten en cuenta"
+    },
     "navigation": {
         "home": "Ir al Inicio",
         "events": "Ir a Eventos",
@@ -105,7 +109,7 @@
         "waitlist_message": "Las :capacity plazas están ocupadas. Pasas a la lista de espera y todavía no estás inscrito. Si se libera una plaza, subes automáticamente.",
         "waitlist_message_plain": "Todas las plazas están ocupadas. Pasas a la lista de espera y todavía no estás inscrito. Si se libera una plaza, subes automáticamente.",
         "waitlist_join": "A la lista de espera",
-        "waitlist_success": "Estás en la lista de espera (puesto :position): todavía no estás inscrito.",
+        "waitlist_success": "Puesto :position: todavía no estás inscrito. Si se libera una plaza, subes automáticamente.",
         "waitlist_position": "Puesto :position · Subes automáticamente cuando se libere una plaza.",
         "waitlist_place": "Puesto :position",
         "spots_available": ":count plazas disponibles",

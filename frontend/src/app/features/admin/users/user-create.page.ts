@@ -39,7 +39,7 @@ export class UserCreatePage {
       const created = await userAdminApi(this.api).create(body as UserCreateRequest);
       this.notify.success('users.create_success');
       if (created.nameConflict) {
-        this.notify.info('users.name_conflict');
+        this.notify.warning('users.name_conflict');
       }
       await this.router.navigateByUrl('/users');
     } catch (e) {

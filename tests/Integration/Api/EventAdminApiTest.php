@@ -308,14 +308,31 @@ class EventAdminApiTest extends IntegrationTestCase
         $this->assertSame('events.not_found', $this->json('POST', '/api/events/99999/registrations/1', ['comment' => ''])->json()['error']);
     }
 
-    public function testRegisterOnLockedEventIs409(): void
+    public function testAdminAddsMembersAlsoWhenLockedOrOnTheDay(): void
     {
         $userId = $this->member();
-        $eventId = DB::$events->add('Cup', '2099-06-01', 5);
-        DB::$events->lock($eventId);
+        $other = $this->member('bob', 'Bob', 'Builder');
+        $locked = DB::$events->add('Cup', '2099-06-01', 5);
+        DB::$events->lock($locked);
+        $today = DB::$events->add('Heute', date('Y-m-d'), 5);
         $this->admin();
 
-        $response = $this->json('POST', "/api/events/{$eventId}/registrations/{$userId}", ['comment' => '']);
+        $response = $this->json('POST', "/api/events/{$locked}/registrations/{$userId}", ['comment' => 'per Telefon']);
+        $this->assertSame(200, $response->statusCode);
+        $this->assertSame('per Telefon', $response->json()['registrations'][0]['comment']);
+
+        $this->assertSame(200, $this->json('POST', "/api/events/{$today}/registrations/{$other}", ['comment' => ''])->statusCode);
+        $this->assertTrue(DB::$events->isLocked($today));
+    }
+
+    public function testMembersStayBlockedWhenLocked(): void
+    {
+        $this->member();
+        $eventId = DB::$events->add('Cup', '2099-06-01', 5);
+        DB::$events->lock($eventId);
+        $this->apiLoginAs('jane', 'Pass123!');
+
+        $response = $this->json('POST', "/api/events/{$eventId}/registrations", ['comment' => '']);
 
         $this->assertSame(409, $response->statusCode);
         $this->assertSame('events.locked_message', $response->json()['error']);
@@ -343,7 +360,7 @@ class EventAdminApiTest extends IntegrationTestCase
         $this->assertSame(0, $data['event']['waitlist']);
     }
 
-    public function testUnregisterOnLockedEventIs409(): void
+    public function testAdminRemovesARegistrationAlsoWhenLocked(): void
     {
         $userId = $this->member();
         $eventId = DB::$events->add('Cup', '2099-06-01', 5);
@@ -351,7 +368,10 @@ class EventAdminApiTest extends IntegrationTestCase
         DB::$events->lock($eventId);
         $this->admin();
 
-        $this->assertSame(409, $this->json('DELETE', "/api/events/{$eventId}/registrations/{$userId}")->statusCode);
+        $response = $this->json('DELETE', "/api/events/{$eventId}/registrations/{$userId}");
+
+        $this->assertSame(200, $response->statusCode);
+        $this->assertSame([], $response->json()['registrations']);
     }
 
     public function testAdminUpdatesComment(): void
@@ -367,7 +387,7 @@ class EventAdminApiTest extends IntegrationTestCase
         $this->assertSame('new', $response->json()['registrations'][0]['comment']);
     }
 
-    public function testCommentOfUnregisteredUserIs404AndLockedIs409(): void
+    public function testCommentOfUnregisteredUserIs404AndLockedStillWorksForAdmins(): void
     {
         $userId = $this->member();
         $eventId = DB::$events->add('Cup', '2099-06-01', 5);
@@ -379,7 +399,9 @@ class EventAdminApiTest extends IntegrationTestCase
 
         DB::$events->register($eventId, $userId, '');
         DB::$events->lock($eventId);
-        $this->assertSame(409, $this->json('PATCH', "/api/events/{$eventId}/registrations/{$userId}", ['comment' => 'x'])->statusCode);
+        $locked = $this->json('PATCH', "/api/events/{$eventId}/registrations/{$userId}", ['comment' => 'x']);
+        $this->assertSame(200, $locked->statusCode);
+        $this->assertSame('x', $locked->json()['registrations'][0]['comment']);
     }
 
     public function testMemberRegistrationsMeRouteStillWinsOverUserIdParameter(): void

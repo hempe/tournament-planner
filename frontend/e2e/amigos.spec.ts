@@ -10,6 +10,8 @@ async function joinWaitlist(page: Page): Promise<void> {
   await page.goto('/events/1');
   await page.getByRole('button', { name: 'Warteliste', exact: true }).click();
   await confirmDialog(page, 'Auf die Warteliste');
+  // the waitlist is confirmed in a dialog that has to be acknowledged
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Verstanden' }).click();
   await expect(page.getByRole('heading', { name: 'Du stehst auf der Warteliste' })).toBeVisible();
 }
 

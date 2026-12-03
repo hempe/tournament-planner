@@ -161,7 +161,10 @@ test('registering for a full tournament puts the member on the waitlist', async 
   await expect(dialog).toContainText('noch nicht angemeldet');
   await expect(dialog.getByRole('button', { name: 'Bestätigen' })).toHaveCount(0);
   await confirmDialog(page, 'Auf die Warteliste');
-  await expect(toast(page, 'Du stehst auf der Warteliste (Platz 1)')).toBeVisible();
+  // afterwards a dialog (to be acknowledged), not a toast that fades away
+  await expect(dialog).toContainText('Du stehst auf der Warteliste');
+  await expect(dialog).toContainText('Platz 1');
+  await dialog.getByRole('button', { name: 'Verstanden' }).click();
   await expect(toast(page, 'Erfolgreich angemeldet')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Du stehst auf der Warteliste' })).toBeVisible();
   await expect(page.locator('[data-waitlist-position]')).toContainText('Platz 1');

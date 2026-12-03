@@ -164,9 +164,9 @@ generator skips it; the UI links to the URL directly.
 | `PUT /{id}/lock`, `DELETE /{id}/lock` | – | `EventAdminDto` | lock / unlock |
 | `PUT /{id}/registrations/{userId}/cart` | `CartRequest` | `EventAdminDto` | admin gives or takes back a cart, also when locked; the limit still applies (409 `events.no_cart_left`, `events.no_carts`); 404 `auth.not_registered` |
 | `GET /{id}/export` | – | CSV (`#[RawResponse]`) | CSV file download: name, gender, guest, member number, RFEG, timestamp, comment, and "Cart" (Ja/Nein) when the tournament offers carts; cells starting with `=`, `+`, `-`, `@` get a leading `'` so spreadsheets don't run them as formulas |
-| `POST /{id}/registrations/{userId}` | `RegisterRequest` | `EventAdminDto` | 404 event / `users.not_found`; 409 `events.locked_message` |
-| `PATCH /{id}/registrations/{userId}` | `CommentRequest` | `EventAdminDto` | 404 `auth.not_registered`; 409 locked |
-| `DELETE /{id}/registrations/{userId}` | – | `EventAdminDto` | 409 locked; promotes from the waitlist |
+| `POST /{id}/registrations/{userId}` | `RegisterRequest` | `EventAdminDto` | 404 event / `users.not_found`; works also when locked or past (admins handle the "bitte anrufen" cases; members stay blocked) |
+| `PATCH /{id}/registrations/{userId}` | `CommentRequest` | `EventAdminDto` | 404 `auth.not_registered`; also when locked |
+| `DELETE /{id}/registrations/{userId}` | – | `EventAdminDto` | also when locked; promotes from the waitlist |
 | `GET /{id}/guests/{guestId}` | – | `AdminGuestDto` | 404 `events.not_found` / `guests.not_found` (also for another event's guest) |
 | `PUT /{id}/guests/{guestId}` | `GuestRegistrationRequest` | `AdminGuestDto` | email/handicap optional; 404; 422 |
 | `DELETE /{id}/guests/{guestId}` | – | 204 | 404 |

@@ -15,6 +15,10 @@
         "greeting": "Hello, :name",
         "language": "Language"
     },
+    "feedback": {
+        "error_title": "That didn’t work",
+        "warning_title": "Please note"
+    },
     "navigation": {
         "home": "Go to Home",
         "events": "Go to Events",
@@ -105,7 +109,7 @@
         "waitlist_message": "All :capacity places are taken. You go on the waitlist and are not registered yet. If a place becomes free, you move up automatically.",
         "waitlist_message_plain": "All places are taken. You go on the waitlist and are not registered yet. If a place becomes free, you move up automatically.",
         "waitlist_join": "Join the waitlist",
-        "waitlist_success": "You are on the waitlist (place :position) – not registered yet.",
+        "waitlist_success": "Place :position – you are not registered yet. If a place becomes free, you move up automatically.",
         "waitlist_position": "Place :position · You move up automatically when a place becomes free.",
         "waitlist_place": "Place :position",
         "spots_available": ":count spots available",

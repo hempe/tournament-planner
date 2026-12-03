@@ -187,7 +187,7 @@ describe('user create and edit pages', () => {
     it('fills the fields from the user and warns about a name conflict after saving', async () => {
       api.put.mockResolvedValue({ ...existing, nameConflict: true });
       api.get.mockResolvedValue({ ...existing, phone: '+34 1', handicap: 7.5, priority: 900 });
-      notify = Object.assign(notify, { info: vi.fn() });
+      notify = Object.assign(notify, { warning: vi.fn() });
       const { el, submit } = await render(UserEditPage, '5');
 
       expect(el.querySelector<HTMLInputElement>('#handicap')!.value).toBe('7.5');
@@ -195,7 +195,8 @@ describe('user create and edit pages', () => {
       await submit();
 
       expect(api.put).toHaveBeenCalledWith('/users/5', expect.objectContaining({ phone: '+34 1', handicap: 7.5, priority: 900, male: null }), undefined);
-      expect((notify as unknown as { info: ReturnType<typeof vi.fn> }).info).toHaveBeenCalledWith('users.name_conflict');
+      // a warning dialog, not a toast that fades away
+      expect((notify as unknown as { warning: ReturnType<typeof vi.fn> }).warning).toHaveBeenCalledWith('users.name_conflict');
     });
   });
 });

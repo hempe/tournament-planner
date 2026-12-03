@@ -100,7 +100,7 @@ export class UserEditPage {
       const updated = await userAdminApi(this.api).update(this.id(), body as UserUpdateRequest);
       this.notify.success('users.update_success');
       if (updated.nameConflict) {
-        this.notify.info('users.name_conflict');
+        this.notify.warning('users.name_conflict');
       }
       await this.router.navigateByUrl('/users');
     } catch (e) {

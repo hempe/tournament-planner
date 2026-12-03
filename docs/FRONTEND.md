@@ -214,6 +214,9 @@ fires on query changes, `'enabled'` restores before the calendar has loaded its 
   (`resolveLocale` / `withoutLangParam` in `core/i18n/i18n.ts`).
 - **All text through i18n:** `{{ 'key' | t }}` in templates, `i18n.t('key')` in code, `notify.error('key')`
   for toasts. API errors are keys too (`ApiError.error`, `ApiError.fields[*].key`).
+- **Feedback:** `notify.success()` is a toast (done, all good). `notify.error()` and `notify.warning()` open a dialog
+  ("Das hat nicht geklappt" / "Bitte beachten", button "Verstanden") – errors and warnings must not fade away unread
+  (members are 60+). Every API error ends up there through the global error handler.
 - **Confirmations:** `if (await confirm.ask(i18n.t('…'), { danger: true })) { … }` (`ConfirmService`).
 - **Forms:** signal forms (`form()`, `[formField]`, `submit()`) from `@angular/forms/signals`.
 - **Tests:** jsdom does not submit a form when a submit button is clicked — dispatch

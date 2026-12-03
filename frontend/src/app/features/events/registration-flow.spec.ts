@@ -52,6 +52,8 @@ describe('RegistrationFlow', () => {
         waitlist_message: 'Alle :capacity Plätze sind vergeben.',
         waitlist_message_plain: 'Alle Plätze sind vergeben.',
         waitlist_join: 'Auf die Warteliste',
+        status_waitlist: 'Du stehst auf der Warteliste',
+        waitlist_success: 'Platz :position – noch nicht angemeldet.',
         register_confirm: 'REGISTER?',
         unregister_confirm: 'UNREGISTER?',
         comment_update_confirm: 'COMMENT?',
@@ -100,26 +102,28 @@ describe('RegistrationFlow', () => {
       expect(api.post).not.toHaveBeenCalled();
     });
 
-    it('on the waitlist: an amber note with the place instead of "Erfolgreich angemeldet", and no dinner offer', async () => {
-      confirm.choose.mockResolvedValue('join');
+    it('on the waitlist: a dialog with the hourglass and the place instead of "Erfolgreich angemeldet", no dinner offer', async () => {
+      confirm.choose.mockResolvedValueOnce('join').mockResolvedValueOnce(null);
       api.post.mockResolvedValue(
         detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3 }, socialEvent: social() }),
       );
 
       await flow.register(3, 'hi', { available: 0, isLocked: false, capacity: 80 });
 
-      expect(notify.warning).toHaveBeenCalledWith('events.waitlist_success', { position: 3 });
+      expect(confirm.choose).toHaveBeenLastCalledWith(
+        expect.objectContaining({ icon: 'waitlist', title: 'Du stehst auf der Warteliste', message: 'Platz 3 – noch nicht angemeldet.', actions: [] }),
+      );
       expect(notify.success).not.toHaveBeenCalled();
-      // choose() was the waitlist dialog only, no dinner prompt after it
-      expect(confirm.choose).toHaveBeenCalledTimes(1);
+      // the join dialog and the waitlist dialog – no dinner prompt after them
+      expect(confirm.choose).toHaveBeenCalledTimes(2);
     });
 
-    it('a server-side waitlist (place taken meanwhile) also gets the amber note', async () => {
+    it('a server-side waitlist (place taken meanwhile) also gets the waitlist dialog', async () => {
       api.post.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 1 } }));
 
       await flow.register(3, 'hi', { available: 1, isLocked: false, capacity: 80 });
 
-      expect(notify.warning).toHaveBeenCalledWith('events.waitlist_success', { position: 1 });
+      expect(confirm.choose).toHaveBeenLastCalledWith(expect.objectContaining({ icon: 'waitlist', message: 'Platz 1 – noch nicht angemeldet.' }));
       expect(notify.success).not.toHaveBeenCalled();
     });
 
@@ -137,7 +141,7 @@ describe('RegistrationFlow', () => {
       await flow.register(3, '', undefined, true);
 
       expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: '', cart: true }, undefined);
-      expect(notify.info).toHaveBeenCalledWith('events.registered_without_cart');
+      expect(notify.warning).toHaveBeenCalledWith('events.registered_without_cart');
       expect(notify.success).not.toHaveBeenCalled();
 
       const withCart = detail();
