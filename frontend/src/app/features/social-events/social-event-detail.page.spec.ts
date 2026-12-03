@@ -177,19 +177,14 @@ describe('SocialEventDetailPage', () => {
     expect(labels()).toEqual(['Kein Wunsch', 'Tisch 1 – 2 Plätze frei', 'Tisch 2 – dein Platz']);
   });
 
-  it('registered: the status heads the card, menu and table are label/value pairs', async () => {
+  it('registered: menu and table in one line under the status ("Fisch · Tisch 2"), no separate rows', async () => {
     api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', 2) }, { userRegistered: true }));
     const { el } = await render();
-    const pairs = Array.from(el.querySelectorAll('[data-registration] dl > div')).map((d) => [
-      d.querySelector('dt')?.textContent?.trim(),
-      d.querySelector('dd')?.textContent?.trim(),
-    ]);
 
-    expect(el.querySelector('[data-registration] h2')?.textContent).toContain('Du bist angemeldet');
-    expect(pairs).toEqual([['Menü', 'Fisch'], ['Tisch', 'Tisch 2']]);
-    // short pair: side by side (InfoList data-half)
-    const rows = Array.from(el.querySelectorAll('[data-registration] dl > div'));
-    expect(rows.map((r) => r.hasAttribute('data-half'))).toEqual([true, true]);
+    const status = el.querySelector('[data-registration] app-registration-status')!;
+    expect(status.querySelector('h2')?.textContent).toContain('Du bist angemeldet');
+    expect(status.querySelector('[data-my-choice]')?.textContent?.trim()).toBe('Fisch · Tisch 2');
+    expect(el.querySelector('[data-registration] dl')).toBeNull();
   });
 
   it('details: description without a label, the deadline as an icon row in the dinner blue', async () => {
@@ -206,7 +201,7 @@ describe('SocialEventDetailPage', () => {
     api.get.mockResolvedValue(detail({ myRegistration: mine('Fisch', null) }, { userRegistered: true }));
     const { el } = await render();
 
-    expect(el.textContent).toContain('Kein Wunsch');
+    expect(el.querySelector('[data-my-choice]')?.textContent?.trim()).toBe('Fisch · Kein Wunsch');
   });
 
   it('requires a menu when menus exist: no API call and an error is shown', async () => {
@@ -509,6 +504,14 @@ describe('SocialEventDetailPage', () => {
       await fixture.whenStable();
       expect(el.querySelector('#guest-first-name-error')).toBeNull();
       expect(el.querySelector('#guest-last-name-error')).not.toBeNull();
+    });
+
+    it('guests read like the own line: menu first, then the table', async () => {
+      api.get.mockResolvedValue(registered({ myGuests: [maria, { ...maria, id: 42, name: 'Kind Muster', menuName: null, tableId: null, tableNumber: null }] }));
+      const { el } = await render();
+
+      const lines = Array.from(el.querySelectorAll('[data-guest] .text-muted-foreground')).map((l) => l.textContent?.trim());
+      expect(lines).toEqual(['Fleisch · Tisch 2', 'Kein Wunsch']);
     });
 
     it('changes menu and table of an own guest; the own full table stays selectable', async () => {

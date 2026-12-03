@@ -25,7 +25,7 @@ import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
 import { InfoList } from '../../shared/ui/info-list';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorCalendarFill, phosphorInfoFill } from '@ng-icons/phosphor-icons/fill';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { SocialChoiceFields } from './social-choice-fields';
@@ -33,7 +33,7 @@ import { tableOptionLabel } from './table-option';
 
 @Component({
   selector: 'app-social-event-detail-page',
-  providers: [provideIcons({ phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill })],
+  providers: [provideIcons({ phosphorCalendarFill, phosphorInfoFill })],
   imports: [Description, LoadError, 
     FormField,
     RouterLink,
@@ -103,25 +103,15 @@ import { tableOptionLabel } from './table-option';
               @if (editing()) {
                 <h2 hlmCardTitle>{{ (changeKey(d) ?? 'social_events.change') | t }}</h2>
               } @else {
-                <app-registration-status state="registered" tone="social" />
+                <!-- Own menu and table in one line under the status, the same format as the guests below -->
+                <app-registration-status state="registered" tone="social">
+                  <p data-my-choice class="text-muted-foreground">{{ choiceLine(d.myRegistration.menuName, d.myRegistration.tableNumber) }}</p>
+                </app-registration-status>
               }
             </div>
           }
           <div hlmCardContent class="flex flex-col gap-3">
             @if (d.event.userRegistered && !editing() && d.myRegistration; as mine) {
-              <!-- Same icon rows as the details card below (menu: fork and knife, table: chair = your seat), side by side -->
-              <dl appInfoList tone="social">
-                @if (mine.menuName) {
-                  <div data-half>
-                    <dt><ng-icon name="phosphorForkKnifeFill" size="22" aria-hidden="true" /><span>{{ 'social_events.menu' | t }}</span></dt>
-                    <dd>{{ mine.menuName }}</dd>
-                  </div>
-                }
-                <div data-half>
-                  <dt><ng-icon name="phosphorChairFill" size="22" aria-hidden="true" /><span>{{ 'social_events.table' | t }}</span></dt>
-                  <dd>{{ mine.tableNumber === null ? ('social_events.libero' | t) : tableLabel(mine.tableNumber) }}</dd>
-                </div>
-              </dl>
               @if (d.event.isLocked) {
                 <app-locked-notice messageKey="social_events.locked_message" />
               }
@@ -138,7 +128,7 @@ import { tableOptionLabel } from './table-option';
                             <span class="font-medium">{{ g.name }}</span>
                             @if (editingGuest() !== g.id) {
                               <span class="text-muted-foreground">
-                                {{ g.tableNumber === null ? ('social_events.libero' | t) : tableLabel(g.tableNumber) }}@if (g.menuName) { · {{ g.menuName }} }
+                                {{ choiceLine(g.menuName, g.tableNumber) }}
                               </span>
                             }
                           </div>
@@ -479,6 +469,12 @@ export class SocialEventDetailPage {
 
   protected formatDateTime(value: string): string {
     return formatDateTime(value, this.i18n.locale());
+  }
+
+  /** "Vegetarisch · Tisch 1" – menu first, then the table ("Kein Wunsch" without one); the same for you and your guests. */
+  protected choiceLine(menuName: string | null | undefined, tableNumber: number | null): string {
+    const table = tableNumber === null ? this.i18n.t('social_events.libero') : this.tableLabel(tableNumber);
+    return menuName ? `${menuName} · ${table}` : table;
   }
 
   protected tableLabel(number: number): string {

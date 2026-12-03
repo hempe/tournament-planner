@@ -6,7 +6,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 /**
  * The member's own state as the heading of the "Deine Anmeldung" card: the filled calendar icon in a round field
  * plus "Du bist angemeldet" / "Du stehst auf der Warteliste" in large text (instead of a small pill under the title).
- * `tone="social"` uses the dinner colours.
+ * `tone="social"` uses the dinner colours. Projected content is a detail line under the heading.
  */
 @Component({
   selector: 'app-registration-status',
@@ -17,9 +17,13 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       <span class="flex size-11 shrink-0 items-center justify-center rounded-full" [class]="circleClasses()">
         <ng-icon [name]="state() === 'waitlist' ? 'phosphorHourglassFill' : 'phosphorUserCheckFill'" size="24" aria-hidden="true" />
       </span>
-      <h2 class="pt-[0.3em] text-lg leading-tight font-semibold">
-        {{ (state() === 'waitlist' ? 'events.status_waitlist' : 'events.status_registered') | t }}
-      </h2>
+      <div class="min-w-0">
+        <h2 class="pt-[0.3em] text-lg leading-tight font-semibold">
+          {{ (state() === 'waitlist' ? 'events.status_waitlist' : 'events.status_registered') | t }}
+        </h2>
+        <!-- Optional detail line under the heading (dinner: "Vegetarisch · Tisch 1") -->
+        <ng-content />
+      </div>
     </div>
   `,
 })
