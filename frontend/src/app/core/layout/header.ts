@@ -21,7 +21,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
            reachable on long pages (no hide-on-scroll; below dialogs and toasts) -->
       <div
         data-top-bar
-        class="bg-primary text-primary-foreground max-sm:sticky max-sm:top-0 max-sm:z-40 max-sm:transform-gpu"
+        class="bg-primary text-primary-foreground transition-colors duration-300 max-sm:sticky max-sm:top-0 max-sm:z-40 max-sm:transform-gpu"
         [class.max-sm:bg-[var(--social)]]="back.barTone() === 'social'"
       >
         <!-- Large on purpose: most members are 60+, the login must be impossible to miss -->
@@ -44,7 +44,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
             <!-- Next to "Zurück" there is no room for the name on phones: it gives way (desktop: no "Zurück" in the bar) -->
             <span
               data-user-name
-              class="max-w-[50vw] truncate pt-[0.3em] font-medium md:max-w-[20rem]"
+              class="max-w-[50vw] truncate pt-[0.3em] font-medium md:max-w-[20rem] {{ softIn }}"
               [class.max-sm:hidden]="back.current() !== null"
               >{{ session.user()?.displayName }}</span
             >
@@ -135,8 +135,11 @@ export class Header {
   private readonly notify = inject(Notify);
   private readonly router = inject(Router);
 
+  /** Phones: "Zurück" and the name ease in (fade, short slide) instead of popping in on every page change; the
+   *  animation restarts whenever the element leaves display:none. Off for "reduce motion". */
+  protected readonly softIn = 'motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 motion-safe:ease-out';
   protected readonly backClasses =
-    'mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
+    'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-3 motion-safe:duration-300 motion-safe:ease-out mr-auto -ml-1 flex shrink-0 sm:hidden items-center gap-1 rounded-md py-1.5 pr-3 pl-1 font-semibold hover:bg-primary-foreground/15 focus-visible:ring-4 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
 
   protected async logout(): Promise<void> {
     await this.session.logout();

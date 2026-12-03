@@ -177,6 +177,24 @@ describe('Header', () => {
     expect(bar.classList.contains('max-sm:transform-gpu')).toBe(true);
   });
 
+  it('"Zurück" and the name ease in (motion-safe only), the bar blends its colour change', async () => {
+    session.user.set({ displayName: 'Max Muster' } as never);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+
+    const name = el.querySelector('[data-user-name]')!;
+    expect(name.classList.contains('motion-safe:animate-in')).toBe(true);
+    expect(name.classList.contains('motion-safe:fade-in')).toBe(true);
+    expect(name.classList.contains('animate-in')).toBe(false);
+    expect(el.querySelector('[data-top-bar]')!.classList.contains('transition-colors')).toBe(true);
+
+    TestBed.inject(BackTarget).set({ link: '/', queryParams: null });
+    await fixture.whenStable();
+    const backLink = el.querySelector('[data-top-back]')!;
+    expect(backLink.classList.contains('motion-safe:slide-in-from-left-3')).toBe(true);
+  });
+
   it('the bar hides its login button on the login page itself', async () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
