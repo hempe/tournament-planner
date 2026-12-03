@@ -26,7 +26,7 @@ Rehearse it first with `bin/amigos-dry-run.sh <export.sql>`; the full cut-over i
 
 Run once after `init.sql` has added `events.start_time` / `location` / `handicap_relevant`: moves those facts out
 of the tournament descriptions into their fields, prices as "35 € + Greenfee", names in normal case. Matches by
-name, safe to re-run. Already applied locally and on the QS site; production still needs it (see
+name, safe to re-run. Applied locally on 2026-12-03; production still needs it (see
 [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md), step 2).
 
 ---
