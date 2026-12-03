@@ -105,15 +105,9 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
           </section>
         }
 
-        <!-- Registered: the status card is pulled up into the header band (concept) -->
-        <section
-          hlmCard
-          data-registration
-          [class.relative]="registered()"
-          [class.mx-3]="registered()"
-          [class.-mt-14]="registered()"
-          [class.shadow-md]="registered()"
-        >
+        <!-- Registered: the status card is pulled up into the header band (concept); same width and shadow as the
+             other cards -->
+        <section hlmCard data-registration [class.relative]="registered()" [class.-mt-14]="registered()">
           @if (registered()) {
             <!-- The own state as the card heading (B2), not a small pill under the title -->
             <div hlmCardHeader><app-registration-status [state]="d.event.userState === 'waitlist' ? 'waitlist' : 'registered'" /></div>

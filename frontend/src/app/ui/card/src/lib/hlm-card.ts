@@ -14,10 +14,12 @@ export class HlmCard {
   private readonly _defaultConfig = injectHlmCardConfig();
   public readonly size = input<HlmCardConfig['size']>(this._defaultConfig.size);
 
+  // Project change (approved concept): one soft, slightly green-tinted shadow for every card instead of the Spartan
+  // default (shadow-xs + a visible ring); the ring stays very light so cards remain distinct on the grey background.
   constructor() {
     classes(
       () =>
-        'ring-foreground/10 bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-base shadow-xs ring-1 [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(4)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col',
+        'ring-foreground/5 bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-base shadow-[0_1px_2px_rgb(30_40_10/0.06),0_4px_14px_rgb(30_40_10/0.05)] ring-1 [--card-spacing:--spacing(3)] sm:[--card-spacing:--spacing(4)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl group/card flex flex-col',
     );
   }
 }

@@ -112,6 +112,10 @@ derived from it (`#d0e8b7`: same OKLCH hue, lightness 0.90) – members are used
 strong = open, not to an exact colour. Tournament cards show the fill bar ("54 von 80", `[data-capacity]`) in the
 phone list and the desktop list, not in the desktop month grid (cells too small).
 
+Cards (`hlmCard`): one soft, slightly green-tinted shadow for all (concept) and a very light ring instead of the Spartan
+default border; the own status card on the tournament/dinner page has the same width and shadow and only reaches into
+the header band.
+
 Icons: Lucide (outline) everywhere, except the status icons on the calendar cards (registered, waitlist, locked) and
 the lock in the admin tournament list, which use filled Phosphor icons (`@ng-icons/phosphor-icons/fill`); the
 register action on the cards stays outline. "Registered" is the filled user-check (`phosphorUserCheckFill`) on

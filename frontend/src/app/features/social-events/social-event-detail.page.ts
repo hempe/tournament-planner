@@ -91,15 +91,9 @@ import { tableOptionLabel } from './table-option';
           </section>
         }
 
-        <!-- Registered: the status card is pulled up into the header band (concept) -->
-        <section
-          hlmCard
-          data-registration
-          [class.relative]="d.event.userRegistered"
-          [class.mx-3]="d.event.userRegistered"
-          [class.-mt-14]="d.event.userRegistered"
-          [class.shadow-md]="d.event.userRegistered"
-        >
+        <!-- Registered: the status card is pulled up into the header band (concept); same width and shadow as the
+             other cards -->
+        <section hlmCard data-registration [class.relative]="d.event.userRegistered" [class.-mt-14]="d.event.userRegistered">
           @if (d.event.userRegistered && d.myRegistration) {
             <div hlmCardHeader>
               @if (editing()) {
