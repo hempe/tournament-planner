@@ -191,12 +191,13 @@ class ClubFilesApiTest extends IntegrationTestCase
         $this->assertSame([], $this->fetched);
     }
 
-    public function testUnknownTournamentOrKindAndAnonymousVisitors(): void
+    public function testGuestsSeeThemTooUnknownTournamentOrKindIs404(): void
     {
         $this->publishNovember();
         $id = DB::$events->add('Damen- und Herrentag', '2099-11-05', 20);
 
-        $this->assertSame(401, $this->json('GET', "/api/events/$id/club-files")->statusCode);
+        // guests (no account) see them too, like on the club's own calendar
+        $this->assertSame(['startlist' => true, 'results' => true], $this->json('GET', "/api/events/$id/club-files")->json());
 
         $this->apiLoginAs('jane', 'Pass123!');
         $this->assertSame(404, $this->json('GET', '/api/events/999999/club-files')->statusCode);

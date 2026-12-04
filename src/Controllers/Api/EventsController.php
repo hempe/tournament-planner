@@ -59,9 +59,11 @@ final class EventsController
             : Response::json($detail);
     }
 
-    /** El Faro: start list / results PDFs the club has published for the tournament's day (404 for other flavours). */
+    /**
+     * El Faro: start list / results PDFs the club has published for the tournament's day (404 for other flavours).
+     * Public like the club's calendar: guests see them on the guest registration page.
+     */
     #[Get('/{id}/club-files')]
-    #[Middleware(AuthMiddleware::class)]
     #[Returns(ClubFilesDto::class)]
     public function clubFiles(Request $request, array $params): Response
     {

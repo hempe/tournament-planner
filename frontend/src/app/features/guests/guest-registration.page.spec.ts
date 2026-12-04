@@ -155,6 +155,30 @@ describe('GuestRegistrationPage', () => {
     expect(el.querySelector('form')).toBeNull();
   });
 
+  it('locked and still ahead: the locked message plus the club\'s start list as a button once it is published', async () => {
+    api.get.mockImplementation((path: string) =>
+      Promise.resolve(path.endsWith('/club-files') ? { startlist: true, results: true } : info({ isLocked: true })),
+    );
+    const { el } = await render();
+
+    expect(el.textContent).toContain('Anmeldung geschlossen');
+    expect(api.get).toHaveBeenCalledWith('/events/3/club-files', expect.anything());
+    expect(el.querySelector('[data-results]')?.getAttribute('data-mode')).toBe('startlist');
+    // before the tournament only the start list
+    expect([...el.querySelectorAll('[data-club-file]')].map((a) => a.getAttribute('href'))).toEqual(['/api/events/3/club-files/startlist']);
+  });
+
+  it('played: start list and results instead of the locked message', async () => {
+    api.get.mockImplementation((path: string) =>
+      Promise.resolve(path.endsWith('/club-files') ? { startlist: true, results: true } : info({ isLocked: true, date: '2020-05-01' })),
+    );
+    const { el } = await render();
+
+    expect(el.textContent).not.toContain('Anmeldung geschlossen');
+    expect(el.querySelector('[data-results]')?.getAttribute('data-mode')).toBe('played');
+    expect([...el.querySelectorAll('[data-club-file]')].map((a) => a.getAttribute('data-club-file'))).toEqual(['startlist', 'results']);
+  });
+
   it('locked event: admin sees the form, email and handicap are optional, and goes to the admin page', async () => {
     isAdmin.set(true);
     api.get.mockResolvedValue(info({ isLocked: true }));

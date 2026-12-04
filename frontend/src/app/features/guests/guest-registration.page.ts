@@ -11,7 +11,8 @@ import { ApiClient, ApiError } from '../../core/api/api-client';
 import { eventsApi, PublicEventDto } from '../../core/api/generated';
 import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
-import { formatDate } from '../../core/format/dates';
+import { formatDate, isoToday } from '../../core/format/dates';
+import { ResultsNotice } from '../../shared/ui/results-notice';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
@@ -24,7 +25,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
 @Component({
   selector: 'app-guest-registration-page',
-  imports: [EventFacts, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, Page, Hero],
+  imports: [EventFacts, ResultsNotice, LoadError, FormField, HlmButtonImports, HlmCardImports, HlmInputImports, HlmLabelImports, HlmSpinner, TranslatePipe, BackLink, Page, Hero],
   template: `
     @if (info.hasValue()) {
       @let e = info.value();
@@ -39,7 +40,13 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
         }
 
         @if (e.isLocked && !session.isAdmin()) {
-          <p class="text-sm text-muted-foreground">{{ 'events.locked_message' | t }}</p>
+          <!-- From the tournament's day on: the club's start list / results; before that the locked text and the start list -->
+          @if (e.date <= today) {
+            <app-results-notice [eventId]="e.id" mode="played" [today]="e.date === today" />
+          } @else {
+            <p class="text-sm text-muted-foreground">{{ 'events.locked_message' | t }}</p>
+            <app-results-notice [eventId]="e.id" mode="startlist" />
+          }
         } @else {
           <section hlmCard>
             <form hlmCardContent class="flex flex-col gap-4" novalidate (submit)="$event.preventDefault(); register()">
@@ -124,6 +131,7 @@ export class GuestRegistrationPage {
   private readonly notify = inject(Notify);
   private readonly i18n = inject(I18n);
   protected readonly selectClasses = SELECT_CLASSES;
+  protected readonly today = isoToday();
 
   protected readonly info = resource({
     params: () => this.id(),

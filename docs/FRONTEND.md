@@ -161,6 +161,8 @@ Resultate findest du im Turnierkalender des Clubs." / "Die Startliste erscheint 
 (flavor.json `resultsUrl`): a new tab in the browser; in the installed app it goes to the phone's real browser
 (`shared/real-browser.ts`: an Android intent link, `x-safari-https://` on iPhone/iPad) because the club page's PDF
 downloads fail in the in-app layer. Flavours without `resultsUrl` (Amigos) keep the locked notice.
+The guest registration page shows the same notice for locked tournaments (guests see the start list too); the
+club-files routes are public.
 
 Own comment (registered, tournament open): shown as text "Dein Kommentar: …" with "Kommentar ändern" ("hinzufügen" when
 empty); the editor has "Kommentar speichern" and "Abbrechen" from the start, "Zurück" cancels it (as on the dinner page)
