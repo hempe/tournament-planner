@@ -66,6 +66,21 @@ final class Flavor
         return self::load()['usernameOrder'];
     }
 
+    /** The club's tournament calendar (start lists and results), flavor.json "resultsUrl"; null when there is none. */
+    public static function resultsUrl(): ?string
+    {
+        return self::load()['resultsUrl'] ?? null;
+    }
+
+    /**
+     * The club's month table of that calendar with the start list / results PDFs (flavor.json "resultsTable", El Faro);
+     * null when there is none. Tests: Flavor::override(['resultsTable' => ...]).
+     */
+    public static function resultsTable(): ?string
+    {
+        return array_key_exists('resultsTable', self::$overrides) ? self::$overrides['resultsTable'] : (self::load()['resultsTable'] ?? null);
+    }
+
     /** Folder with the flavour's {locale}.json text overrides, null when there is none. */
     public static function textDir(): ?string
     {
@@ -146,6 +161,12 @@ final class Flavor
         }
         if (!in_array($data['usernameOrder'] ?? null, ['firstLast', 'lastFirst'], true)) {
             $fail('usernameOrder');
+        }
+        foreach (['resultsUrl', 'resultsTable'] as $field) {
+            $url = $data[$field] ?? null;
+            if ($url !== null && (!is_string($url) || !str_starts_with($url, 'https://'))) {
+                $fail($field);
+            }
         }
         $features = $data['features'] ?? null;
         if (!is_array($features)) {

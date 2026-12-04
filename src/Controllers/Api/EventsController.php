@@ -6,6 +6,7 @@ namespace TP\Controllers\Api;
 
 use TP\Api\Dto\ApiDate;
 use TP\Api\Dto\CartRequest;
+use TP\Api\Dto\ClubFilesDto;
 use TP\Api\Dto\CommentRequest;
 use TP\Api\Dto\EventDetailDto;
 use TP\Api\Dto\EventSummaryDto;
@@ -27,6 +28,7 @@ use TP\Core\Attributes\Post;
 use TP\Core\Attributes\Put;
 use TP\Core\Attributes\Returns;
 use TP\Core\Attributes\RoutePrefix;
+use TP\Core\Flavor;
 use TP\Core\HttpStatus;
 use TP\Core\RateLimiter;
 use TP\Core\Request;
@@ -38,6 +40,7 @@ use TP\Models\DB;
 use TP\Models\EventRegistration;
 use TP\Models\User;
 use TP\Services\CartRules;
+use TP\Services\ClubFiles;
 
 #[RoutePrefix('/api/events')]
 #[Middleware(CsrfMiddleware::class)]
@@ -54,6 +57,54 @@ final class EventsController
         return $detail === null
             ? Response::apiError('events.not_found', HttpStatus::NOT_FOUND)
             : Response::json($detail);
+    }
+
+    /** El Faro: start list / results PDFs the club has published for the tournament's day (404 for other flavours). */
+    #[Get('/{id}/club-files')]
+    #[Middleware(AuthMiddleware::class)]
+    #[Returns(ClubFilesDto::class)]
+    public function clubFiles(Request $request, array $params): Response
+    {
+        $files = $this->clubFilesOf((int) $params['id']);
+        if ($files === null) {
+            return Response::apiError('events.not_found', HttpStatus::NOT_FOUND);
+        }
+
+        return Response::json(new ClubFilesDto($files['startlist'] !== null, $files['results'] !== null));
+    }
+
+    /**
+     * The PDF itself, passed through from the club site with "inline" (the club sends it as a forced download, which
+     * the installed app's in-app browser shows as a blank page). Opened as a link, not by the app's API client: when
+     * the club site doesn't deliver, the member lands on the club's tournament calendar instead of an error.
+     */
+    #[Get('/{id}/club-files/{kind}')]
+    #[Middleware(AuthMiddleware::class)]
+    public function clubFile(Request $request, array $params): Response
+    {
+        $kind = (string) $params['kind'];
+        $files = $this->clubFilesOf((int) $params['id']);
+        if ($files === null || !array_key_exists($kind, ClubFiles::KINDS)) {
+            return Response::apiError('events.not_found', HttpStatus::NOT_FOUND);
+        }
+        $pdf = $files[$kind] === null ? null : ClubFiles::pdf($files[$kind]);
+        if ($pdf === null) {
+            return Response::redirect(Flavor::resultsUrl() ?? '/', HttpStatus::FOUND);
+        }
+
+        return Response::ok($pdf, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . ClubFiles::KINDS[$kind] . '-' . $files['date'] . '.pdf"',
+            'Cache-Control' => 'private, max-age=600',
+        ]);
+    }
+
+    /** @return array{startlist: ?string, results: ?string, date: string}|null null: no such tournament or no club table */
+    private function clubFilesOf(int $eventId): ?array
+    {
+        $event = ClubFiles::enabled() ? DB::$events->get($eventId, (int) User::id()) : null;
+
+        return $event === null ? null : ClubFiles::forDate($event->date) + ['date' => $event->date];
     }
 
     #[Post('/{id}/registrations')]

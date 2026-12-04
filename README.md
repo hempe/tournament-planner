@@ -80,12 +80,13 @@ mysql -u root -p < database/init.sql
 - Limited carts per tournament (optional): members reserve one when registering or later until the tournament is locked; admins set the number and manage carts
 - Role "Kommentare lesen": selected members see everyone's registration comments on the tournament page (admins always do; also in the CSV export)
 - Free-text event prices and descriptions; start, golf course and "Vorgabewirksam" as their own fields (El Faro)
+- Start list and results (El Faro): played and locked tournaments show the club's PDFs as buttons once published (read from the club's tournament calendar, opened inline), otherwise a link to that calendar
 - Guest registration (no account required)
 - Calendar view showing both event types
 - German/English/Spanish
 - Responsive, installable PWA with an in-app update prompt
 - Health monitoring endpoint (`/health`)
-- Test suites: 558 PHPUnit, 456 Vitest, 95 Playwright E2E tests (85 El Faro + 10 against an Amigos build)
+- Test suites: 568 PHPUnit, 466 Vitest, 97 Playwright E2E tests (87 El Faro + 10 against an Amigos build)
 
 ## Testing
 

@@ -128,6 +128,11 @@ export interface ClientErrorReport {
   appVersion: string;
 }
 
+export interface ClubFilesDto {
+  startlist: boolean;
+  results: boolean;
+}
+
 export interface CommentRequest {
   comment: string;
 }
@@ -489,6 +494,10 @@ export function eventsApi(api: ApiClient) {
   return {
     show: (id: number | string, options?: RequestOptions): Promise<EventDetailDto> =>
       api.get<EventDetailDto>(`/events/${encodeURIComponent(id)}`, options),
+    clubFiles: (id: number | string, options?: RequestOptions): Promise<ClubFilesDto> =>
+      api.get<ClubFilesDto>(`/events/${encodeURIComponent(id)}/club-files`, options),
+    clubFile: (id: number | string, kind: number | string, options?: RequestOptions): Promise<void> =>
+      api.get<void>(`/events/${encodeURIComponent(id)}/club-files/${encodeURIComponent(kind)}`, options),
     register: (id: number | string, body: RegisterRequest, options?: RequestOptions): Promise<EventDetailDto> =>
       api.post<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations`, body, options),
     setCart: (id: number | string, body: CartRequest, options?: RequestOptions): Promise<EventDetailDto> =>

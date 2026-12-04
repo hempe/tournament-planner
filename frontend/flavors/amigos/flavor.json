@@ -6,6 +6,7 @@
   "usernameOrder": "lastFirst",
   "website": null,
   "resultsUrl": null,
+  "resultsTable": null,
   "features": {
     "socialEvents": false,
     "guests": false,

@@ -37,6 +37,7 @@ flavors/<name>/ flavor.json, theme.css, index.html, i18n/{de,en,es}.json (overri
   `index.html`, `theme.css` and `assets/`. Only `active-flavor*.ts` may import from `flavors/`.
 - In code: `inject(Features).has('guests')`, `.userField('handicap')`; `inject(FLAVOR)` for name, logo, website and
   `resultsUrl` (the club's tournament calendar with start lists and results; El Faro only, German page for all languages).
+  `resultsTable` (El Faro) is the club's month table behind it; only the PHP API reads it (start list / results PDFs).
   Routes of switched-off features use `featureGuard('…')` (→ `/not-found`).
 - Texts: base file deep-merged with the flavour override at load time (same rule in PHP). Overrides may only use keys
   that exist in the base texts (`npm run check:i18n` and a PHPUnit test check this). Club names live only in overrides.
@@ -151,10 +152,15 @@ is never navigated away – a new tab in the browser, the phone's browser layer 
 Played and locked tournaments (`shared/ui/results-notice.ts`): the own status ("Du bist angemeldet" / "Du stehst auf der
 Warteliste", from the tournament day on only "Platz n", no "rückst nach") stays, so members know whether to look for
 themselves in the start list. From the tournament's day on, the page shows "Das Turnier
-hat stattgefunden / findet heute statt. Startliste und Resultate findest du im Turnierkalender des Clubs." with a link
-("Zum Turnierkalender", new tab, flavor.json `resultsUrl`) instead of "Anmeldung geschlossen", and that card comes first;
-no greyed "Turnier abmelden" any more. Locked but still ahead: the locked notice plus "Die Startliste erscheint im
-Turnierkalender des Clubs." with the link. Flavours without `resultsUrl` (Amigos) keep the locked notice.
+hat stattgefunden / findet heute statt." instead of "Anmeldung geschlossen", and that card comes first; no greyed
+"Turnier abmelden" any more. Locked but still ahead: the locked notice plus the start list. When the club has published
+the PDFs for that day (El Faro, `GET /api/events/{id}/club-files`), they are buttons "Startliste" / "Resultate" (before
+the tournament only "Startliste", "Die Startliste ist veröffentlicht."), opened through our API as inline PDFs – the
+club's own links are forced downloads, which end on a blank page in the installed app. Otherwise ("Startliste und
+Resultate findest du im Turnierkalender des Clubs." / "Die Startliste erscheint …") the link "Zum Turnierkalender"
+(flavor.json `resultsUrl`): a new tab in the browser; in the installed app it goes to the phone's real browser
+(`shared/real-browser.ts`: an Android intent link, `x-safari-https://` on iPhone/iPad) because the club page's PDF
+downloads fail in the in-app layer. Flavours without `resultsUrl` (Amigos) keep the locked notice.
 
 Own comment (registered, tournament open): shown as text "Dein Kommentar: …" with "Kommentar ändern" ("hinzufügen" when
 empty); the editor has "Kommentar speichern" and "Abbrechen" from the start, "Zurück" cancels it (as on the dinner page)

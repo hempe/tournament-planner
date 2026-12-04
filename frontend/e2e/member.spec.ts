@@ -28,11 +28,15 @@ test('register with a comment from the detail page', async ({ page }) => {
   await expect(page.locator('[data-my-comment]')).toContainText('Bringe zwei Gäste mit');
 });
 
-test('registering for a tournament with a dinner offers the dinner and registers for it with menu and table', async ({ page }) => {
+test('registering for a tournament with a dinner offers the dinner and registers for it with menu and table', async ({
+  page,
+}) => {
   await page.goto('/events/4');
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);
-  await expect(page.getByRole('alertdialog')).toContainText("Möchtest du auch an 'E2E Abendessen' teilnehmen?");
+  await expect(page.getByRole('alertdialog')).toContainText(
+    "Möchtest du auch an 'E2E Abendessen' teilnehmen?",
+  );
   await confirmDialog(page, 'Ja, anmelden');
   await expect(page).toHaveURL(/\/social-events\/1\?from=event$/);
 
@@ -59,7 +63,9 @@ test('declining the dinner prompt stays on the tournament', async ({ page }) => 
 test('unregistering from "Turnier & Abendessen" removes both registrations', async ({ page }) => {
   await page.goto('/events/6');
   await page.getByRole('button', { name: 'Turnier abmelden' }).click();
-  await expect(page.getByRole('alertdialog')).toContainText('Von welchem Anlass möchtest du dich abmelden?');
+  await expect(page.getByRole('alertdialog')).toContainText(
+    'Von welchem Anlass möchtest du dich abmelden?',
+  );
   await confirmDialog(page, 'Turnier & Abendessen');
   await expect(toast(page, 'Erfolgreich abgemeldet')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeVisible();
@@ -69,7 +75,9 @@ test('unregistering from "Turnier & Abendessen" removes both registrations', asy
   await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeVisible();
 });
 
-test('changing the table of an existing dinner registration keeps the registration', async ({ page }) => {
+test('changing the table of an existing dinner registration keeps the registration', async ({
+  page,
+}) => {
   await page.goto('/social-events/2');
   const card = page.locator('[data-registration]');
   await expect(card).toContainText('Tisch 1');
@@ -87,7 +95,9 @@ test('changing the table of an existing dinner registration keeps the registrati
   await expect(page.locator('[data-registration]')).toContainText('Pasta');
 });
 
-test('a member brings a guest to the dinner, removes them, and unregistering removes the guest too', async ({ page }) => {
+test('a member brings a guest to the dinner, removes them, and unregistering removes the guest too', async ({
+  page,
+}) => {
   await page.goto('/social-events/2');
   const card = page.locator('[data-registration]');
   const addGuest = async () => {
@@ -103,7 +113,9 @@ test('a member brings a guest to the dinner, removes them, and unregistering rem
   // An incomplete guest is not sent; the missing fields are named instead of a silently disabled button
   await card.getByRole('button', { name: 'Gast hinzufügen' }).click();
   await card.locator('[data-guest-form]').getByRole('button', { name: 'Gast hinzufügen' }).click();
-  await expect(card.locator('[data-guest-form]')).toContainText('Das Feld Vorname ist erforderlich.');
+  await expect(card.locator('[data-guest-form]')).toContainText(
+    'Das Feld Vorname ist erforderlich.',
+  );
   await card.locator('[data-guest-form]').getByRole('button', { name: 'Abbrechen' }).click();
 
   await addGuest();
@@ -133,7 +145,9 @@ test('a member brings a guest to the dinner, removes them, and unregistering rem
   await expect(page.locator('[data-participants]')).not.toContainText('Maria Muster');
 });
 
-test('a member registers with the last cart, gives it back and takes it again', async ({ page }) => {
+test('a member registers with the last cart, gives it back and takes it again', async ({
+  page,
+}) => {
   await page.goto('/events/7');
   await expect(page.locator('[data-carts]')).toContainText('1 von 1 frei');
   await page.getByLabel('Ich brauche ein Cart').check();
@@ -172,7 +186,11 @@ test('registering for a full tournament puts the member on the waitlist', async 
 
 test('quick registration from the calendar card', async ({ page }) => {
   await page.goto('/?month=2099-06');
-  const card = page.locator('[data-card]:visible').filter({ hasText: 'E2E Turnier' }).filter({ hasNotText: /Voll|Gesperrt|Dinner|Admin/ }).first();
+  const card = page
+    .locator('[data-card]:visible')
+    .filter({ hasText: 'E2E Turnier' })
+    .filter({ hasNotText: /Voll|Gesperrt|Dinner|Admin/ })
+    .first();
   await card.getByRole('button', { name: 'Anmelden' }).click();
   await confirmDialog(page);
   await expect(toast(page, 'Erfolgreich angemeldet')).toBeVisible();
@@ -193,7 +211,9 @@ test('a tournament opened from far down the calendar starts at the top', async (
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test('"Zurück" on a dinner opened from its tournament leads back to the tournament, from the calendar to the calendar', async ({ page }) => {
+test('"Zurück" on a dinner opened from its tournament leads back to the tournament, from the calendar to the calendar', async ({
+  page,
+}) => {
   // Only the visible back link counts: phones show it in the green bar, desktop above the title
   const back = page.getByRole('link', { name: 'Zurück', exact: true });
 
@@ -208,7 +228,9 @@ test('"Zurück" on a dinner opened from its tournament leads back to the tournam
   await expect(page).toHaveURL(/\/\?month=2099-06$/);
 });
 
-test('"Zurück" while changing menu/table closes the form and stays on the dinner page', async ({ page }) => {
+test('"Zurück" while changing menu/table closes the form and stays on the dinner page', async ({
+  page,
+}) => {
   await page.goto('/social-events/2');
   const card = page.locator('[data-registration]');
   await card.getByRole('button', { name: 'Menü / Tisch ändern' }).click();
@@ -218,4 +240,36 @@ test('"Zurück" while changing menu/table closes the form and stays on the dinne
   await page.getByRole('button', { name: 'Zurück', exact: true }).click();
   await expect(card.getByRole('button', { name: 'Speichern' })).toHaveCount(0);
   await expect(page).toHaveURL(/\/social-events\/2$/);
+});
+
+test.describe('club start list / results (El Faro)', () => {
+  // page.route doesn't see requests made through the app's service worker
+  test.use({ serviceWorkers: 'block' });
+
+  test("locked tournament: the club's start list as a button once it is published, otherwise the club calendar", async ({
+    page,
+  }) => {
+    // the backend asks the club site; here the browser gets the answer directly (no request to the real club site)
+    await page.route('**/api/events/3/club-files', (route) =>
+      route.fulfill({ json: { startlist: true, results: false } }),
+    );
+    await page.goto('/events/3');
+    const notice = page.locator('[data-results]');
+    await expect(notice).toContainText('Die Startliste ist veröffentlicht.');
+    const button = notice.getByRole('link', { name: 'Startliste' });
+    await expect(button).toHaveAttribute('href', '/api/events/3/club-files/startlist');
+    await expect(button).toHaveAttribute('target', '_blank');
+    await expect(notice.locator('[data-club-calendar]')).toHaveCount(0);
+
+    await page.unroute('**/api/events/3/club-files');
+    await page.route('**/api/events/3/club-files', (route) =>
+      route.fulfill({ json: { startlist: false, results: false } }),
+    );
+    await page.reload();
+    await expect(notice.getByRole('link', { name: 'Zum Turnierkalender' })).toHaveAttribute(
+      'href',
+      'https://www.golfelfaro.es/de/maspalomas/turnierkalender',
+    );
+    await expect(notice.locator('[data-club-file]')).toHaveCount(0);
+  });
 });

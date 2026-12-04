@@ -109,8 +109,14 @@ Members act only on their own registration (`/registrations/me`).
 | PATCH | `/{id}/registrations/me` | user | `CommentRequest` | `EventDetailDto` | 404, 404 `auth.not_registered`, 409 `events.locked_message` |
 | PUT | `/{id}/registrations/me/cart` | user | `CartRequest` | `EventDetailDto` | take (`cart: true`) or give back a cart while open; 404, 404 `auth.not_registered`; 409 `events.locked_message`, `events.no_carts` (none offered), `events.no_cart_left` |
 | DELETE | `/{id}/registrations/me` | user | – | `EventDetailDto` | 404, 409 `events.locked_message` |
+| GET | `/{id}/club-files` | user | – | `ClubFilesDto` | El Faro (flavor.json `resultsTable`): which PDFs the club has published for the tournament's day (`startlist`, `results`), read from the club's month table and matched by date; 404 `events.not_found` (also for flavours without `resultsTable`) |
+| GET | `/{id}/club-files/{kind}` | user | – | PDF | `kind` = `startlist` / `results`: the club's PDF passed through with `Content-Disposition: inline` (the club sends a forced download, which the installed app's in-app browser shows as a blank page); 302 to flavor.json `resultsUrl` when the club has none or doesn't deliver; 404 unknown kind / no `resultsTable` |
 | GET | `/{id}/guest-info` | public | – | `PublicEventDto` | 404 `events.not_found` |
 | POST | `/{id}/guests` | public | `GuestRegistrationRequest` | `204` | 404; 409 `events.locked_message` (non-admins); 422 `validation.failed` + `fields` |
+
+Club files (`src/Services/ClubFiles.php`): the club's month table is cached for 30 minutes in `storage/cache/club-files/`;
+when the club site can't be reached the last table stays and the next try waits 5 minutes. Only links from that table on
+the configured host are fetched. Tests replace the HTTP call (`ClubFiles::$fetch`) – no test contacts the club site.
 
 `ParticipantDto.handicap` is filled only in flavours with the `handicap` user field (Amigos), otherwise `null`.
 

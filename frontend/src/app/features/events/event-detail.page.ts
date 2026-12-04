@@ -94,13 +94,13 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
               <!-- Today or over: not "Anmeldung geschlossen, bitte anrufen" but where the start list and results are
                    (falls back to the locked notice for flavours without such a page) -->
               @if (flavor.resultsUrl) {
-                <app-results-notice mode="played" [today]="d.event.date === today" />
+                <app-results-notice [eventId]="d.event.id" mode="played" [today]="d.event.date === today" />
               } @else {
                 <app-locked-notice messageKey="events.locked_message" />
               }
             } @else if (d.event.isLocked) {
               <app-locked-notice messageKey="events.locked_message" />
-              <app-results-notice mode="startlist" />
+              <app-results-notice [eventId]="d.event.id" mode="startlist" />
             }
             @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
               @if (registered()) {

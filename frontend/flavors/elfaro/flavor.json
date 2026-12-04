@@ -6,6 +6,7 @@
   "usernameOrder": "firstLast",
   "website": "https://www.golfelfaro.es",
   "resultsUrl": "https://www.golfelfaro.es/de/maspalomas/turnierkalender",
+  "resultsTable": "https://www.golfelfaro.es/de/maspalomas/turnierkalender-tabelle",
   "features": {
     "socialEvents": true,
     "guests": true,
