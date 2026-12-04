@@ -142,7 +142,7 @@ Three layers; run all of them for cross-cutting changes.
 
 | Layer | Command | Count |
 |---|---|---|
-| PHPUnit (API, core, models, security) | `composer test` | 568 tests |
+| PHPUnit (API, core, models, security) | `composer test` | 569 tests |
 | Vitest (Angular unit/component tests) | `cd frontend && npm test` | 466 tests in 58 files |
 | Playwright E2E (Apache + MariaDB in Docker) | `cd frontend && npm run e2e` | 97 tests: 87 El Faro (desktop + iPhone 13) + 10 against an Amigos build (desktop + dark-mode iPhone 13) |
 

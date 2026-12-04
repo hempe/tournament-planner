@@ -77,9 +77,10 @@ final class EventsController
      * The PDF itself, passed through from the club site with "inline" (the club sends it as a forced download, which
      * the installed app's in-app browser shows as a blank page). Opened as a link, not by the app's API client: when
      * the club site doesn't deliver, the member lands on the club's tournament calendar instead of an error.
+     * Public: the in-app browser layer of the installed app opens it without the app's login cookie, and the PDFs are
+     * public on the club site anyway.
      */
     #[Get('/{id}/club-files/{kind}')]
-    #[Middleware(AuthMiddleware::class)]
     public function clubFile(Request $request, array $params): Response
     {
         $kind = (string) $params['kind'];

@@ -109,6 +109,17 @@ class ClubFilesApiTest extends IntegrationTestCase
         $this->assertSame('inline; filename="startliste-2099-11-05.pdf"', $response->headers['Content-Disposition']);
     }
 
+    public function testThePdfNeedsNoLoginBecauseTheInAppBrowserHasNoAppCookie(): void
+    {
+        $this->publishNovember();
+        $id = DB::$events->add('Damen- und Herrentag', '2099-11-05', 20);
+
+        $response = $this->json('GET', "/api/events/$id/club-files/startlist");
+
+        $this->assertSame(200, $response->statusCode);
+        $this->assertSame(self::PDF, $response->body);
+    }
+
     public function testWhenTheClubDoesNotDeliverAPdfTheMemberLandsOnTheClubCalendar(): void
     {
         $this->publishNovember();
@@ -186,7 +197,6 @@ class ClubFilesApiTest extends IntegrationTestCase
         $id = DB::$events->add('Damen- und Herrentag', '2099-11-05', 20);
 
         $this->assertSame(401, $this->json('GET', "/api/events/$id/club-files")->statusCode);
-        $this->assertSame(401, $this->json('GET', "/api/events/$id/club-files/startlist")->statusCode);
 
         $this->apiLoginAs('jane', 'Pass123!');
         $this->assertSame(404, $this->json('GET', '/api/events/999999/club-files')->statusCode);
