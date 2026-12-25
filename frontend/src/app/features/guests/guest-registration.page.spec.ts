@@ -168,6 +168,17 @@ describe('GuestRegistrationPage', () => {
     expect([...el.querySelectorAll('[data-club-file]')].map((a) => a.getAttribute('href'))).toEqual(['/api/events/3/club-files/startlist']);
   });
 
+  it('open: the club\'s start list above the form as soon as it is published', async () => {
+    api.get.mockImplementation((path: string) =>
+      Promise.resolve(path.endsWith('/club-files') ? { startlist: true, results: false } : info()),
+    );
+    const { el } = await render();
+
+    expect(el.querySelector('[data-results]')?.getAttribute('data-mode')).toBe('open');
+    expect(el.querySelector('[data-club-file="startlist"]')).not.toBeNull();
+    expect(el.querySelector('form')).not.toBeNull();
+  });
+
   it('played: start list and results instead of the locked message', async () => {
     api.get.mockImplementation((path: string) =>
       Promise.resolve(path.endsWith('/club-files') ? { startlist: true, results: true } : info({ isLocked: true, date: '2020-05-01' })),

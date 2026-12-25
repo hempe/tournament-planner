@@ -13,6 +13,8 @@ import { realBrowserLink } from '../real-browser';
  * Start list and results of the club (El Faro; flavor.json `resultsUrl`):
  * - `played`: the tournament is today or over – instead of "Anmeldung geschlossen".
  * - `startlist`: locked but still ahead – under the locked notice.
+ * - `open`: registration still open – only once the club has published the start list (it is usually out days
+ *   before); otherwise nothing.
  *
  * When the club has published the PDFs for the tournament's day, they are buttons ("Startliste", "Resultate"), passed
  * through by our API (GET /api/events/{id}/club-files/…): the club sends them as forced downloads, which the installed
@@ -24,7 +26,8 @@ import { realBrowserLink } from '../real-browser';
   imports: [NgIcon, HlmButtonImports, TranslatePipe],
   providers: [provideIcons({ phosphorFlagPennantFill, lucideExternalLink, lucideFileText })],
   template: `
-    @if (flavor.resultsUrl; as url) {
+    @if (flavor.resultsUrl && (mode() !== 'open' || files.value()?.startlist)) {
+      @let url = flavor.resultsUrl;
       <div data-results [attr.data-mode]="mode()" class="flex flex-col gap-3 rounded-md bg-muted p-3">
         <div class="flex items-start gap-3">
           <ng-icon name="phosphorFlagPennantFill" size="22" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
@@ -74,7 +77,7 @@ import { realBrowserLink } from '../real-browser';
 })
 export class ResultsNotice {
   readonly eventId = input.required<number>();
-  readonly mode = input.required<'played' | 'startlist'>();
+  readonly mode = input.required<'played' | 'startlist' | 'open'>();
   /** Played mode: the tournament is today ("findet heute statt") rather than over. */
   readonly today = input(false);
 
@@ -100,7 +103,7 @@ export class ResultsNotice {
   });
   protected readonly hasFiles = computed(() => this.shownFiles().length > 0);
 
-  protected calendarLink(url: string) {
-    return realBrowserLink(url);
+  protected calendarLink(url: string | null) {
+    return realBrowserLink(url ?? '');
   }
 }

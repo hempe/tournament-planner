@@ -162,7 +162,9 @@ Resultate findest du im Turnierkalender des Clubs." / "Die Startliste erscheint 
 (`shared/real-browser.ts`: an Android intent link, `x-safari-https://` on iPhone/iPad) because the club page's PDF
 downloads fail in the in-app layer. Flavours without `resultsUrl` (Amigos) keep the locked notice.
 The guest registration page shows the same notice for locked tournaments (guests see the start list too); the
-club-files routes are public.
+club-files routes are public. Still open (tournament page and guest page): the notice appears only once the club has
+published the start list (usually days before) – "Die Startliste ist veröffentlicht." with the button; before that,
+nothing.
 
 Own comment (registered, tournament open): shown as text "Dein Kommentar: …" with "Kommentar ändern" ("hinzufügen" when
 empty); the editor has "Kommentar speichern" and "Abbrechen" from the start, "Zurück" cancels it (as on the dinner page)

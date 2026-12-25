@@ -39,6 +39,9 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
           </section>
         }
 
+        @if (!e.isLocked) {
+          <app-results-notice [eventId]="e.id" mode="open" />
+        }
         @if (e.isLocked && !session.isAdmin()) {
           <!-- From the tournament's day on: the club's start list / results; before that the locked text and the start list -->
           @if (e.date <= today) {

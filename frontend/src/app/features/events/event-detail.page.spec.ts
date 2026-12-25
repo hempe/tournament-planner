@@ -409,6 +409,15 @@ describe('EventDetailPage', () => {
     expect(button('Anmelden')).toBeUndefined();
   });
 
+  it('still open: the club\'s start list as soon as it is published; nothing before that', async () => {
+    api.get.mockImplementation((path: string) => Promise.resolve(path.endsWith('/club-files') ? { startlist: true, results: false } : detail()));
+    const { el } = await render();
+
+    expect(el.querySelector('[data-results]')?.getAttribute('data-mode')).toBe('open');
+    expect(el.querySelector('[data-club-file="startlist"]')).not.toBeNull();
+    expect(el.querySelector('[data-locked]')).toBeNull();
+  });
+
   it('locked but still ahead: the locked notice plus where the start list will appear', async () => {
     api.get.mockResolvedValue(detail({}, { isLocked: true }));
     const { el } = await render();

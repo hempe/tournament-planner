@@ -101,6 +101,9 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
             } @else if (d.event.isLocked) {
               <app-locked-notice messageKey="events.locked_message" />
               <app-results-notice [eventId]="d.event.id" mode="startlist" />
+            } @else {
+              <!-- Still open: the club's start list as soon as it is published (usually days before) -->
+              <app-results-notice [eventId]="d.event.id" mode="open" />
             }
             @if (d.event.carts !== null && (registered() || !d.event.isLocked)) {
               @if (registered()) {

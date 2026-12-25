@@ -27,7 +27,7 @@ describe('ResultsNotice', () => {
     vi.unstubAllGlobals();
   });
 
-  async function render(mode: 'played' | 'startlist', files?: { startlist: boolean; results: boolean } | Error) {
+  async function render(mode: 'played' | 'startlist' | 'open', files?: { startlist: boolean; results: boolean } | Error) {
     if (files instanceof Error) {
       api.get.mockRejectedValue(files);
     } else if (files) {
@@ -64,6 +64,22 @@ describe('ResultsNotice', () => {
 
     expect(buttons().map((a) => a.getAttribute('data-club-file'))).toEqual(['startlist']);
     expect(el.textContent).toContain('Die Startliste ist veröffentlicht.');
+  });
+
+  it('still open, the club already has the start list (usually days before): shown with its button', async () => {
+    const { el, buttons, calendar } = await render('open', { startlist: true, results: false });
+
+    expect(el.querySelector('[data-results]')?.getAttribute('data-mode')).toBe('open');
+    expect(el.textContent).toContain('Die Startliste ist veröffentlicht.');
+    expect(buttons().map((a) => a.getAttribute('data-club-file'))).toEqual(['startlist']);
+    expect(calendar()).toBeNull();
+  });
+
+  it('still open and no start list yet: nothing at all (no hint, no calendar link)', async () => {
+    const { el } = await render('open');
+
+    expect(api.get).toHaveBeenCalledWith('/events/42/club-files', expect.anything());
+    expect(el.querySelector('[data-results]')).toBeNull();
   });
 
   it('nothing published yet: the hint and the club calendar in a new tab (normal browser)', async () => {
