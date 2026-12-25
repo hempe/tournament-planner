@@ -17,6 +17,7 @@ import { monthGrid, monthOf, resolveMonth, shiftMonth } from './month';
 import { SocialEventCard } from './social-event-card';
 import { Page } from '../../shared/ui/page';
 import { HeaderBand } from '../../core/layout/header-band';
+import { ClubNewsBanner } from './club-news-banner';
 
 type DayItem =
   | { type: 'event'; event: EventSummaryDto }
@@ -28,7 +29,7 @@ const VIEW_STORAGE_KEY = 'tp.calendar-view';
 /** Today as 'YYYY-MM-DD' (local time). */
 @Component({
   selector: 'app-calendar-page',
-  imports: [LoadError, NgTemplateOutlet, NgIcon, RouterLink, HlmButtonImports, HlmSpinner, TranslatePipe, EventCard, SocialEventCard, Page],
+  imports: [LoadError, NgTemplateOutlet, NgIcon, RouterLink, HlmButtonImports, HlmSpinner, TranslatePipe, EventCard, SocialEventCard, Page, ClubNewsBanner],
   providers: [provideIcons({ lucideChevronLeft, lucideChevronRight, lucidePlus, lucideList, lucideCalendarDays })],
   template: `
     <div appPage width="wide">
@@ -67,6 +68,8 @@ const VIEW_STORAGE_KEY = 'tp.calendar-view';
           </p>
         </div>
       }
+      <!-- The club's newest news post (El Faro): a tap opens it in the browser, then it stays hidden until a newer one -->
+      <app-club-news-banner />
       <div data-month-nav class="flex items-center justify-between gap-2" [class.max-sm:hidden]="band.available()">
         <button hlmBtn variant="outline" size="icon" type="button" [attr.aria-label]="'calendar.previous_month' | t" (click)="go(-1)">
           <ng-icon name="lucideChevronLeft" />

@@ -438,6 +438,7 @@ export class EventAdminPage {
       registrationClose: d.registrationClose,
       carts: d.event.carts,
       birdiePar: d.event.birdiePar,
+      photosUrl: d.event.photosUrl,
       startTime: d.startTime,
       location: d.location,
       handicapRelevant: d.handicapRelevant,

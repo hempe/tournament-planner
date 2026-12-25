@@ -67,7 +67,7 @@ describe('EventCreatePage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/events',
-      { name: 'Cup', date: '2099-06-07', capacity: 16, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null },
+      { name: 'Cup', date: '2099-06-07', capacity: 16, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, photosUrl: null },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('events.update_success');

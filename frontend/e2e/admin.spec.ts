@@ -281,3 +281,19 @@ test('rules PDF: the admin uploads it, members and guests open it from the tourn
   await expect(toast(page, 'Spielregeln entfernt')).toBeVisible();
   expect((await request.get('/api/events/5/rules')).status()).toBe(404);
 });
+
+test('photos link: the admin pastes the gallery address, the member page shows "Fotos ansehen"', async ({
+  page,
+}) => {
+  await page.goto('/events/5/admin');
+  await page.getByText('Turnier bearbeiten').click();
+  await page.getByLabel('Fotos (Link)').fill('https://www.golfelfaro.es/de/galleries');
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(toast(page, 'Anlass erfolgreich aktualisiert')).toBeVisible();
+
+  await page.goto('/events/5');
+  await expect(page.getByRole('link', { name: 'Fotos ansehen' })).toHaveAttribute(
+    'href',
+    'https://www.golfelfaro.es/de/galleries',
+  );
+});

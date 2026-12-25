@@ -16,6 +16,8 @@ export interface FlavorConfig {
   website: string | null;
   /** The club's tournament calendar with start lists and results; linked from past and locked tournaments. */
   resultsUrl: string | null;
+  /** The club's news page; its newest post is a banner on the start page (El Faro). */
+  newsUrl?: string | null;
   features: Record<FeatureSwitch, boolean> & { waitlistOrder: 'timestamp' | 'priority'; userFields: UserField[] };
 }
 

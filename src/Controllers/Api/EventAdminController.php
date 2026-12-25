@@ -108,6 +108,7 @@ final class EventAdminController
         DB::$events->setCarts($eventId, $carts);
         $this->saveFacts($eventId, $request);
         $this->saveBirdiePar($eventId, $request);
+        DB::$events->setPhotosUrl($eventId, self::text($request->getString('photosUrl'), 500));
 
         return Response::json($this->detail($eventId));
     }
@@ -247,6 +248,7 @@ final class EventAdminController
             DB::$events->setCarts($id, $carts);
             $this->saveFacts($id, $request);
             $this->saveBirdiePar($id, $request);
+            DB::$events->setPhotosUrl($id, self::text($request->getString('photosUrl'), 500));
 
             return Response::json($this->detail($id));
         });
@@ -665,6 +667,10 @@ final class EventAdminController
 
         if (self::dateTime($request->getString('registrationClose')) === false) {
             $errors['registrationClose'] = ['key' => 'validation.date'];
+        }
+        $photos = trim($request->getString('photosUrl'));
+        if ($photos !== '' && (!preg_match('#^https://[^\s]+$#', $photos) || mb_strlen($photos) > 500)) {
+            $errors['photosUrl'] = ['key' => 'events.photos_url_invalid'];
         }
         if (!in_array($request->getString('birdiePar'), ['', '3', '4', '5'], true)) {
             $errors['birdiePar'] = ['key' => 'validation.in'];

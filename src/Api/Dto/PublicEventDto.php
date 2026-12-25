@@ -29,6 +29,7 @@ final readonly class PublicEventDto
         public ?int $birdiePar = null,
         /** A rules PDF is uploaded (GET /api/events/{id}/rules). */
         public bool $hasRules = false,
+        public ?string $photosUrl = null,
     ) {
     }
 
@@ -48,6 +49,7 @@ final readonly class PublicEventDto
             $e->handicapRelevant,
             Flavor::enabled('birdiePool') ? $e->birdiePar : null,
             RulesFiles::exists($e->id),
+            $e->photosUrl,
         );
     }
 }

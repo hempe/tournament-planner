@@ -8,6 +8,7 @@ import {
   phosphorChartLineUpFill,
   phosphorClockFill,
   phosphorCurrencyEurFill,
+  phosphorImagesFill,
   phosphorInfoFill,
   phosphorMapPinFill,
 } from '@ng-icons/phosphor-icons/fill';
@@ -19,6 +20,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { Description } from '../../shared/text/description';
 import { InfoList } from '../../shared/ui/info-list';
+import { realBrowserLink } from '../../shared/real-browser';
 
 /** What the tournament and guest pages show about a tournament. */
 export interface EventFactsValue {
@@ -35,12 +37,14 @@ export interface EventFactsValue {
   birdiePar?: number | null;
   /** The tournament's rules PDF (/api/events/{id}/rules); null / missing = none uploaded. */
   rulesUrl?: string | null;
+  /** Photos of the tournament on the club site (opened in the browser); null / missing = none. */
+  photosUrl?: string | null;
 }
 
 /** Whether the card has anything to show (the pages leave it out otherwise). With `eventFacts` the "Vorgabewirksam"
  *  row is always there. */
 export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
-  return features.has('eventFacts') || !!(f.description || f.priceMembers || f.priceGuests || f.registrationClose || f.carts || f.birdiePar || f.rulesUrl);
+  return features.has('eventFacts') || !!(f.description || f.priceMembers || f.priceGuests || f.registrationClose || f.carts || f.birdiePar || f.rulesUrl || f.photosUrl);
 }
 
 /**
@@ -61,6 +65,7 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
       phosphorChartLineUpFill,
       phosphorClockFill,
       phosphorCurrencyEurFill,
+      phosphorImagesFill,
       phosphorInfoFill,
       phosphorMapPinFill,
     }),
@@ -149,6 +154,14 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
           {{ 'events.rules_open' | t }}
         </a>
       }
+      @if (f.photosUrl; as url) {
+        <!-- The club's photo gallery: the real browser in the installed app (like the club calendar) -->
+        @let link = photosLink(url);
+        <a hlmBtn variant="outline" data-photos class="w-full sm:w-auto sm:self-start" [href]="link.href" [attr.target]="link.target" rel="noopener">
+          <ng-icon name="phosphorImagesFill" size="20" aria-hidden="true" class="text-primary" />
+          {{ 'events.photos_open' | t }}
+        </a>
+      }
       @if (f.description) {
         <!-- The remark no field covers: info icon instead of a label, below the facts -->
         <div class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3" [class.border-t]="hasRows()" [class.pt-4]="hasRows()">
@@ -180,6 +193,10 @@ export class EventFacts {
     return Math.max(f.priceMembers?.length ?? 0, f.priceGuests?.length ?? 0) <= EventFacts.SHORT_PRICE;
   });
   static readonly SHORT_PRICE = 22;
+
+  protected photosLink(url: string) {
+    return realBrowserLink(url);
+  }
 
   protected formatDateTime(value: string): string {
     return formatDateTime(value, this.i18n.locale());

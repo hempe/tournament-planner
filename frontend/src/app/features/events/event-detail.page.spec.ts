@@ -16,7 +16,7 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
   return {
     event: {
       id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 1,
-      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, ...eventOver,
+      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, photosUrl: null, ...eventOver,
     },
     description: 'Zeile 1\nZeile 2',
     priceMembers: 'CHF 50',
@@ -162,6 +162,16 @@ describe('EventDetailPage', () => {
     await fixture.whenStable();
 
     expect(flow.register).toHaveBeenCalledWith(3, '', expect.objectContaining({ rulesUrl: '/api/events/3/rules' }), false, false);
+  });
+
+  it('photos: a button to the club gallery (opened in the browser) when the admin linked one', async () => {
+    api.get.mockResolvedValue(detail({}, { photosUrl: 'https://www.golfelfaro.es/de/galleries' }));
+    const { el } = await render();
+
+    const link = el.querySelector('[data-photos]')!;
+    expect(link.getAttribute('href')).toBe('https://www.golfelfaro.es/de/galleries');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
   });
 
   it('no rules PDF: no button', async () => {

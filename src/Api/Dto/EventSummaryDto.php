@@ -39,6 +39,8 @@ final readonly class EventSummaryDto
         public ?int $birdiePar = null,
         /** A rules PDF is uploaded (GET /api/events/{id}/rules). */
         public bool $hasRules = false,
+        /** Link to the tournament's photos on the club site (opened in the browser); null = none. */
+        public ?string $photosUrl = null,
     ) {
     }
 
@@ -64,6 +66,7 @@ final readonly class EventSummaryDto
             $event->handicapRelevant,
             Flavor::enabled('birdiePool') ? $event->birdiePar : null,
             RulesFiles::exists($event->id),
+            $event->photosUrl,
         );
     }
 }

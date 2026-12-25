@@ -81,6 +81,12 @@ final class Flavor
         return array_key_exists('resultsTable', self::$overrides) ? self::$overrides['resultsTable'] : (self::load()['resultsTable'] ?? null);
     }
 
+    /** The club's news page ("Aktuelles", El Faro); null when there is none. Tests: Flavor::override(['newsUrl' => ...]). */
+    public static function newsUrl(): ?string
+    {
+        return array_key_exists('newsUrl', self::$overrides) ? self::$overrides['newsUrl'] : (self::load()['newsUrl'] ?? null);
+    }
+
     /** Folder with the flavour's {locale}.json text overrides, null when there is none. */
     public static function textDir(): ?string
     {
@@ -162,7 +168,7 @@ final class Flavor
         if (!in_array($data['usernameOrder'] ?? null, ['firstLast', 'lastFirst'], true)) {
             $fail('usernameOrder');
         }
-        foreach (['resultsUrl', 'resultsTable'] as $field) {
+        foreach (['resultsUrl', 'resultsTable', 'newsUrl'] as $field) {
             $url = $data[$field] ?? null;
             if ($url !== null && (!is_string($url) || !str_starts_with($url, 'https://'))) {
                 $fail($field);

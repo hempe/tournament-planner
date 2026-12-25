@@ -26,6 +26,8 @@ final readonly class EventRequest
         public ?bool $handicapRelevant = null,
         /** Birdie pool holes: 3, 4 or 5; null = no pool (El Faro). */
         public ?int $birdiePar = null,
+        /** Link to the tournament's photos (https://…); empty = none. */
+        public ?string $photosUrl = null,
     ) {
     }
 }

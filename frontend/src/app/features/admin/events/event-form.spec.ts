@@ -75,6 +75,18 @@ describe('EventForm', () => {
     expect(saved[0]).toMatchObject({ birdiePar: 5 });
   });
 
+  it('photos link: prefilled, trimmed, empty as null', async () => {
+    const { el, type, submit, saved } = await render({ mode: 'edit', initial: { name: 'Cup', capacity: 8, photosUrl: 'https://club.example/a' } });
+
+    expect(el.querySelector<HTMLInputElement>('#photosUrl')!.value).toBe('https://club.example/a');
+    type('photosUrl', '  https://club.example/b  ');
+    await submit();
+    type('photosUrl', '');
+    await submit();
+
+    expect(saved.map((s) => (s as { photosUrl: string | null }).photosUrl)).toEqual(['https://club.example/b', null]);
+  });
+
   it('no birdie pool select for flavours without it', async () => {
     setTestFlavor(amigosFlavor);
     const { el } = await render();
@@ -109,7 +121,7 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null },
+      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, photosUrl: null },
     ]);
   });
 
@@ -133,7 +145,7 @@ describe('EventForm', () => {
     expect(saved).toEqual([
       {
         name: 'Cup', date: '2099-06-01', capacity: 12, mixed: true, description: 'Text', priceMembers: 'CHF 50',
-        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null,
+        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, photosUrl: null,
       },
     ]);
   });
@@ -152,7 +164,7 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null },
+      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, photosUrl: null },
     ]);
   });
 

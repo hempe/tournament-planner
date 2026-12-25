@@ -307,3 +307,37 @@ test('birdie pool: the holes in the facts, joining when registering (El Faro: 5 
     'Du machst beim Birdie-Pool nicht mit.',
   );
 });
+
+test.describe('club news banner (El Faro)', () => {
+  // page.route doesn't see requests made through the app's service worker
+  test.use({ serviceWorkers: 'block' });
+
+  test('the newest club post as a banner; once opened it stays hidden until a newer one', async ({
+    page,
+  }) => {
+    let latest = {
+      title: 'COPA 2026 / WEIHNACHTSFEIER',
+      url: 'https://www.golfelfaro.es/de/maspalomas/copa-2026',
+    };
+    await page.route('**/api/club-news', (route) => route.fulfill({ json: { latest } }));
+    await page.goto('/');
+    const banner = page.locator('[data-club-news]');
+    await expect(banner).toContainText('Neu beim Club');
+    await expect(banner).toContainText('COPA 2026 / WEIHNACHTSFEIER');
+    await expect(banner.locator('[data-club-news-link]')).toHaveAttribute('href', latest.url);
+
+    // opening it (a new tab) hides the banner, also after a reload
+    const popup = page.waitForEvent('popup');
+    await banner.locator('[data-club-news-link]').click();
+    await (await popup).close();
+    await expect(banner).toHaveCount(0);
+    const answered = page.waitForResponse('**/api/club-news');
+    await page.reload();
+    await answered;
+    await expect(banner).toHaveCount(0);
+
+    latest = { title: 'NEUES TURNIER', url: 'https://www.golfelfaro.es/de/maspalomas/neu' };
+    await page.reload();
+    await expect(banner).toContainText('NEUES TURNIER');
+  });
+});

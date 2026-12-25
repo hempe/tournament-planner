@@ -143,6 +143,15 @@ export interface ClubFilesDto {
   results: boolean;
 }
 
+export interface ClubNewsDto {
+  title: string;
+  url: string;
+}
+
+export interface ClubNewsLatestDto {
+  latest: ClubNewsDto | null;
+}
+
 export interface CommentRequest {
   comment: string;
 }
@@ -192,6 +201,7 @@ export interface EventRequest {
   location: string | null;
   handicapRelevant: boolean | null;
   birdiePar: number | null;
+  photosUrl: string | null;
 }
 
 export interface EventSummaryDto {
@@ -214,6 +224,7 @@ export interface EventSummaryDto {
   handicapRelevant: boolean;
   birdiePar: number | null;
   hasRules: boolean;
+  photosUrl: string | null;
 }
 
 export interface EventUpdateRequest {
@@ -229,6 +240,7 @@ export interface EventUpdateRequest {
   location: string | null;
   handicapRelevant: boolean | null;
   birdiePar: number | null;
+  photosUrl: string | null;
 }
 
 export interface GuestNameDto {
@@ -288,6 +300,7 @@ export interface PublicEventDto {
   handicapRelevant: boolean;
   birdiePar: number | null;
   hasRules: boolean;
+  photosUrl: string | null;
 }
 
 export interface RegisterRequest {
@@ -477,6 +490,13 @@ export function clientErrorApi(api: ApiClient) {
   return {
     report: (body: ClientErrorReport, options?: RequestOptions): Promise<void> =>
       api.post<void>('/client-errors', body, options),
+  };
+}
+
+export function clubNewsApi(api: ApiClient) {
+  return {
+    latest: (options?: RequestOptions): Promise<ClubNewsLatestDto> =>
+      api.get<ClubNewsLatestDto>('/club-news', options),
   };
 }
 

@@ -68,6 +68,7 @@ Golf tournament events.
 | `locked`    | BOOLEAN      | NOT NULL, DEFAULT 0 | Whether registrations are locked              |
 | `mixed`     | BOOLEAN      | NOT NULL, DEFAULT 1 | Whether the event is open to all genders      |
 | `birdie_par` | TINYINT     | NULL                | Birdie pool holes (3 / 4 / 5 = par 3 / 4 / 5); NULL = no pool |
+| `photos_url` | VARCHAR(500) | NULL               | Link to the tournament's photos on the club site |
 
 ---
 

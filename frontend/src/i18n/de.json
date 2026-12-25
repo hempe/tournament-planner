@@ -268,7 +268,11 @@
         "rules_not_pdf": "Bitte eine PDF-Datei auswählen.",
         "rules_upload_failed": "Die Datei konnte nicht hochgeladen werden. Erlaubt ist eine PDF mit höchstens :max MB.",
         "rules_none": "Für dieses Turnier gibt es keine Spielregeln.",
-        "rules_before_register": "Für dieses Turnier gibt es besondere Spielregeln – bitte lies sie vor dem Anmelden."
+        "rules_before_register": "Für dieses Turnier gibt es besondere Spielregeln – bitte lies sie vor dem Anmelden.",
+        "photos_url": "Fotos (Link)",
+        "photos_url_hint": "Sobald die Fotos auf der Club-Webseite sind: Adresse der Galerie hier einfügen. Mitglieder und Gäste sehen dann «Fotos ansehen».",
+        "photos_url_invalid": "Bitte eine vollständige Adresse eingeben, die mit https:// beginnt.",
+        "photos_open": "Fotos ansehen"
     },
     "users": {
         "title": "Benutzer",
@@ -411,7 +415,9 @@
         "today_short": "heute",
         "no_tournaments": "keine Turniere",
         "tournament_count": "1 Turnier|:count Turniere",
-        "participants": ":joined von :capacity"
+        "participants": ":joined von :capacity",
+        "club_news": "Neu beim Club",
+        "club_news_dismiss": "Nicht mehr anzeigen"
     },
     "guests": {
         "title": "Gäste",

@@ -28,6 +28,8 @@ export interface EventFormValue {
   handicapRelevant?: boolean;
   /** Birdie pool holes (3, 4, 5); null = no pool. */
   birdiePar?: number | null;
+  /** Link to the tournament's photos on the club site. */
+  photosUrl?: string | null;
 }
 
 interface FormModel {
@@ -45,6 +47,7 @@ interface FormModel {
   handicapRelevant: boolean;
   /** '' = no pool, '3' / '4' / '5' */
   birdiePar: string;
+  photosUrl: string;
 }
 
 /** Presentational form shared by the create and administration pages. Emits `save` with the request body. */
@@ -89,6 +92,13 @@ interface FormModel {
           <app-field-error field="birdiePar" label="events.birdie_pool" [error]="error()" />
         </div>
       }
+      <!-- The club's gallery addresses carry no date, so the admin pastes the link once the photos are online -->
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="photosUrl">{{ 'events.photos_url' | t }}</label>
+        <input hlmInput id="photosUrl" type="url" inputmode="url" placeholder="https://" aria-describedby="photosUrl-hint" [formField]="eventForm.photosUrl" />
+        <p id="photosUrl-hint" class="text-xs text-muted-foreground">{{ 'events.photos_url_hint' | t }}</p>
+        <app-field-error field="photosUrl" label="events.photos_url" [error]="error()" />
+      </div>
       @if (features.has('genderSplit')) {
         <label [class]="checkboxLabelClasses">
           <input id="mixed" type="checkbox" [class]="checkboxClasses" [formField]="eventForm.mixed" />
@@ -181,6 +191,7 @@ export class EventForm {
       location: i.location ?? '',
       handicapRelevant: i.handicapRelevant ?? true,
       birdiePar: i.birdiePar ? String(i.birdiePar) : '',
+      photosUrl: i.photosUrl ?? '',
     };
   });
 
@@ -209,6 +220,7 @@ export class EventForm {
         location: m.location.trim() || null,
         handicapRelevant: m.handicapRelevant,
         birdiePar: this.features.has('birdiePool') && m.birdiePar !== '' ? Number(m.birdiePar) : null,
+        photosUrl: m.photosUrl.trim() || null,
       };
       this.save.emit(this.mode() === 'create' ? { ...body, date: m.date } : body);
       return undefined;

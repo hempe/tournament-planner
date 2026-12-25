@@ -100,6 +100,16 @@ Members act only on their own registration (`/registrations/me`).
 |---|---|---|---|---|
 | GET | `/api/calendar/{month}` (`YYYY-MM`) | public (guests see fewer events) | `CalendarDto` | 404 for an invalid month; `months` = the phone month strip relative to today: the current month, the unbroken run of months with entries before it (running season) and every month with entries in the next 12 months (visitors: tournaments only) |
 
+### Club news (`/api/club-news`)
+
+| Method | Path | Access | Body | Returns | Errors |
+|---|---|---|---|---|---|
+| GET | `` | public | – | `ClubNewsLatestDto` | El Faro (flavor.json `newsUrl`): `latest` = the newest post of the club's news page (`title`, `url`), null when it couldn't be read; 404 `errors.not_found` for flavours without a news page |
+
+`src/Services/ClubNews.php` reads the first `.title-member` link of the news page, cached 30 minutes next to the start
+lists (`ClubFiles::directory()`); when the site is down the last post stays. `.env` `CLUB_SITE_OFFLINE=1` (the E2E stack)
+stops every request to the club site (no banner, no start lists).
+
 ### Tournaments (`/api/events`)
 
 | Method | Path | Access | Body | Returns | Errors |
@@ -243,6 +253,10 @@ the switch); `MyRegistrationDto` / `AdminRegistrationDto` / `AdminGuestDto` carr
 "Birdie-Pool" column for pool tournaments. Bulk create: `BulkRequest.birdiePool` – the preview numbers the holes in
 the rhythm 3 → 4 → 5 → 3, continuing from the last pool tournament before the first date (3 when there was none);
 `BulkEventDto.birdiePar` is stored as previewed.
+
+Photos: `EventRequest` / `EventUpdateRequest.photosUrl` = link to the tournament's photos on the club site (https only,
+≤ 500 characters, empty = none; 422 `events.photos_url_invalid`); `EventSummaryDto.photosUrl` / `PublicEventDto.photosUrl`.
+The club's gallery addresses carry no date, so the admin pastes it.
 
 ## Testing
 

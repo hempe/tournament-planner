@@ -19,7 +19,7 @@ function guest(id: number, firstName: string, male: boolean): AdminGuestDto {
 
 function dto(over: Partial<EventAdminDto> = {}, eventOver: Partial<EventAdminDto['event']> = {}): EventAdminDto {
   return {
-    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, ...eventOver },
+    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, photosUrl: null, ...eventOver },
     mixed: false,
     description: 'Beschreibung X',
     priceMembers: 'CHF 50',
@@ -491,7 +491,7 @@ describe('EventAdminPage', () => {
 
     expect(api.put).toHaveBeenCalledWith(
       '/events/3',
-      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null },
+      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, photosUrl: null },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('events.update_success');

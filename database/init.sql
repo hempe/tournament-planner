@@ -124,6 +124,8 @@ ALTER TABLE social_registrations MODIFY COLUMN IF EXISTS menuId INT NULL;
 -- Guests a member brought: they go away with the member's registration (and with the user)
 ALTER TABLE social_registrations ADD COLUMN IF NOT EXISTS guestOfUserId INT NULL;
 ALTER TABLE social_registrations ADD CONSTRAINT FK_SREG_GUEST_OF FOREIGN KEY IF NOT EXISTS (guestOfUserId) REFERENCES users(id) ON DELETE CASCADE;
+-- Photos of the tournament on the club site: a link the admin pastes (the club's gallery URLs carry no date, 2026-12)
+ALTER TABLE events ADD COLUMN IF NOT EXISTS photos_url VARCHAR(500) NULL;
 -- Birdie pool (El Faro, 2026-12): which holes count (3 / 4 / 5 = par 3 / 4 / 5 holes, NULL = no pool) and who joined
 ALTER TABLE events ADD COLUMN IF NOT EXISTS birdie_par TINYINT NULL;
 ALTER TABLE event_users ADD COLUMN IF NOT EXISTS birdie_pool BOOLEAN NOT NULL DEFAULT 0;

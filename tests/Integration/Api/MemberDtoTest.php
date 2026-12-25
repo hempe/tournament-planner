@@ -49,6 +49,7 @@ class MemberDtoTest extends TestCase
             'handicapRelevant' => true,
             'birdiePar' => null,
             'hasRules' => false,
+            'photosUrl' => null,
             ],
             get_object_vars($dto)
         );

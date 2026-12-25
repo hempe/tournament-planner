@@ -268,7 +268,11 @@
         "rules_not_pdf": "Please choose a PDF file.",
         "rules_upload_failed": "The file could not be uploaded. A PDF of at most :max MB is allowed.",
         "rules_none": "There are no rules for this tournament.",
-        "rules_before_register": "This tournament has special rules – please read them before registering."
+        "rules_before_register": "This tournament has special rules – please read them before registering.",
+        "photos_url": "Photos (link)",
+        "photos_url_hint": "Once the photos are on the club website: paste the gallery address here. Members and guests then see \"View photos\".",
+        "photos_url_invalid": "Please enter a full address starting with https://.",
+        "photos_open": "View photos"
     },
     "users": {
         "title": "Users",
@@ -411,7 +415,9 @@
         "today_short": "today",
         "no_tournaments": "no tournaments",
         "tournament_count": "1 tournament|:count tournaments",
-        "participants": ":joined of :capacity"
+        "participants": ":joined of :capacity",
+        "club_news": "New at the club",
+        "club_news_dismiss": "Hide"
     },
     "guests": {
         "title": "Guests",

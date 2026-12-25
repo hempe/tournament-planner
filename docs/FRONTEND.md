@@ -105,6 +105,13 @@ and the "Kommentare lesen" role, in normal text size). Roles are set on the user
 card: admin and "Kommentare lesen" each with the current state spelled out and a labelled button (no comment-role
 button for admins); the user list only shows badges.
 
+Club news (El Faro, flavor.json `newsUrl`): the start page shows the club's newest news post as a banner
+(`features/calendar/club-news-banner.ts`, "Neu beim Club" + title). A tap opens it in the browser (`realBrowserLink`:
+the real browser in the installed app); it and "×" store the post's address in localStorage (`tp.clubNews.seen`, per
+device, guests too), and the banner comes back only for a newer post. Photos: the tournament form has "Fotos (Link)";
+with a link the tournament and guest pages show "Fotos ansehen" (`[data-photos]`) in the details card, opened like the
+club calendar.
+
 Rules PDF: the admin page has a "Spielregeln (PDF)" card – picking a file uploads it at once (`FormData`; a refused
 file is explained in a dialog), "Spielregeln ansehen" opens it, "PDF entfernen" after a confirmation. The tournament and
 guest pages show "Spielregeln ansehen" as a button in the details card (`[data-rules]`, new tab / the phone's PDF view)

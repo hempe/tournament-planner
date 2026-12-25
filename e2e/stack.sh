@@ -36,6 +36,7 @@ up)
     merge_dist dist
     cat > "$SITE/.env" <<ENV
 APP_ENV=production
+CLUB_SITE_OFFLINE=1
 APP_SECURE=false
 APP_URL=http://localhost:$PORT
 DB_HOST=$DB

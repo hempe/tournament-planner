@@ -31,6 +31,11 @@ final class ClubFiles
     /** Tests: replaces the clock. */
     public static ?\Closure $clock = null;
 
+    public static function now(): int
+    {
+        return self::$clock !== null ? (self::$clock)() : time();
+    }
+
     public static function enabled(): bool
     {
         return Flavor::resultsTable() !== null;
@@ -120,14 +125,20 @@ final class ClubFiles
         return $rows;
     }
 
-    private static function directory(): string
+    /** Cache folder for everything read from the club site (also ClubNews). */
+    public static function directory(): string
     {
         $dir = $_ENV['CLUB_FILES_DIR'] ?? '';
         return is_string($dir) && $dir !== '' ? $dir : __DIR__ . '/../../storage/cache/club-files';
     }
 
-    private static function get(string $url): ?string
+    /** GET on the club site (also ClubNews); null when it failed. Tests replace it via $fetch. */
+    public static function get(string $url): ?string
     {
+        // E2E stack (.env CLUB_SITE_OFFLINE=1): never ask the real club site – no banner, no start lists
+        if (filter_var($_ENV['CLUB_SITE_OFFLINE'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return null;
+        }
         if (self::$fetch !== null) {
             return (self::$fetch)($url);
         }

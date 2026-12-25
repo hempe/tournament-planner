@@ -27,6 +27,7 @@ final class EventRepository extends BaseRepository
                 e.location,
                 e.handicap_relevant,
                 e.birdie_par,
+                e.photos_url,
                 (SELECT COUNT(*)
                     FROM event_users
                     WHERE cart = 1 AND eventId = e.id) AS cartsTaken,
@@ -70,6 +71,7 @@ final class EventRepository extends BaseRepository
             $row['location'] ?? null,
             (bool) ($row['handicap_relevant'] ?? true),
             isset($row['birdie_par']) ? (int) $row['birdie_par'] : null,
+            $row['photos_url'] ?? null,
         );
     }
 
@@ -298,6 +300,12 @@ final class EventRepository extends BaseRepository
             "iiii",
             [$birdiePool ? 1 : 0, $eventId, $eventId, $userId]
         );
+    }
+
+    /** Link to the tournament's photos (null = none). */
+    public function setPhotosUrl(int $eventId, ?string $url): void
+    {
+        $this->executeUpdateQuery("UPDATE events SET photos_url = ? WHERE id = ?", "si", [$url, $eventId]);
     }
 
     /** Birdie pool holes (3, 4, 5) or null = no pool (kept apart from add()/update(), like the facts). */
