@@ -34,6 +34,8 @@ final readonly class EventSummaryDto
         public ?string $startTime = null,
         public ?string $location = null,
         public bool $handicapRelevant = true,
+        /** Birdie pool (El Faro): the holes that count – 3, 4 or 5 (par 3 / 4 / 5 holes); null = no pool. */
+        public ?int $birdiePar = null,
     ) {
     }
 
@@ -57,6 +59,7 @@ final readonly class EventSummaryDto
             $event->startTime,
             $event->location,
             $event->handicapRelevant,
+            Flavor::enabled('birdiePool') ? $event->birdiePar : null,
         );
     }
 }

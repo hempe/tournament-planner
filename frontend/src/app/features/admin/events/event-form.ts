@@ -9,6 +9,7 @@ import { EventRequest, EventUpdateRequest } from '../../../core/api/generated';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { FieldError } from '../../../shared/forms/field-error';
 import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../../shared/forms/checkbox';
+import { SELECT_CLASSES } from '../../../shared/forms/select';
 
 export interface EventFormValue {
   name: string;
@@ -25,6 +26,8 @@ export interface EventFormValue {
   startTime?: string | null;
   location?: string | null;
   handicapRelevant?: boolean;
+  /** Birdie pool holes (3, 4, 5); null = no pool. */
+  birdiePar?: number | null;
 }
 
 interface FormModel {
@@ -40,6 +43,8 @@ interface FormModel {
   startTime: string;
   location: string;
   handicapRelevant: boolean;
+  /** '' = no pool, '3' / '4' / '5' */
+  birdiePar: string;
 }
 
 /** Presentational form shared by the create and administration pages. Emits `save` with the request body. */
@@ -71,6 +76,19 @@ interface FormModel {
         <p class="text-xs text-muted-foreground">{{ 'events.carts_hint' | t }}</p>
         <app-field-error field="carts" label="events.carts" [error]="error()" [control]="eventForm.carts()" />
       </div>
+      @if (features.has('birdiePool')) {
+        <!-- Which holes count; the rhythm (par 3 → 4 → 5) is set by bulk create, here it can be corrected -->
+        <div class="flex flex-col gap-2">
+          <label hlmLabel for="birdiePar">{{ 'events.birdie_pool' | t }}</label>
+          <select id="birdiePar" [class]="selectClasses + ' sm:max-w-60'" [formField]="eventForm.birdiePar">
+            <option value="">{{ 'events.birdie_none' | t }}</option>
+            @for (par of [3, 4, 5]; track par) {
+              <option [value]="'' + par">{{ 'events.birdie_holes' | t: { par } }}</option>
+            }
+          </select>
+          <app-field-error field="birdiePar" label="events.birdie_pool" [error]="error()" />
+        </div>
+      }
       @if (features.has('genderSplit')) {
         <label [class]="checkboxLabelClasses">
           <input id="mixed" type="checkbox" [class]="checkboxClasses" [formField]="eventForm.mixed" />
@@ -137,6 +155,7 @@ interface FormModel {
 export class EventForm {
   protected readonly checkboxClasses = CHECKBOX_CLASSES;
   protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
+  protected readonly selectClasses = SELECT_CLASSES;
   protected readonly features = inject(Features);
   readonly initial = input<Partial<EventFormValue>>({});
   readonly mode = input<'create' | 'edit'>('create');
@@ -161,6 +180,7 @@ export class EventForm {
       startTime: i.startTime ?? '',
       location: i.location ?? '',
       handicapRelevant: i.handicapRelevant ?? true,
+      birdiePar: i.birdiePar ? String(i.birdiePar) : '',
     };
   });
 
@@ -188,6 +208,7 @@ export class EventForm {
         startTime: m.startTime.trim() || null,
         location: m.location.trim() || null,
         handicapRelevant: m.handicapRelevant,
+        birdiePar: this.features.has('birdiePool') && m.birdiePar !== '' ? Number(m.birdiePar) : null,
       };
       this.save.emit(this.mode() === 'create' ? { ...body, date: m.date } : body);
       return undefined;

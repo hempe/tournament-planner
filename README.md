@@ -77,6 +77,7 @@ mysql -u root -p < database/init.sql
   "Angemeldet bleiben" (ticked by default) keeps a device logged in for a year
 - Event registration with waitlist support (waitlist listed in the order people move up)
 - Bulk edit: set the description of several tournaments at once from the admin list
+- Birdie pool (El Faro, optional per tournament): the holes that count rotate par 3 → 4 → 5 (bulk create continues the rhythm); members and guests join when registering, members change it until the lock, admins at any time; CSV column
 - Limited carts per tournament (optional): members reserve one when registering or later until the tournament is locked; admins set the number and manage carts
 - Role "Kommentare lesen": selected members see everyone's registration comments on the tournament page (admins always do; also in the CSV export)
 - Free-text event prices and descriptions; start, golf course and "Vorgabewirksam" as their own fields (El Faro)
@@ -86,7 +87,7 @@ mysql -u root -p < database/init.sql
 - German/English/Spanish
 - Responsive, installable PWA with an in-app update prompt
 - Health monitoring endpoint (`/health`)
-- Test suites: 576 PHPUnit, 477 Vitest, 99 Playwright E2E tests (89 El Faro + 10 against an Amigos build)
+- Test suites: 586 PHPUnit, 490 Vitest, 101 Playwright E2E tests (91 El Faro + 10 against an Amigos build)
 
 ## Testing
 

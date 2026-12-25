@@ -63,6 +63,25 @@ describe('EventForm', () => {
     expect(el.querySelector('#description-hint')?.textContent).toContain('events.description_hint');
   });
 
+  it('birdie pool: a select of none / par 3 / 4 / 5, prefilled and sent as a number; hidden for Amigos', async () => {
+    const { el, submit, saved } = await render({ mode: 'edit', initial: { name: 'Cup', capacity: 8, birdiePar: 4 } });
+    const select = el.querySelector<HTMLSelectElement>('#birdiePar')!;
+
+    expect([...select.options].map((o) => o.value)).toEqual(['', '3', '4', '5']);
+    expect(select.value).toBe('4');
+    select.value = '5';
+    select.dispatchEvent(new Event('input'));
+    await submit();
+    expect(saved[0]).toMatchObject({ birdiePar: 5 });
+  });
+
+  it('no birdie pool select for flavours without it', async () => {
+    setTestFlavor(amigosFlavor);
+    const { el } = await render();
+
+    expect(el.querySelector('#birdiePar')).toBeNull();
+  });
+
   it('the carts field is sent as a number, and empty as null', async () => {
     const { type, submit, saved } = await render({ mode: 'create' });
 
@@ -90,7 +109,7 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null, startTime: null, location: null, handicapRelevant: true },
+      { name: 'Cup', date: '2099-06-01', capacity: 12, mixed: false, description: null, priceMembers: null, priceGuests: null, registrationClose: null, carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null },
     ]);
   });
 
@@ -114,7 +133,7 @@ describe('EventForm', () => {
     expect(saved).toEqual([
       {
         name: 'Cup', date: '2099-06-01', capacity: 12, mixed: true, description: 'Text', priceMembers: 'CHF 50',
-        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true,
+        priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null,
       },
     ]);
   });
@@ -133,7 +152,7 @@ describe('EventForm', () => {
     await submit();
 
     expect(saved).toEqual([
-      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true },
+      { name: 'Cup 2', capacity: 8, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null },
     ]);
   });
 

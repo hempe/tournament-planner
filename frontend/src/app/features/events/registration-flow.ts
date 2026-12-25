@@ -19,18 +19,22 @@ export class RegistrationFlow {
   private readonly i18n = inject(I18n);
   private readonly router = inject(Router);
 
-  /** With `cart` the member asks for one of the limited carts; if none is left they are registered without. */
+  /**
+   * With `cart` the member asks for one of the limited carts; if none is left they are registered without. With
+   * `birdiePool` they join the tournament's birdie pool.
+   */
   async register(
     eventId: number,
     comment: string,
     event?: { available: number; isLocked: boolean; capacity?: number },
     cart = false,
+    birdiePool = false,
   ): Promise<EventDetailDto | null> {
     const full = event !== undefined && event.available <= 0;
     if (!(await (full ? this.confirmWaitlist(event.capacity) : this.confirm.ask(this.i18n.t('events.register_confirm'))))) {
       return null;
     }
-    const detail = await eventsApi(this.api).register(eventId, { comment, cart });
+    const detail = await eventsApi(this.api).register(eventId, { comment, cart, birdiePool });
     if (detail.myRegistration?.state === 'waitlist') {
       // Not "Erfolgreich angemeldet": on the waitlist the member is not registered (a dialog with the hourglass that has
       // to be acknowledged, not a toast), and gets no dinner offer yet

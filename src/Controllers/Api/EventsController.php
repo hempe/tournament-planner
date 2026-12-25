@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TP\Controllers\Api;
 
 use TP\Api\Dto\ApiDate;
+use TP\Api\Dto\BirdiePoolRequest;
 use TP\Api\Dto\CartRequest;
 use TP\Api\Dto\ClubFilesDto;
 use TP\Api\Dto\CommentRequest;
@@ -127,9 +128,44 @@ final class EventsController
         }
 
         // Without a free cart the member is registered without one (the response shows it)
-        DB::$events->register($eventId, $userId, $request->getString('comment'), $request->getBool('cart'));
+        DB::$events->register($eventId, $userId, $request->getString('comment'), $request->getBool('cart'), self::birdiePool($request));
 
         return Response::json($this->detail($eventId, $userId));
+    }
+
+    /** Join or leave the birdie pool while the tournament is not locked (El Faro). */
+    #[Feature('birdiePool')]
+    #[Put('/{id}/registrations/me/birdie-pool')]
+    #[Middleware(AuthMiddleware::class)]
+    #[Body(BirdiePoolRequest::class)]
+    #[Returns(EventDetailDto::class)]
+    public function setBirdiePool(Request $request, array $params): Response
+    {
+        $eventId = (int) $params['id'];
+        $userId = (int) User::id();
+
+        $event = DB::$events->get($eventId, $userId);
+        if ($event === null) {
+            return Response::apiError('events.not_found', HttpStatus::NOT_FOUND);
+        }
+        if ($event->isLocked) {
+            return Response::apiError('events.locked_message', HttpStatus::CONFLICT);
+        }
+        if ($this->myRegistration($eventId, $userId) === null) {
+            return Response::apiError('auth.not_registered', HttpStatus::NOT_FOUND);
+        }
+        if ($event->birdiePar === null) {
+            return Response::apiError('events.no_birdie_pool', HttpStatus::CONFLICT);
+        }
+        DB::$events->setBirdiePool($eventId, $userId, $request->getBool('birdiePool'));
+
+        return Response::json($this->detail($eventId, $userId));
+    }
+
+    /** The request's `birdiePool` – always false in flavours without the birdie pool. */
+    public static function birdiePool(Request $request): bool
+    {
+        return Flavor::enabled('birdiePool') && $request->getBool('birdiePool');
     }
 
     /** Take or give back a cart while the tournament is not locked. */
@@ -263,6 +299,7 @@ final class EventsController
             $request->getString('email') ?: null,
             $handicap !== '' ? (float) $handicap : null,
             $request->getString('comment') ?: null,
+            self::birdiePool($request) && DB::$events->get($eventId, 0)?->birdiePar !== null,
         );
 
         return Response::noContent();

@@ -17,6 +17,7 @@ final readonly class AdminGuestDto
         public ?float $handicap,
         public ?string $comment,
         public string $registeredAt,
+        public bool $birdiePool = false,
     ) {
     }
 
@@ -31,6 +32,7 @@ final readonly class AdminGuestDto
             $g->handicap,
             $g->comment,
             (string) ApiDate::dateTime($g->timestamp),
+            $g->birdiePool,
         );
     }
 }

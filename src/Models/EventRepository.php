@@ -26,6 +26,7 @@ final class EventRepository extends BaseRepository
                 e.start_time,
                 e.location,
                 e.handicap_relevant,
+                e.birdie_par,
                 (SELECT COUNT(*)
                     FROM event_users
                     WHERE cart = 1 AND eventId = e.id) AS cartsTaken,
@@ -68,6 +69,7 @@ final class EventRepository extends BaseRepository
             $row['start_time'] ?? null,
             $row['location'] ?? null,
             (bool) ($row['handicap_relevant'] ?? true),
+            isset($row['birdie_par']) ? (int) $row['birdie_par'] : null,
         );
     }
 
@@ -167,6 +169,7 @@ final class EventRepository extends BaseRepository
                 r.timestamp,
                 r.state,
                 r.cart,
+                r.birdie_pool,
                 u.id AS user_id,
                 u.username,
                 u.first_name,
@@ -201,6 +204,7 @@ final class EventRepository extends BaseRepository
                     $row['member_number'] ?? null,
                     $row['handicap'] === null ? null : (float) $row['handicap'],
                     (bool) $row['cart'],
+                    (bool) $row['birdie_pool'],
                 );
             }
         );
@@ -267,7 +271,7 @@ final class EventRepository extends BaseRepository
      * Registers (or re-registers) a member. With `$cart` they also take a cart if one is left;
      * otherwise they are registered without one (check the registration afterwards).
      */
-    public function register(int $eventId, int $userId, string $comment, bool $cart = false): void
+    public function register(int $eventId, int $userId, string $comment, bool $cart = false, bool $birdiePool = false): void
     {
         $state = $this->fetchSingleValue(
             "SELECT IF(capacity > (SELECT count(*) FROM event_users WHERE state = 1 AND eventId = ?), 1, 2) as state FROM events WHERE id = ?",
@@ -283,6 +287,37 @@ final class EventRepository extends BaseRepository
 
         $this->fix($eventId);
         $this->setCart($eventId, $userId, $cart);
+        $this->setBirdiePool($eventId, $userId, $birdiePool);
+    }
+
+    /** Joins (true) or leaves the birdie pool; only tournaments with a pool keep a true. */
+    public function setBirdiePool(int $eventId, int $userId, bool $birdiePool): void
+    {
+        $this->executeUpdateQuery(
+            "UPDATE event_users SET birdie_pool = (? AND (SELECT birdie_par IS NOT NULL FROM events WHERE id = ?)) WHERE eventId = ? AND userId = ?",
+            "iiii",
+            [$birdiePool ? 1 : 0, $eventId, $eventId, $userId]
+        );
+    }
+
+    /** Birdie pool holes (3, 4, 5) or null = no pool (kept apart from add()/update(), like the facts). */
+    public function setBirdiePar(int $eventId, ?int $par): void
+    {
+        $this->executeUpdateQuery("UPDATE events SET birdie_par = ? WHERE id = ?", "ii", [$par, $eventId]);
+    }
+
+    /**
+     * The par of the last tournament with a birdie pool before the date – the rhythm of new ones continues from there
+     * (3 → 4 → 5 → 3). Null when there was none.
+     */
+    public function lastBirdieParBefore(string $date): ?int
+    {
+        $par = $this->fetchSingleValue(
+            "SELECT birdie_par FROM events WHERE birdie_par IS NOT NULL AND date < ? ORDER BY date DESC, id DESC LIMIT 1",
+            "s",
+            [$date]
+        );
+        return $par === null || $par === false ? null : (int) $par;
     }
 
     /**

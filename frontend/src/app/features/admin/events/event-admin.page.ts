@@ -123,6 +123,12 @@ interface GuestGroup {
                   {{ 'events.cart' | t }}
                 </label>
               }
+              @if (d.event.birdiePar !== null) {
+                <label [class]="checkboxLabelClasses + ' shrink-0'">
+                  <input type="checkbox" data-add-birdie [class]="checkboxClasses" [checked]="addBirdie()" (change)="addBirdie.set($any($event.target).checked)" />
+                  {{ 'events.birdie_pool' | t }}
+                </label>
+              }
               <button hlmBtn type="button" [disabled]="busy()" (click)="registerUser(d, selected()!.id, selected()!.displayName)">
                 {{ (d.event.available > 0 ? 'events.register' : 'events.waitlist') | t }}
               </button>
@@ -136,6 +142,12 @@ interface GuestGroup {
             @if (d.event.carts !== null) {
               <p data-carts class="text-sm text-muted-foreground">
                 {{ 'events.carts' | t }}: {{ 'events.carts_available' | t: { available: d.event.cartsAvailable ?? 0, total: d.event.carts } }}
+              </p>
+            }
+            @if (d.event.birdiePar; as par) {
+              <!-- Who pays into the pool: members and guests -->
+              <p data-birdie-count class="text-sm text-muted-foreground">
+                {{ 'events.birdie_pool' | t }} ({{ 'events.birdie_holes' | t: { par } }}): {{ 'events.birdie_count' | t: { count: birdieCount(d) } }}
               </p>
             }
           </div>
@@ -160,6 +172,9 @@ interface GuestGroup {
                               <span data-name class="font-medium">{{ r.name }}</span>
                               @if (r.cart) {
                                 <span appBadge variant="outline" data-cart-badge>{{ 'events.cart' | t }}</span>
+                              }
+                              @if (r.birdiePool && d.event.birdiePar !== null) {
+                                <span appBadge variant="outline" data-birdie-badge>{{ 'events.birdie_short' | t }}</span>
                               }
                             </div>
                             @if (r.comment && editing() !== r.userId) {
@@ -199,6 +214,14 @@ interface GuestGroup {
                                   (click)="toggleCart(r)"
                                 >
                                   {{ (r.cart ? 'events.return_cart' : 'events.take_cart') | t }}
+                                </button>
+                              </div>
+                            }
+                            @if (d.event.birdiePar !== null) {
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="flex-1">{{ (r.birdiePool ? 'events.birdie_joined_admin' : 'events.birdie_not_joined_admin') | t }}</span>
+                                <button hlmBtn variant="outline" size="sm" type="button" data-birdie-toggle [disabled]="busy()" (click)="toggleBirdie(r)">
+                                  {{ (r.birdiePool ? 'events.birdie_remove' : 'events.birdie_add') | t }}
                                 </button>
                               </div>
                             }
@@ -247,6 +270,20 @@ interface GuestGroup {
                               <span class="font-medium">{{ guest.firstName }} {{ guest.lastName }}</span>
                               <span class="text-xs text-muted-foreground">{{ formatDateTime(guest.registeredAt) }}</span>
                             </div>
+                            @if (d.event.birdiePar !== null) {
+                              <!-- Saved at once (like the cart toggle) -->
+                              <label class="flex items-center gap-2 py-1 text-sm">
+                                <input
+                                  type="checkbox"
+                                  data-guest-birdie
+                                  [class]="checkboxClasses"
+                                  [checked]="guest.birdiePool"
+                                  [disabled]="busy()"
+                                  (change)="toggleGuestBirdie(guest, $any($event.target).checked)"
+                                />
+                                {{ 'events.birdie_pool' | t }}
+                              </label>
+                            }
                             <span class="text-sm break-words text-muted-foreground">
                               {{ guestDetails(guest) }}
                             </span>
@@ -348,6 +385,7 @@ export class EventAdminPage {
   protected readonly selected = signal<UserOptionDto | null>(null);
   protected readonly addComment = signal('');
   protected readonly addCart = signal(false);
+  protected readonly addBirdie = signal(false);
 
   /** Bumped after the form's own save so the form is re-seeded only then (and on load), never by other actions. */
   private readonly seedVersion = signal(0);
@@ -366,6 +404,7 @@ export class EventAdminPage {
       priceGuests: d.priceGuests,
       registrationClose: d.registrationClose,
       carts: d.event.carts,
+      birdiePar: d.event.birdiePar,
       startTime: d.startTime,
       location: d.location,
       handicapRelevant: d.handicapRelevant,
@@ -483,10 +522,12 @@ export class EventAdminPage {
     }
     await this.run(async () => {
       const cart = this.addCart() && d.event.carts !== null;
-      const fresh = await eventAdminApi(this.api).register(this.id(), userId, { comment: this.addComment(), cart });
+      const birdiePool = this.addBirdie() && d.event.birdiePar !== null;
+      const fresh = await eventAdminApi(this.api).register(this.id(), userId, { comment: this.addComment(), cart, birdiePool });
       this.selected.set(null);
       this.addComment.set('');
       this.addCart.set(false);
+      this.addBirdie.set(false);
       this.notify.success('events.registration_success');
       return fresh;
     });
@@ -495,6 +536,20 @@ export class EventAdminPage {
   /** Admins give or take back a cart, also when locked (the server keeps the limit). */
   protected async toggleCart(r: AdminRegistrationDto): Promise<void> {
     await this.run(() => eventAdminApi(this.api).setCart(this.id(), r.userId, { cart: !r.cart }));
+  }
+
+  /** Admins put a member into the birdie pool or take them out, also when locked. */
+  protected async toggleBirdie(r: AdminRegistrationDto): Promise<void> {
+    await this.run(() => eventAdminApi(this.api).setBirdiePool(this.id(), r.userId, { birdiePool: !r.birdiePool }));
+  }
+
+  protected async toggleGuestBirdie(guest: AdminGuestDto, birdiePool: boolean): Promise<void> {
+    await this.run(() => eventAdminApi(this.api).setGuestBirdiePool(this.id(), guest.id, { birdiePool }));
+  }
+
+  /** Members and guests in the birdie pool (waitlist included – the admin decides who really plays). */
+  protected birdieCount(d: EventAdminDto): number {
+    return d.registrations.filter((r) => r.birdiePool).length + d.guests.filter((g) => g.birdiePool).length;
   }
 
   protected cancelEdit(r: AdminRegistrationDto): void {

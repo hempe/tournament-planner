@@ -18,6 +18,7 @@ final readonly class BulkEventDto
         public ?string $startTime = null,
         public ?string $location = null,
         public bool $handicapRelevant = true,
+        public ?int $birdiePar = null,
     ) {
     }
 }

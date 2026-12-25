@@ -47,6 +47,7 @@ class MemberDtoTest extends TestCase
             'startTime' => null,
             'location' => null,
             'handicapRelevant' => true,
+            'birdiePar' => null,
             ],
             get_object_vars($dto)
         );

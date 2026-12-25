@@ -35,6 +35,8 @@ final class Event
         public readonly ?string $location = null,
         /** Counts for the handicap ("Vorgabewirksam"); false = fun tournament. */
         public readonly bool $handicapRelevant = true,
+        /** Birdie pool: the holes that count (3, 4 or 5 = par 3 / 4 / 5 holes); null = no pool. */
+        public readonly ?int $birdiePar = null,
     ) {
         $this->available = $capacity - $joined;
         $this->cartsAvailable = $carts === null ? null : max(0, $carts - $cartsTaken);

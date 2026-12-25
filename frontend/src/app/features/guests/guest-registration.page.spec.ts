@@ -11,7 +11,7 @@ import { GuestRegistrationPage } from './guest-registration.page';
 function info(over: Partial<PublicEventDto> = {}): PublicEventDto {
   return {
     id: 3, name: 'Frühlingscup', date: '2099-06-01', description: 'Beschreibung X', priceMembers: 'CHF 50',
-    priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00:00', isLocked: false, startTime: null, location: null, handicapRelevant: true, ...over,
+    priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00:00', isLocked: false, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...over,
   };
 }
 
@@ -129,7 +129,7 @@ describe('GuestRegistrationPage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/events/3/guests',
-      { male: true, firstName: 'Gus', lastName: 'Guest', email: 'gus@example.com', handicap: '12.4', comment: 'Hallo', website: '' },
+      { male: true, firstName: 'Gus', lastName: 'Guest', email: 'gus@example.com', handicap: '12.4', comment: 'Hallo', website: '', birdiePool: false },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('guests.register_success');
@@ -145,6 +145,24 @@ describe('GuestRegistrationPage', () => {
 
     expect(el.querySelector('#email-error')?.textContent).toContain('Ungültige eMail');
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('birdie pool: the row in the facts and an optional checkbox, sent with the registration', async () => {
+    api.get.mockImplementation((path: string) => Promise.resolve(path.endsWith('/club-files') ? { startlist: false, results: false } : info({ birdiePar: 5 })));
+    const { el, fill, submit } = await render();
+
+    expect(el.querySelector('[data-birdie]')).not.toBeNull();
+    fill();
+    el.querySelector<HTMLInputElement>('#birdie')!.click();
+    await submit();
+
+    expect(api.post).toHaveBeenCalledWith('/events/3/guests', expect.objectContaining({ birdiePool: true }), undefined);
+  });
+
+  it('no pool: no checkbox', async () => {
+    const { el } = await render();
+
+    expect(el.querySelector('#birdie')).toBeNull();
   });
 
   it('locked event: anonymous sees the message and no form', async () => {
@@ -206,7 +224,7 @@ describe('GuestRegistrationPage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/events/3/guests',
-      { male: false, firstName: 'Gus', lastName: 'Guest', email: null, handicap: null, comment: null, website: '' },
+      { male: false, firstName: 'Gus', lastName: 'Guest', email: null, handicap: null, comment: null, website: '', birdiePool: false },
       undefined,
     );
     expect(navigate).toHaveBeenCalledWith('/events/3/admin');

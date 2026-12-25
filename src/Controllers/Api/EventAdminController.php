@@ -9,6 +9,7 @@ use Exception;
 use TP\Api\Dto\AdminGuestDto;
 use TP\Api\Dto\AdminRegistrationDto;
 use TP\Api\Dto\ApiDate;
+use TP\Api\Dto\BirdiePoolRequest;
 use TP\Api\Dto\CartRequest;
 use TP\Api\Dto\BulkCreateRequest;
 use TP\Api\Dto\BulkDescriptionRequest;
@@ -105,6 +106,7 @@ final class EventAdminController
         );
         DB::$events->setCarts($eventId, $carts);
         $this->saveFacts($eventId, $request);
+        $this->saveBirdiePar($eventId, $request);
 
         return Response::json($this->detail($eventId));
     }
@@ -243,6 +245,7 @@ final class EventAdminController
             );
             DB::$events->setCarts($id, $carts);
             $this->saveFacts($id, $request);
+            $this->saveBirdiePar($id, $request);
 
             return Response::json($this->detail($id));
         });
@@ -303,7 +306,39 @@ final class EventAdminController
                 return Response::apiError('users.not_found', HttpStatus::NOT_FOUND);
             }
 
-            DB::$events->register($id, $userId, $request->getString('comment'), $request->getBool('cart'));
+            DB::$events->register($id, $userId, $request->getString('comment'), $request->getBool('cart'), EventsController::birdiePool($request));
+
+            return Response::json($this->detail($id));
+        });
+    }
+
+    /** Admins put a member into the birdie pool or take them out, also when locked. */
+    #[Feature('birdiePool')]
+    #[Put('/{id}/registrations/{userId}/birdie-pool')]
+    #[Body(BirdiePoolRequest::class)]
+    #[Returns(EventAdminDto::class)]
+    public function setBirdiePool(Request $request, array $params): Response
+    {
+        return $this->withEvent($params, function (int $id) use ($request, $params) {
+            $userId = (int) $params['userId'];
+            if (!$this->isRegistered($id, $userId)) {
+                return Response::apiError('auth.not_registered', HttpStatus::NOT_FOUND);
+            }
+            DB::$events->setBirdiePool($id, $userId, $request->getBool('birdiePool'));
+
+            return Response::json($this->detail($id));
+        });
+    }
+
+    /** Admins put a guest into the birdie pool or take them out. */
+    #[Feature('birdiePool')]
+    #[Put('/{id}/guests/{guestId}/birdie-pool')]
+    #[Body(BirdiePoolRequest::class)]
+    #[Returns(EventAdminDto::class)]
+    public function setGuestBirdiePool(Request $request, array $params): Response
+    {
+        return $this->withGuest($params, function (int $id, int $guestId) use ($request) {
+            DB::$guests->setBirdiePool($guestId, $request->getBool('birdiePool'));
 
             return Response::json($this->detail($id));
         });
@@ -462,8 +497,17 @@ final class EventAdminController
             $request->getBool('handicapRelevant', true),
         );
 
+        // Birdie pool: the holes continue the rhythm from the last pool tournament before the first date
+        $withBirdie = Flavor::enabled('birdiePool') && $request->getBool('birdiePool');
+        $par = $withBirdie && $events !== [] ? DB::$events->lastBirdieParBefore($events[0]->date) : null;
+        $pars = [];
+        foreach ($events as $i => $e) {
+            $par = $withBirdie ? self::nextBirdiePar($par) : null;
+            $pars[$i] = $par;
+        }
+
         return Response::json(new BulkPreviewDto(array_map(
-            fn(BulkEventDto $e) => new BulkEventDto(
+            fn(BulkEventDto $e, int $i) => new BulkEventDto(
                 $e->name,
                 $e->date,
                 $e->capacity,
@@ -475,8 +519,10 @@ final class EventAdminController
                 $e->startTime,
                 $e->location,
                 $e->handicapRelevant,
+                $pars[$i],
             ),
-            $events
+            $events,
+            array_keys($events),
         )));
     }
 
@@ -531,6 +577,9 @@ final class EventAdminController
                     self::text($item['location'] ?? null, 255),
                     !array_key_exists('handicapRelevant', $item) || filter_var($item['handicapRelevant'], FILTER_VALIDATE_BOOLEAN),
                 );
+                if (Flavor::enabled('birdiePool')) {
+                    DB::$events->setBirdiePar($eventId, self::birdiePar($item['birdiePar'] ?? null));
+                }
                 $created++;
             } catch (Exception $e) {
                 logger()->error('Bulk event creation failed: ' . $e->getMessage());
@@ -588,6 +637,9 @@ final class EventAdminController
         if (self::dateTime($request->getString('registrationClose')) === false) {
             $errors['registrationClose'] = ['key' => 'validation.date'];
         }
+        if (!in_array($request->getString('birdiePar'), ['', '3', '4', '5'], true)) {
+            $errors['birdiePar'] = ['key' => 'validation.in'];
+        }
         foreach (['startTime' => 100, 'location' => 255] as $field => $max) {
             if (mb_strlen(trim($request->getString($field))) > $max) {
                 $errors[$field] = ['key' => 'validation.max', 'params' => ['max' => $max]];
@@ -605,6 +657,26 @@ final class EventAdminController
             $this->nullable($request, 'location'),
             $request->getBool('handicapRelevant', true),
         );
+    }
+
+    /** Birdie pool holes from the form (3, 4, 5; empty = none) – only in flavours with the birdie pool. */
+    private function saveBirdiePar(int $eventId, Request $request): void
+    {
+        if (Flavor::enabled('birdiePool')) {
+            DB::$events->setBirdiePar($eventId, self::birdiePar($request->getString('birdiePar')));
+        }
+    }
+
+    private static function birdiePar(mixed $value): ?int
+    {
+        $par = is_scalar($value) ? (string) $value : '';
+        return in_array($par, ['3', '4', '5'], true) ? (int) $par : null;
+    }
+
+    /** The next holes of the birdie rhythm: par 3 → 4 → 5 → 3 (3 when there was none). */
+    public static function nextBirdiePar(?int $last): int
+    {
+        return $last === null || $last >= 5 ? 3 : $last + 1;
     }
 
     /** Trimmed text cut to the column size; empty = null (bulk items are not validated field by field). */

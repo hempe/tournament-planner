@@ -18,6 +18,7 @@ final readonly class AdminRegistrationDto
         public ?string $rfeg,
         public ?string $memberNumber,
         public bool $cart,
+        public bool $birdiePool = false,
     ) {
     }
 
@@ -33,6 +34,7 @@ final readonly class AdminRegistrationDto
             $r->rfeg,
             $r->memberNumber,
             $r->cart,
+            $r->birdiePool,
         );
     }
 }

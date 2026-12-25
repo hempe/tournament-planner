@@ -12,6 +12,7 @@ export interface AdminGuestDto {
   handicap: number | null;
   comment: string | null;
   registeredAt: string;
+  birdiePool: boolean;
 }
 
 export interface AdminRegistrationDto {
@@ -24,6 +25,7 @@ export interface AdminRegistrationDto {
   rfeg: string | null;
   memberNumber: string | null;
   cart: boolean;
+  birdiePool: boolean;
 }
 
 export interface AdminSocialRegistrationDto {
@@ -57,6 +59,10 @@ export interface AdminUserDto {
   nameConflict: boolean;
 }
 
+export interface BirdiePoolRequest {
+  birdiePool: boolean;
+}
+
 export interface BulkCreateRequest {
   events: BulkEventDto[];
 }
@@ -85,6 +91,7 @@ export interface BulkEventDto {
   startTime: string | null;
   location: string | null;
   handicapRelevant: boolean;
+  birdiePar: number | null;
 }
 
 export interface BulkPreviewDto {
@@ -106,6 +113,7 @@ export interface BulkRequest {
   startTime: string | null;
   location: string | null;
   handicapRelevant: boolean | null;
+  birdiePool: boolean | null;
 }
 
 export interface BulkResultDto {
@@ -183,6 +191,7 @@ export interface EventRequest {
   startTime: string | null;
   location: string | null;
   handicapRelevant: boolean | null;
+  birdiePar: number | null;
 }
 
 export interface EventSummaryDto {
@@ -203,6 +212,7 @@ export interface EventSummaryDto {
   startTime: string | null;
   location: string | null;
   handicapRelevant: boolean;
+  birdiePar: number | null;
 }
 
 export interface EventUpdateRequest {
@@ -217,6 +227,7 @@ export interface EventUpdateRequest {
   startTime: string | null;
   location: string | null;
   handicapRelevant: boolean | null;
+  birdiePar: number | null;
 }
 
 export interface GuestNameDto {
@@ -233,6 +244,7 @@ export interface GuestRegistrationRequest {
   handicap: string | null;
   comment: string | null;
   website: string | null;
+  birdiePool: boolean | null;
 }
 
 export interface LoginRequest {
@@ -251,6 +263,7 @@ export interface MyRegistrationDto {
   comment: string;
   cart: boolean;
   waitlistPosition: number | null;
+  birdiePool: boolean;
 }
 
 export interface ParticipantDto {
@@ -272,11 +285,13 @@ export interface PublicEventDto {
   startTime: string | null;
   location: string | null;
   handicapRelevant: boolean;
+  birdiePar: number | null;
 }
 
 export interface RegisterRequest {
   comment: string;
   cart: boolean | null;
+  birdiePool: boolean | null;
 }
 
 export type RegistrationState = 'none' | 'registered' | 'waitlist';
@@ -485,6 +500,10 @@ export function eventAdminApi(api: ApiClient) {
       api.delete<EventAdminDto>(`/events/${encodeURIComponent(id)}/lock`, options),
     register: (id: number | string, userId: number | string, body: RegisterRequest, options?: RequestOptions): Promise<EventAdminDto> =>
       api.post<EventAdminDto>(`/events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(userId)}`, body, options),
+    setBirdiePool: (id: number | string, userId: number | string, body: BirdiePoolRequest, options?: RequestOptions): Promise<EventAdminDto> =>
+      api.put<EventAdminDto>(`/events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(userId)}/birdie-pool`, body, options),
+    setGuestBirdiePool: (id: number | string, guestId: number | string, body: BirdiePoolRequest, options?: RequestOptions): Promise<EventAdminDto> =>
+      api.put<EventAdminDto>(`/events/${encodeURIComponent(id)}/guests/${encodeURIComponent(guestId)}/birdie-pool`, body, options),
     setCart: (id: number | string, userId: number | string, body: CartRequest, options?: RequestOptions): Promise<EventAdminDto> =>
       api.put<EventAdminDto>(`/events/${encodeURIComponent(id)}/registrations/${encodeURIComponent(userId)}/cart`, body, options),
     updateComment: (id: number | string, userId: number | string, body: CommentRequest, options?: RequestOptions): Promise<EventAdminDto> =>
@@ -514,6 +533,8 @@ export function eventsApi(api: ApiClient) {
       api.get<void>(`/events/${encodeURIComponent(id)}/club-files/${encodeURIComponent(kind)}`, options),
     register: (id: number | string, body: RegisterRequest, options?: RequestOptions): Promise<EventDetailDto> =>
       api.post<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations`, body, options),
+    setBirdiePool: (id: number | string, body: BirdiePoolRequest, options?: RequestOptions): Promise<EventDetailDto> =>
+      api.put<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations/me/birdie-pool`, body, options),
     setCart: (id: number | string, body: CartRequest, options?: RequestOptions): Promise<EventDetailDto> =>
       api.put<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations/me/cart`, body, options),
     updateComment: (id: number | string, body: CommentRequest, options?: RequestOptions): Promise<EventDetailDto> =>

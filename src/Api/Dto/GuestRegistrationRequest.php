@@ -15,6 +15,8 @@ final readonly class GuestRegistrationRequest
         public ?string $comment,
         /** Honeypot: hidden in the UI; anything but empty means a bot. */
         public ?string $website = null,
+        /** Join the birdie pool (ignored when the tournament has none). */
+        public ?bool $birdiePool = null,
     ) {
     }
 }

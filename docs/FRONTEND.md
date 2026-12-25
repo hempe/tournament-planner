@@ -105,6 +105,15 @@ and the "Kommentare lesen" role, in normal text size). Roles are set on the user
 card: admin and "Kommentare lesen" each with the current state spelled out and a labelled button (no comment-role
 button for admins); the user list only shows badges.
 
+Birdie pool (`birdiePool` switch, El Faro): a tournament with `event.birdiePar` shows "Birdie-Pool · Par-4-Löcher" in
+the facts (`[data-birdie]`, after "Vorgabewirksam"), an optional "Beim Birdie-Pool mitmachen" checkbox before
+registering (also on the guest form), and once registered a grey line under the status ("Du machst beim Birdie-Pool
+mit." `[data-my-birdie]`) with "Beim Birdie-Pool mitmachen" / "Aus dem Birdie-Pool austreten" in the action row until the
+lock. The amount lives only in El Faro's text overrides ("(5 €)"). Admins: a "Birdie-Pool" select (kein / Par 3 / 4 / 5)
+in the tournament form, a checkbox in bulk create (the preview shows the holes per date, rhythm 3 → 4 → 5 continued from
+the last pool tournament), the count "n dabei" over the registrations, a "Birdie" badge per member, join/leave in the
+row's edit area, a checkbox per guest and one when adding a member. Amigos: none of it.
+
 Carts: when a tournament has a cart limit (`event.carts`), the tournament page shows "x von y frei", a "Ich brauche
 ein Cart" checkbox before registering (24 px box in a 44 px row, disabled when none are left) and, under "Deine
 Anmeldung", a boxed "Du hast (k)ein Cart reserviert." line with a reserve/return button that saves at once (toast)

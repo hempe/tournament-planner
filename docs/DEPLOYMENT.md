@@ -89,6 +89,9 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    > existing tournament "Vorgabewirksam"). **Required:** without them every tournament page fails.
    > Check: `SHOW COLUMNS FROM events LIKE 'handicap_relevant';` returns one row.
 >
+   > New columns (2026-12-25): `events.birdie_par`, `event_users.birdie_pool`, `event_guests.birdie_pool` (birdie pool;
+   > defaults = no pool, nobody joined). **Required:** without them every tournament page fails.
+   > Check: `SHOW COLUMNS FROM events LIKE 'birdie_par';` returns one row.
    > New columns (2026-12-25): `social_menus.course` ('main' / 'starter', default 'main' = every existing menu stays a main
    > course) and `social_registrations.starterId` (Vorspeise, with a foreign key). **Required:** without them every dinner
    > page fails. Check: `SHOW COLUMNS FROM social_registrations LIKE 'starterId';` returns one row.

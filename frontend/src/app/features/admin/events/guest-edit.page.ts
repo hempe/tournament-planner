@@ -141,6 +141,8 @@ export class GuestEditPage {
           handicap: m.handicap || null,
           comment: m.comment || null,
           website: null,
+          // The birdie pool is toggled in the tournament's guest list; an edit keeps it
+          birdiePool: null,
         });
         this.notify.success('guests.update_success');
         await this.back();

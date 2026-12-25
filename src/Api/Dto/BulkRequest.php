@@ -25,6 +25,8 @@ final readonly class BulkRequest
         public ?string $location = null,
         /** "Vorgabewirksam"; null = true (the default for new tournaments). */
         public ?bool $handicapRelevant = null,
+        /** With a birdie pool: the holes follow the rhythm par 3 → 4 → 5 → 3, continuing from the last pool tournament. */
+        public ?bool $birdiePool = null,
     ) {
     }
 }

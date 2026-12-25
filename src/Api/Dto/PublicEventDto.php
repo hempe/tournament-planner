@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TP\Api\Dto;
 
+use TP\Core\Flavor;
 use TP\Models\Event;
 
 final readonly class PublicEventDto
@@ -23,6 +24,8 @@ final readonly class PublicEventDto
         public ?string $location = null,
         /** "Vorgabewirksam" (El Faro; the Amigos flavour hides it). */
         public bool $handicapRelevant = true,
+        /** Birdie pool holes (3, 4, 5); null = no pool – guests may join it too. */
+        public ?int $birdiePar = null,
     ) {
     }
 
@@ -40,6 +43,7 @@ final readonly class PublicEventDto
             $e->startTime,
             $e->location,
             $e->handicapRelevant,
+            Flavor::enabled('birdiePool') ? $e->birdiePar : null,
         );
     }
 }

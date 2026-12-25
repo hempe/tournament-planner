@@ -67,6 +67,7 @@ Golf tournament events.
 | `timestamp` | DATETIME     | NOT NULL            | Creation timestamp                            |
 | `locked`    | BOOLEAN      | NOT NULL, DEFAULT 0 | Whether registrations are locked              |
 | `mixed`     | BOOLEAN      | NOT NULL, DEFAULT 1 | Whether the event is open to all genders      |
+| `birdie_par` | TINYINT     | NULL                | Birdie pool holes (3 / 4 / 5 = par 3 / 4 / 5); NULL = no pool |
 
 ---
 
@@ -82,6 +83,7 @@ Registrations and waitlist entries linking users to events.
 | `comment`   | VARCHAR(2048) | NULL                               | Optional registration comment            |
 | `state`     | INT           | NOT NULL                           | Registration state (0=unregistered, 1=registered, 2=waitlist) |
 | `timestamp` | DATETIME      | NULL                               | Timestamp of the registration action     |
+| `birdie_pool` | BOOLEAN     | NOT NULL, DEFAULT 0                | Joined the birdie pool                   |
 
 **Constraints:**
 - `UNIQUE KEY unique_user_event (userId, eventId)` — one entry per user per event
@@ -106,6 +108,7 @@ Guest registrations for events (non-member participants).
 | `rfeg`       | VARCHAR(255)   | NULL                       | RFEG federation number             |
 | `comment`    | VARCHAR(2048)  | NULL                       | Optional comment                   |
 | `timestamp`  | DATETIME       | NOT NULL, DEFAULT NOW()    | Registration timestamp             |
+| `birdie_pool` | BOOLEAN       | NOT NULL, DEFAULT 0        | Joined the birdie pool             |
 
 **Constraints:**
 - `FK_GUEST_EVENT`: `event_id` → `events(id)` ON DELETE CASCADE

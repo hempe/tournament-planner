@@ -18,10 +18,10 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
   return {
     event: {
       id: 3, name: 'Cup', date: '2099-06-01', capacity: 10, joined: 1, waitlist: 0,
-      available: 5, isLocked: false, manuallyLocked: false, userState: 'registered', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, ...eventOver,
+      available: 5, isLocked: false, manuallyLocked: false, userState: 'registered', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...eventOver,
     },
     description: null, priceMembers: null, priceGuests: null, registrationClose: null, startTime: null, location: null, handicapRelevant: true,
-    myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null }, participants: [], guests: [], socialEvent: null,
+    myRegistration: { state: 'registered', comment: '', cart: false, waitlistPosition: null, birdiePool: false }, participants: [], guests: [], socialEvent: null,
     ...over,
   };
 }
@@ -72,7 +72,7 @@ describe('RegistrationFlow', () => {
   describe('register', () => {
     it('full: its own waitlist dialog (hourglass, amber "Auf die Warteliste"), not the green "Bestätigen"', async () => {
       confirm.choose.mockResolvedValue('join');
-      api.post.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3 } }));
+      api.post.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3, birdiePool: false } }));
 
       await flow.register(3, 'hi', { available: 0, isLocked: false, capacity: 80 });
 
@@ -105,7 +105,7 @@ describe('RegistrationFlow', () => {
     it('on the waitlist: a dialog with the hourglass and the place instead of "Erfolgreich angemeldet", no dinner offer', async () => {
       confirm.choose.mockResolvedValueOnce('join').mockResolvedValueOnce(null);
       api.post.mockResolvedValue(
-        detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3 }, socialEvent: social() }),
+        detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 3, birdiePool: false }, socialEvent: social() }),
       );
 
       await flow.register(3, 'hi', { available: 0, isLocked: false, capacity: 80 });
@@ -119,7 +119,7 @@ describe('RegistrationFlow', () => {
     });
 
     it('a server-side waitlist (place taken meanwhile) also gets the waitlist dialog', async () => {
-      api.post.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 1 } }));
+      api.post.mockResolvedValue(detail({ myRegistration: { state: 'waitlist', comment: '', cart: false, waitlistPosition: 1, birdiePool: false } }));
 
       await flow.register(3, 'hi', { available: 1, isLocked: false, capacity: 80 });
 
@@ -140,12 +140,12 @@ describe('RegistrationFlow', () => {
 
       await flow.register(3, '', undefined, true);
 
-      expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: '', cart: true }, undefined);
+      expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: '', cart: true, birdiePool: false }, undefined);
       expect(notify.warning).toHaveBeenCalledWith('events.registered_without_cart');
       expect(notify.success).not.toHaveBeenCalled();
 
       const withCart = detail();
-      withCart.myRegistration = { state: 'registered', comment: '', cart: true, waitlistPosition: null };
+      withCart.myRegistration = { state: 'registered', comment: '', cart: true, waitlistPosition: null, birdiePool: false };
       api.post.mockResolvedValue(withCart);
       await flow.register(3, '', undefined, true);
       expect(notify.success).toHaveBeenCalledWith('events.registration_success');
@@ -157,7 +157,7 @@ describe('RegistrationFlow', () => {
 
       await expect(flow.register(3, 'hi')).resolves.toBe(fresh);
 
-      expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: 'hi', cart: false }, undefined);
+      expect(api.post).toHaveBeenCalledWith('/events/3/registrations', { comment: 'hi', cart: false, birdiePool: false }, undefined);
       expect(notify.success).toHaveBeenCalledWith('events.registration_success');
       expect(confirm.choose).not.toHaveBeenCalled();
     });

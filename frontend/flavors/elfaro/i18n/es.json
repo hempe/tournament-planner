@@ -8,5 +8,10 @@
     "auth": {
         "welcome": "Bienvenido a GOLF EL FARO",
         "credentials_hint": "Tu usuario y tu contraseña están impresos en tu tarjeta de socio."
+    },
+    "events": {
+        "birdie_join": "Participar en el bote de birdies (5 €)",
+        "birdie_join_button": "Participar en el bote de birdies (5 €)",
+        "birdie_joined": "Participas en el bote de birdies (5 €)."
     }
 }

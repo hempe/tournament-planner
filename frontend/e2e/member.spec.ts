@@ -289,3 +289,21 @@ test('a dinner with starters: the member picks starter and main course, both sho
     '1 von 6 Plätzen',
   );
 });
+
+test('birdie pool: the holes in the facts, joining when registering (El Faro: 5 €), leaving again', async ({
+  page,
+}) => {
+  await page.goto('/events/8');
+  await expect(page.locator('[data-birdie]')).toContainText('Par-4-Löcher');
+  await page.getByLabel('Beim Birdie-Pool mitmachen (5 €)').check();
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await confirmDialog(page);
+  await expect(page.locator('[data-my-birdie]')).toHaveText(
+    'Du machst beim Birdie-Pool mit (5 €).',
+  );
+
+  await page.getByRole('button', { name: 'Aus dem Birdie-Pool austreten' }).click();
+  await expect(page.locator('[data-my-birdie]')).toHaveText(
+    'Du machst beim Birdie-Pool nicht mit.',
+  );
+});

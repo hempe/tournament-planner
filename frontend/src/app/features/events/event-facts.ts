@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  phosphorBirdFill,
   phosphorCalendarFill,
   phosphorCarProfileFill,
   phosphorChartLineUpFill,
@@ -28,12 +29,14 @@ export interface EventFactsValue {
   handicapRelevant: boolean;
   /** Member page only; null = no carts. */
   carts?: { available: number; total: number } | null;
+  /** Birdie pool holes (3, 4, 5); null / missing = no pool. */
+  birdiePar?: number | null;
 }
 
 /** Whether the card has anything to show (the pages leave it out otherwise). With `eventFacts` the "Vorgabewirksam"
  *  row is always there. */
 export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
-  return features.has('eventFacts') || !!(f.description || f.priceMembers || f.priceGuests || f.registrationClose || f.carts);
+  return features.has('eventFacts') || !!(f.description || f.priceMembers || f.priceGuests || f.registrationClose || f.carts || f.birdiePar);
 }
 
 /**
@@ -47,6 +50,7 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
   imports: [NgIcon, HlmCardImports, TranslatePipe, Description, InfoList],
   providers: [
     provideIcons({
+      phosphorBirdFill,
       phosphorCalendarFill,
       phosphorCarProfileFill,
       phosphorChartLineUpFill,
@@ -108,12 +112,19 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
             <p data-guest-priority [class]="ruleClasses">{{ 'events.guest_priority' | t }}</p>
           }
         }
-        @if (showFacts() || f.carts) {
+        @if (showFacts() || f.carts || f.birdiePar) {
           <dl appInfoList>
             @if (showFacts()) {
               <div data-handicap>
                 <dt><ng-icon name="phosphorChartLineUpFill" size="22" aria-hidden="true" /><span>{{ 'events.handicap' | t }}</span></dt>
                 <dd>{{ (f.handicapRelevant ? 'events.handicap_relevant' : 'events.handicap_not_relevant') | t }}</dd>
+              </div>
+            }
+            @if (f.birdiePar; as par) {
+              <!-- Which holes count for the birdie pool this time (rhythm par 3 → 4 → 5) -->
+              <div data-birdie>
+                <dt><ng-icon name="phosphorBirdFill" size="22" aria-hidden="true" /><span>{{ 'events.birdie_pool' | t }}</span></dt>
+                <dd>{{ 'events.birdie_holes' | t: { par } }}</dd>
               </div>
             }
             @if (f.carts; as carts) {
@@ -146,7 +157,7 @@ export class EventFacts {
   protected readonly showRule = computed(() => !!this.facts().priceGuests && this.features.has('guests'));
   protected readonly hasRows = computed(() => {
     const f = this.facts();
-    return this.showFacts() || !!(f.priceMembers || f.priceGuests || f.registrationClose || f.carts);
+    return this.showFacts() || !!(f.priceMembers || f.priceGuests || f.registrationClose || f.carts || f.birdiePar);
   });
 
   /** Short prices ("10 € + Greenfee") share a line; long ones ("… inkl. 3-Gänge-Menü und Getränke") take the full width

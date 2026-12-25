@@ -8,5 +8,10 @@
     "auth": {
         "welcome": "Welcome to GOLF EL FARO",
         "credentials_hint": "Your username and password are printed on your membership card."
+    },
+    "events": {
+        "birdie_join": "Join the birdie pool (€5)",
+        "birdie_join_button": "Join the birdie pool (€5)",
+        "birdie_joined": "You are in the birdie pool (€5)."
     }
 }

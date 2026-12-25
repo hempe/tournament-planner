@@ -107,6 +107,7 @@ Members act only on their own registration (`/registrations/me`).
 | GET | `/{id}` | user | – | `EventDetailDto` | 404 `events.not_found`; the waitlist comes in promotion order (who moves up next), registered members alphabetically; `comment` on participants and guests only for admins and the "Kommentare lesen" role (`users.comment_reader`), else null; `event.carts` / `event.cartsAvailable` (null when the tournament offers no carts), `myRegistration.cart`, `myRegistration.waitlistPosition` (own place on the waitlist, 1 = moves up next; null when registered) |
 | POST | `/{id}/registrations` | user | `RegisterRequest` | `EventDetailDto` | 404, 409 `events.locked_message`; `cart: true` takes a cart if one is left (waitlist too), else the member is registered without one (`myRegistration.cart` false) |
 | PATCH | `/{id}/registrations/me` | user | `CommentRequest` | `EventDetailDto` | 404, 404 `auth.not_registered`, 409 `events.locked_message` |
+| PUT | `/{id}/registrations/me/birdie-pool` | user | `BirdiePoolRequest` | `EventDetailDto` | `birdiePool` feature (El Faro): join (`true`) or leave the birdie pool while open; 404, 404 `auth.not_registered`; 409 `events.locked_message`, `events.no_birdie_pool` (the tournament has none) |
 | PUT | `/{id}/registrations/me/cart` | user | `CartRequest` | `EventDetailDto` | take (`cart: true`) or give back a cart while open; 404, 404 `auth.not_registered`; 409 `events.locked_message`, `events.no_carts` (none offered), `events.no_cart_left` |
 | DELETE | `/{id}/registrations/me` | user | – | `EventDetailDto` | 404, 409 `events.locked_message` |
 | GET | `/{id}/club-files` | public (guests see them on the guest page) | – | `ClubFilesDto` | El Faro (flavor.json `resultsTable`): which PDFs the club has published for the tournament's day (`startlist`, `results`), read from the club's month table and matched by date; 404 `events.not_found` (also for flavours without `resultsTable`) |
@@ -171,6 +172,8 @@ generator skips it; the UI links to the URL directly.
 | `PUT /{id}` | `EventUpdateRequest` | `EventAdminDto` | 404; 422; the date is not editable |
 | `DELETE /{id}` | – | 204 | 404 |
 | `PUT /{id}/lock`, `DELETE /{id}/lock` | – | `EventAdminDto` | lock / unlock |
+| `PUT /{id}/registrations/{userId}/birdie-pool` | `BirdiePoolRequest` | `EventAdminDto` | `birdiePool` feature: admin puts a member into the pool or takes them out, also when locked; 404 `auth.not_registered` |
+| `PUT /{id}/guests/{guestId}/birdie-pool` | `BirdiePoolRequest` | `EventAdminDto` | `birdiePool` feature: the same for a guest; 404 `guests.not_found` |
 | `PUT /{id}/registrations/{userId}/cart` | `CartRequest` | `EventAdminDto` | admin gives or takes back a cart, also when locked; the limit still applies (409 `events.no_cart_left`, `events.no_carts`); 404 `auth.not_registered` |
 | `GET /{id}/export` | – | CSV (`#[RawResponse]`) | CSV file download: name, gender, guest, member number, RFEG, timestamp, comment, and "Cart" (Ja/Nein) when the tournament offers carts; cells starting with `=`, `+`, `-`, `@` get a leading `'` so spreadsheets don't run them as formulas |
 | `POST /{id}/registrations/{userId}` | `RegisterRequest` | `EventAdminDto` | 404 event / `users.not_found`; works also when locked or past (admins handle the "bitte anrufen" cases; members stay blocked) |
@@ -222,11 +225,21 @@ they didn't exist. Annotate a controller class or method with `#[Feature('<switc
 | Switch | Routes |
 |---|---|
 | `socialEvents` | all of `/api/social-events/*` |
+| `birdiePool` | `PUT /api/events/{id}/registrations/me/birdie-pool`, the admin's member and guest birdie-pool routes |
 | `guests` | `GET /api/events/{id}/guest-info`, `POST /api/events/{id}/guests`, `GET|PUT|DELETE /api/events/{id}/guests/{guestId}`, the social-event guest routes |
 
 Prices, description, deadline, the men/women split and `eventFacts` (start, course, "Vorgabewirksam") are only hidden in
 the UI (the API accepts and returns them). `EventDetailDto`, `EventAdminDto` and `PublicEventDto` carry `startTime`,
 `location` and `handicapRelevant`.
+
+Birdie pool (`birdiePool`, El Faro): `events.birdie_par` = the holes that count (3 / 4 / 5 = par 3 / 4 / 5 holes, null = no
+pool). `EventSummaryDto.birdiePar` / `PublicEventDto.birdiePar` (null when the flavour has no birdie pool), the admin
+sets `birdiePar` in `EventRequest` / `EventUpdateRequest` (422 `validation.in` for anything but 3, 4, 5, null).
+`RegisterRequest.birdiePool` and `GuestRegistrationRequest.birdiePool` join on registration (ignored without a pool or
+the switch); `MyRegistrationDto` / `AdminRegistrationDto` / `AdminGuestDto` carry `birdiePool`; the CSV export gets a
+"Birdie-Pool" column for pool tournaments. Bulk create: `BulkRequest.birdiePool` – the preview numbers the holes in
+the rhythm 3 → 4 → 5 → 3, continuing from the last pool tournament before the first date (3 when there was none);
+`BulkEventDto.birdiePar` is stored as previewed.
 
 ## Testing
 

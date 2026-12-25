@@ -8,7 +8,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { GuestEditPage } from './guest-edit.page';
 
 const guest: AdminGuestDto = {
-  id: 5, male: false, firstName: 'Gina', lastName: 'Guest', email: 'gina@example.com', handicap: 12.4, comment: 'Notiz', registeredAt: '2099-05-02T08:00:00',
+  id: 5, male: false, firstName: 'Gina', lastName: 'Guest', email: 'gina@example.com', handicap: 12.4, comment: 'Notiz', registeredAt: '2099-05-02T08:00:00', birdiePool: false,
 };
 
 describe('GuestEditPage', () => {
@@ -86,7 +86,7 @@ describe('GuestEditPage', () => {
     await submit();
     expect(api.put).toHaveBeenCalledWith(
       '/events/3/guests/5',
-      { male: false, firstName: 'Gina', lastName: 'Guest', email: null, handicap: null, comment: 'Notiz', website: null },
+      { male: false, firstName: 'Gina', lastName: 'Guest', email: null, handicap: null, comment: 'Notiz', website: null, birdiePool: null },
       undefined,
     );
   });
@@ -99,7 +99,7 @@ describe('GuestEditPage', () => {
 
     expect(api.put).toHaveBeenCalledWith(
       '/events/3/guests/5',
-      { male: false, firstName: 'Gina', lastName: 'Gast', email: 'gina@example.com', handicap: '12.4', comment: 'Notiz', website: null },
+      { male: false, firstName: 'Gina', lastName: 'Gast', email: 'gina@example.com', handicap: '12.4', comment: 'Notiz', website: null, birdiePool: null },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('guests.update_success');

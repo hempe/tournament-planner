@@ -15,6 +15,7 @@
     "deadline": true,
     "genderSplit": true,
     "eventFacts": true,
+    "birdiePool": true,
     "waitlistOrder": "timestamp",
     "userFields": ["rfeg", "memberNumber"]
   }

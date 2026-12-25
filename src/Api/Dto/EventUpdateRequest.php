@@ -23,6 +23,8 @@ final readonly class EventUpdateRequest
         public ?string $location = null,
         /** "Vorgabewirksam"; null = true (the default for new tournaments). */
         public ?bool $handicapRelevant = null,
+        /** Birdie pool holes: 3, 4 or 5; null = no pool (El Faro). */
+        public ?int $birdiePar = null,
     ) {
     }
 }

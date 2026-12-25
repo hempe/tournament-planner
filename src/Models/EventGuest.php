@@ -19,6 +19,7 @@ final class EventGuest
         public readonly ?float $handicap,
         public readonly ?string $comment,
         public readonly string $timestamp,
+        public readonly bool $birdiePool = false,
     ) {
         $this->ago = DateTimeHelper::ago($timestamp);
     }

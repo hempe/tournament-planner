@@ -74,7 +74,7 @@ class EventsApiTest extends IntegrationTestCase
 
         $this->assertSame(200, $response->statusCode);
         $data = $response->json();
-        $this->assertSame(['state' => 'registered', 'comment' => 'Mit Trolley', 'cart' => false, 'waitlistPosition' => null], $data['myRegistration']);
+        $this->assertSame(['state' => 'registered', 'comment' => 'Mit Trolley', 'cart' => false, 'waitlistPosition' => null, 'birdiePool' => false], $data['myRegistration']);
         $this->assertSame(1, $data['event']['joined']);
         $this->assertSame('registered', $data['event']['userState']);
     }

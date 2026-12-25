@@ -22,6 +22,8 @@ final class EventExport
         $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $event->date . '_' . $event->name) . '.csv';
 
         $withCart = $event->carts !== null;
+        $withBirdie = $event->birdiePar !== null && \TP\Core\Flavor::enabled('birdiePool');
+        $yesNo = fn(bool $value): string => $csvField($value ? __('events.export_yes') : __('events.export_no'));
         $rows = [];
         $rows[] = implode(',', [
             $csvField(__('events.export_col_name')),
@@ -32,6 +34,7 @@ final class EventExport
             $csvField(__('events.export_col_timestamp')),
             $csvField(__('events.comment')),
             ...($withCart ? [$csvField(__('events.cart'))] : []),
+            ...($withBirdie ? [$csvField(__('events.birdie_pool'))] : []),
         ]);
 
         foreach ($registrations as $reg) {
@@ -44,6 +47,7 @@ final class EventExport
                 $csvField($isoDate($reg->timestamp)),
                 $csvField($reg->comment),
                 ...($withCart ? [$csvField($reg->cart ? __('events.export_yes') : __('events.export_no'))] : []),
+                ...($withBirdie ? [$yesNo($reg->birdiePool)] : []),
             ]);
         }
 
@@ -57,6 +61,7 @@ final class EventExport
                 $csvField($isoDate($guest->timestamp)),
                 $csvField($guest->comment ?? ''),
                 ...($withCart ? [$csvField(__('events.export_no'))] : []),
+                ...($withBirdie ? [$yesNo($guest->birdiePool)] : []),
             ]);
         }
 

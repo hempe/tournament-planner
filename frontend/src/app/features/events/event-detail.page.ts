@@ -80,6 +80,11 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   <!-- From the tournament day on, no promise of moving up any more: only the place -->
                   <p data-waitlist-position class="text-muted-foreground">{{ (played() ? 'events.waitlist_place' : 'events.waitlist_position') | t: { position } }}</p>
                 }
+                @if (d.event.birdiePar !== null) {
+                  <p data-my-birdie class="text-muted-foreground">
+                    {{ (d.myRegistration?.birdiePool ? 'events.birdie_joined' : 'events.birdie_not_joined') | t }}
+                  </p>
+                }
                 @if (d.event.carts !== null) {
                   <!-- The own cart as a line under the status (like menu · table on the dinner page), no extra box -->
                   <p data-my-cart class="text-muted-foreground">
@@ -129,6 +134,13 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                   }
                 </label>
               }
+            }
+            @if (d.event.birdiePar !== null && !registered() && !d.event.isLocked) {
+              <!-- Birdie pool: optional, ticked by the member (the amount comes from the club's texts) -->
+              <label [class]="checkboxLabelClasses">
+                <input id="birdie" type="checkbox" [class]="checkboxClasses" [disabled]="busy()" [checked]="wantBirdie()" (change)="wantBirdie.set($any($event.target).checked)" />
+                {{ 'events.birdie_join' | t }}
+              </label>
             }
             @if (d.event.isLocked) {
               <!-- Locked: the comment as plain text, no disabled field or buttons -->
@@ -187,6 +199,11 @@ import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/che
                         (click)="noCartLeft(d) ? explainNoCart() : toggleCart(d)"
                       >
                         {{ (d.myRegistration?.cart ? 'events.return_cart' : 'events.take_cart') | t }}
+                      </button>
+                    }
+                    @if (d.event.birdiePar !== null) {
+                      <button hlmBtn variant="outline" type="button" data-birdie-toggle class="grow sm:grow-0" [disabled]="busy()" (click)="toggleBirdie(d)">
+                        {{ (d.myRegistration?.birdiePool ? 'events.birdie_leave' : 'events.birdie_join_button') | t }}
                       </button>
                     }
                     <button hlmBtn variant="outline" type="button" data-edit-comment class="grow sm:grow-0" [disabled]="busy()" (click)="editingComment.set(true)">
@@ -297,6 +314,8 @@ export class EventDetailPage {
   protected readonly busy = signal(false);
   /** "Ich brauche einen Cart" before registering. */
   protected readonly wantCart = signal(false);
+  /** "Beim Birdie-Pool mitmachen" ticked before registering. */
+  protected readonly wantBirdie = signal(false);
   protected readonly registered = computed(() => (this.current()?.event.userState ?? 'none') !== 'none');
   /** The logged-in member's own entry is highlighted in the participant list. */
   protected readonly ownName = computed(() => this.session.user()?.displayName ?? null);
@@ -347,13 +366,23 @@ export class EventDetailPage {
   }
 
   protected facts(d: EventDetailDto): EventFactsValue {
-    return { ...d, carts: d.event.carts === null ? null : { available: d.event.cartsAvailable ?? 0, total: d.event.carts } };
+    return {
+      ...d,
+      carts: d.event.carts === null ? null : { available: d.event.cartsAvailable ?? 0, total: d.event.carts },
+      birdiePar: d.event.birdiePar,
+    };
   }
 
   protected register(d: EventDetailDto): Promise<void> {
     const cart = this.wantCart() && d.event.carts !== null && d.event.cartsAvailable !== 0;
     return this.run(() =>
-      this.flow.register(d.event.id, this.comment(), { available: d.event.available, isLocked: d.event.isLocked, capacity: d.event.capacity }, cart),
+      this.flow.register(
+        d.event.id,
+        this.comment(),
+        { available: d.event.available, isLocked: d.event.isLocked, capacity: d.event.capacity },
+        cart,
+        this.wantBirdie() && d.event.birdiePar !== null,
+      ),
     );
   }
 
@@ -388,6 +417,16 @@ export class EventDetailPage {
     return this.run(async () => {
       const fresh = await eventsApi(this.api).setCart(d.event.id, { cart: take });
       this.notify.success(take ? 'events.cart_taken' : 'events.cart_returned');
+      return fresh;
+    });
+  }
+
+  /** Join or leave the birdie pool while the tournament is open. */
+  protected toggleBirdie(d: EventDetailDto): Promise<void> {
+    const join = !d.myRegistration?.birdiePool;
+    return this.run(async () => {
+      const fresh = await eventsApi(this.api).setBirdiePool(d.event.id, { birdiePool: join });
+      this.notify.success(join ? 'events.birdie_joined_toast' : 'events.birdie_left_toast');
       return fresh;
     });
   }

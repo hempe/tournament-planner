@@ -124,6 +124,10 @@ ALTER TABLE social_registrations MODIFY COLUMN IF EXISTS menuId INT NULL;
 -- Guests a member brought: they go away with the member's registration (and with the user)
 ALTER TABLE social_registrations ADD COLUMN IF NOT EXISTS guestOfUserId INT NULL;
 ALTER TABLE social_registrations ADD CONSTRAINT FK_SREG_GUEST_OF FOREIGN KEY IF NOT EXISTS (guestOfUserId) REFERENCES users(id) ON DELETE CASCADE;
+-- Birdie pool (El Faro, 2026-12): which holes count (3 / 4 / 5 = par 3 / 4 / 5 holes, NULL = no pool) and who joined
+ALTER TABLE events ADD COLUMN IF NOT EXISTS birdie_par TINYINT NULL;
+ALTER TABLE event_users ADD COLUMN IF NOT EXISTS birdie_pool BOOLEAN NOT NULL DEFAULT 0;
+ALTER TABLE event_guests ADD COLUMN IF NOT EXISTS birdie_pool BOOLEAN NOT NULL DEFAULT 0;
 -- Starters (Vorspeisen, 2026-12): social_menus rows with course 'starter' (main dishes keep 'main'), chosen per registration
 ALTER TABLE social_menus ADD COLUMN IF NOT EXISTS course VARCHAR(10) NOT NULL DEFAULT 'main';
 ALTER TABLE social_registrations ADD COLUMN IF NOT EXISTS starterId INT NULL;

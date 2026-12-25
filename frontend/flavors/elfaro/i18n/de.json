@@ -8,5 +8,10 @@
     "auth": {
         "welcome": "Willkomen bei GOLF EL FARO",
         "credentials_hint": "Benutzername und Passwort stehen auf deiner Mitgliedskarte."
+    },
+    "events": {
+        "birdie_join": "Beim Birdie-Pool mitmachen (5 €)",
+        "birdie_join_button": "Beim Birdie-Pool mitmachen (5 €)",
+        "birdie_joined": "Du machst beim Birdie-Pool mit (5 €)."
     }
 }

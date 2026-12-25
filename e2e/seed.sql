@@ -8,7 +8,7 @@ INSERT INTO users (id, username, password, admin, male, first_name, last_name) V
  (3, 'other',  '$argon2id$v=19$m=65536,t=4,p=3$c0dzcGs1VkN1N2VvbXllaw$tcqs++f6VZzz7rS1GfkPiIXAiCAn7MKqDG2vVcOxuH0', 0, 0, 'Olga', 'Other');
 
 -- 1: free for registration tests, 2: capacity 1 and taken by "other" (waitlist),
--- 3: locked, 4: has a linked dinner, 5/6: reserved for the admin and update specs, 7: limited carts
+-- 3: locked, 4: has a linked dinner, 5/6: reserved for the admin and update specs, 7: limited carts, 8: birdie pool
 INSERT INTO events (id, name, date, capacity, timestamp, locked, mixed) VALUES
  (1, 'E2E Turnier',        '2099-06-01', 10, NOW(), 0, 1),
  (2, 'E2E Voll',           '2099-06-08', 1,  NOW(), 0, 1),
@@ -16,9 +16,12 @@ INSERT INTO events (id, name, date, capacity, timestamp, locked, mixed) VALUES
  (4, 'E2E Turnier Dinner', '2099-06-22', 10, NOW(), 0, 1),
  (5, 'E2E Admin',          '2099-06-29', 10, NOW(), 0, 1),
  (6, 'E2E Dinner Abmelden','2099-07-06', 10, NOW(), 0, 1),
- (7, 'E2E Carts',          '2099-07-13', 10, NOW(), 0, 1);
+ (7, 'E2E Carts',          '2099-07-13', 10, NOW(), 0, 1),
+ (8, 'E2E Birdie',         '2099-07-20', 10, NOW(), 0, 1);
 -- 7: one cart (the cart spec reserves and returns it)
 UPDATE events SET carts = 1 WHERE id = 7;
+-- 8: birdie pool, par 4 holes this time
+UPDATE events SET birdie_par = 4 WHERE id = 8;
 
 INSERT INTO event_users (userId, eventId, comment, state, timestamp) VALUES (3, 2, 'Bringe Schläger mit', 1, NOW());
 

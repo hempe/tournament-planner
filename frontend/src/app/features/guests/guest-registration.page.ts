@@ -13,6 +13,7 @@ import { SessionStore } from '../../core/auth/session.store';
 import { Notify } from '../../core/feedback/notify';
 import { formatDate, isoToday } from '../../core/format/dates';
 import { ResultsNotice } from '../../shared/ui/results-notice';
+import { CHECKBOX_CLASSES, CHECKBOX_LABEL_CLASSES } from '../../shared/forms/checkbox';
 import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
@@ -104,6 +105,13 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
                   <p id="comment-error" class="text-sm text-destructive">{{ message }}</p>
                 }
               </div>
+              @if (e.birdiePar !== null) {
+                <!-- Guests may join the birdie pool too (optional) -->
+                <label [class]="checkboxLabelClasses">
+                  <input id="birdie" type="checkbox" [class]="checkboxClasses" [checked]="birdiePool()" (change)="birdiePool.set($any($event.target).checked)" />
+                  {{ 'events.birdie_join' | t }}
+                </label>
+              }
               <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
                 <label hlmLabel for="website">{{ 'guests.website' | t }}</label>
                 <input hlmInput id="website" tabindex="-1" autocomplete="off" [formField]="guestForm.website" />
@@ -144,6 +152,10 @@ export class GuestRegistrationPage {
   protected readonly busy = signal(false);
   protected readonly serverErrors = signal<Record<string, string>>({});
   protected readonly model = signal({ male: '', firstName: '', lastName: '', email: '', handicap: '', comment: '', website: '' });
+  /** "Beim Birdie-Pool mitmachen" (only offered when the tournament has a pool). */
+  protected readonly birdiePool = signal(false);
+  protected readonly checkboxLabelClasses = CHECKBOX_LABEL_CLASSES;
+  protected readonly checkboxClasses = CHECKBOX_CLASSES;
   protected readonly guestForm = form(this.model, (path) => {
     required(path.male);
     required(path.firstName);
@@ -186,6 +198,7 @@ export class GuestRegistrationPage {
           handicap: m.handicap || null,
           comment: m.comment || null,
           website: m.website,
+          birdiePool: this.birdiePool() && this.info.value()?.birdiePar != null,
         });
         this.notify.success('guests.register_success');
         await this.router.navigateByUrl(this.session.isAdmin() ? `/events/${this.id()}/admin` : '/');

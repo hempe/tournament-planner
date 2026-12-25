@@ -21,6 +21,7 @@ final class EventRegistration
         public readonly ?string $memberNumber = null,
         public readonly ?float $handicap = null,
         public readonly bool $cart = false,
+        public readonly bool $birdiePool = false,
     ) {
         $this->ago = DateTimeHelper::ago($timestamp);
     }

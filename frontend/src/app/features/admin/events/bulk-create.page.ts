@@ -36,6 +36,7 @@ interface FormModel {
   startTime: string;
   location: string;
   handicapRelevant: boolean;
+  birdiePool: boolean;
 }
 
 @Component({
@@ -56,6 +57,10 @@ interface FormModel {
                 <span class="text-muted-foreground tabular-nums sm:w-12 sm:text-right sm:text-foreground">{{ e.capacity }}</span>
                 @if (features.has('deadline')) {
                     <span class="text-xs text-muted-foreground sm:w-64 sm:text-sm">{{ e.registrationClose ? formatDateTime(e.registrationClose) : '–' }}</span>
+                }
+                @if (e.birdiePar; as par) {
+                  <!-- The birdie rhythm per date (par 3 → 4 → 5), continued from the last pool tournament -->
+                  <span data-preview-birdie class="text-xs text-muted-foreground sm:w-40 sm:text-sm">{{ 'events.birdie_short' | t }}: {{ 'events.birdie_holes' | t: { par } }}</span>
                 }
               </li>
             }
@@ -132,6 +137,15 @@ interface FormModel {
                 <input id="handicapRelevant" type="checkbox" [class]="checkboxClasses" [formField]="bulkForm.handicapRelevant" />
                 {{ 'events.handicap_relevant_label' | t }}
               </label>
+            }
+            @if (features.has('birdiePool')) {
+              <div class="flex flex-col gap-1">
+                <label [class]="checkboxLabelClasses">
+                  <input id="birdiePool" type="checkbox" [class]="checkboxClasses" aria-describedby="birdiePool-hint" [formField]="bulkForm.birdiePool" />
+                  {{ 'events.birdie_pool' | t }}
+                </label>
+                <p id="birdiePool-hint" class="text-xs text-muted-foreground">{{ 'events.birdie_bulk_hint' | t }}</p>
+              </div>
             }
             @if (features.has('description')) {
               <div class="flex flex-col gap-2">
@@ -213,6 +227,7 @@ export class BulkCreatePage {
     location: '',
     // Every tournament so far counted for the handicap
     handicapRelevant: true,
+    birdiePool: false,
   }));
 
   protected readonly bulkForm = form(this.model, (path) => {
@@ -254,6 +269,7 @@ export class BulkCreatePage {
         startTime: m.startTime.trim() || null,
         location: m.location.trim() || null,
         handicapRelevant: m.handicapRelevant,
+        birdiePool: this.features.has('birdiePool') && m.birdiePool,
       };
       this.error.set(null);
       this.busy.set(true);

@@ -10,16 +10,16 @@ import { EventAdminPage } from './event-admin.page';
 import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../../core/flavor/testing';
 
 function reg(userId: number, name: string, male: boolean, state: 'registered' | 'waitlist', comment = ''): AdminRegistrationDto {
-  return { userId, name, male, state, comment, registeredAt: '2099-05-01T10:30:00', rfeg: null, memberNumber: null, cart: false };
+  return { userId, name, male, state, comment, registeredAt: '2099-05-01T10:30:00', rfeg: null, memberNumber: null, cart: false, birdiePool: false };
 }
 
 function guest(id: number, firstName: string, male: boolean): AdminGuestDto {
-  return { id, firstName, lastName: 'Guest', male, email: `${firstName.toLowerCase()}@example.com`, handicap: 12.4, comment: 'Gast-Notiz', registeredAt: '2099-05-02T08:00:00' };
+  return { id, firstName, lastName: 'Guest', male, email: `${firstName.toLowerCase()}@example.com`, handicap: 12.4, comment: 'Gast-Notiz', registeredAt: '2099-05-02T08:00:00', birdiePool: false };
 }
 
 function dto(over: Partial<EventAdminDto> = {}, eventOver: Partial<EventAdminDto['event']> = {}): EventAdminDto {
   return {
-    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, ...eventOver },
+    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...eventOver },
     mixed: false,
     description: 'Beschreibung X',
     priceMembers: 'CHF 50',
@@ -178,7 +178,7 @@ describe('EventAdminPage', () => {
     await click(buttonIn(addMember(), 'Anmelden'));
 
     expect(confirm.ask).toHaveBeenCalledWith('Egon anmelden?');
-    expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: 'hi', cart: false }, undefined);
+    expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: 'hi', cart: false, birdiePool: false }, undefined);
     expect(notify.success).toHaveBeenCalledWith('events.registration_success');
     expect(addMember().textContent).toContain('Alle Mitglieder sind bereits angemeldet.');
     expect(el.querySelector('[data-row]')?.textContent).toContain('Egon');
@@ -286,7 +286,58 @@ describe('EventAdminPage', () => {
       await fixture.whenStable();
       await click(buttonIn(addMember(), 'Anmelden'));
 
-      expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: '', cart: true }, undefined);
+      expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: '', cart: true, birdiePool: false }, undefined);
+    });
+  });
+
+  describe('birdie pool', () => {
+    const withPool = (regs = dto().registrations, guests = dto().guests) => dto({ registrations: regs, guests }, { birdiePar: 3 });
+
+    it('no pool: no badge, count, toggle or checkbox', async () => {
+      const { el, addMember, pick } = await render();
+      await pick('egon');
+
+      expect(el.querySelector('[data-birdie-count]')).toBeNull();
+      expect(addMember().querySelector('[data-add-birdie]')).toBeNull();
+      expect(el.querySelector('[data-guest-birdie]')).toBeNull();
+    });
+
+    it('counts members and guests in the pool, shows the badge and toggles a member', async () => {
+      const anna = { ...reg(11, 'Anna', true, 'registered', 'c1'), birdiePool: true };
+      const berta = reg(12, 'Berta', false, 'registered');
+      api.get.mockResolvedValue(withPool([anna, berta]));
+      api.put.mockResolvedValue(withPool([anna, { ...berta, birdiePool: true }]));
+      const { el, row, buttonIn, click } = await render();
+
+      expect(el.querySelector('[data-birdie-count]')?.textContent).toContain('events.birdie_count');
+      expect(row('Anna').querySelector('[data-birdie-badge]')).not.toBeNull();
+      expect(row('Berta').querySelector('[data-birdie-badge]')).toBeNull();
+      await click(buttonIn(row('Berta'), 'Ändern'));
+      await click(row('Berta').querySelector<HTMLButtonElement>('[data-birdie-toggle]')!);
+
+      expect(api.put).toHaveBeenCalledWith('/events/3/registrations/12/birdie-pool', { birdiePool: true }, undefined);
+      expect(row('Berta').querySelector('[data-birdie-badge]')).not.toBeNull();
+    });
+
+    it('adds a member with the pool and ticks a guest in', async () => {
+      api.get.mockResolvedValue(withPool());
+      api.post.mockResolvedValue(withPool());
+      api.put.mockResolvedValue(withPool());
+      const { fixture, el, addMember, buttonIn, click, pick } = await render();
+
+      await pick('egon');
+      const box = addMember().querySelector<HTMLInputElement>('[data-add-birdie]')!;
+      box.checked = true;
+      box.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      await click(buttonIn(addMember(), 'Anmelden'));
+      expect(api.post).toHaveBeenCalledWith('/events/3/registrations/20', { comment: '', cart: false, birdiePool: true }, undefined);
+
+      const guestBox = el.querySelector<HTMLInputElement>('[data-guest-birdie]')!;
+      guestBox.checked = true;
+      guestBox.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(api.put).toHaveBeenCalledWith(`/events/3/guests/${dto().guests[0].id}/birdie-pool`, { birdiePool: true }, undefined);
     });
   });
 
@@ -394,7 +445,7 @@ describe('EventAdminPage', () => {
 
     expect(api.put).toHaveBeenCalledWith(
       '/events/3',
-      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true },
+      { name: 'Neuer Name', capacity: 10, mixed: false, description: 'Beschreibung X', priceMembers: 'CHF 50', priceGuests: null, registrationClose: '2099-05-30T12:00', carts: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('events.update_success');

@@ -6,12 +6,14 @@ import { Notify } from '../../../core/feedback/notify';
 import { formatDate, formatDateTime } from '../../../core/format/dates';
 import { I18n } from '../../../core/i18n/i18n';
 import { BulkCreatePage } from './bulk-create.page';
+import { amigosFlavor, provideTestFlavor, setTestFlavor } from '../../../core/flavor/testing';
 
 function ev(date: string, over: Partial<BulkEventDto> = {}): BulkEventDto {
-  return { name: 'Dienstagsrunde', date, capacity: 24, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: `${date}T12:00:00`, startTime: null, location: null, handicapRelevant: true, ...over };
+  return { name: 'Dienstagsrunde', date, capacity: 24, mixed: true, description: null, priceMembers: null, priceGuests: null, registrationClose: `${date}T12:00:00`, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...over };
 }
 
 describe('BulkCreatePage', () => {
+  afterEach(() => setTestFlavor(null));
   let api: Record<'get' | 'post', ReturnType<typeof vi.fn>>;
   let notify: { success: ReturnType<typeof vi.fn> };
   let navigate: ReturnType<typeof vi.spyOn>;
@@ -21,7 +23,7 @@ describe('BulkCreatePage', () => {
     api = { get: vi.fn(), post: vi.fn().mockResolvedValue({ events }) };
     notify = { success: vi.fn() };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: ApiClient, useValue: api }, { provide: Notify, useValue: notify }],
+      providers: [provideRouter([]), provideTestFlavor(), { provide: ApiClient, useValue: api }, { provide: Notify, useValue: notify }],
     });
     TestBed.inject(I18n).use('de', {
       nav: { back: 'Zurück' },
@@ -100,10 +102,28 @@ describe('BulkCreatePage', () => {
       {
         startDate: '2099-06-01', endDate: '2099-06-30', dayOfWeek: 2, name: 'Dienstagsrunde', capacity: 24, mixed: true,
         description: 'Text', priceMembers: 'CHF 50', priceGuests: null, registrationCloseDays: 3, registrationCloseTime: '18:30',
-        startTime: null, location: null, handicapRelevant: true,
+        startTime: null, location: null, handicapRelevant: true, birdiePool: false,
       },
       undefined,
     );
+  });
+
+  it('birdie pool: the checkbox asks for the rhythm, the preview shows the holes per date', async () => {
+    api.post.mockResolvedValue({ events: [ev('2099-06-04', { birdiePar: 5 }), ev('2099-06-11', { birdiePar: 3 })] });
+    const { el, fill, submit } = await render();
+    fill();
+    el.querySelector<HTMLInputElement>('#birdiePool')!.click();
+    await submit();
+
+    expect(api.post).toHaveBeenCalledWith('/events/bulk/preview', expect.objectContaining({ birdiePool: true }), undefined);
+    expect([...el.querySelectorAll('[data-preview-birdie]')].length).toBe(2);
+  });
+
+  it('no birdie pool switch for flavours without it (Amigos)', async () => {
+    setTestFlavor(amigosFlavor);
+    const { el } = await render();
+
+    expect(el.querySelector('#birdiePool')).toBeNull();
   });
 
   it('sends Sunday (0) as a number and empty optionals as null', async () => {
