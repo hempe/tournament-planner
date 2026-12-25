@@ -240,19 +240,26 @@ test('rules PDF: the admin uploads it, members and guests open it from the tourn
 }) => {
   await page.goto('/events/5/admin');
   const card = page.locator('[data-rules-admin]');
-  await card
-    .locator('[data-rules-file]')
-    .setInputFiles({
-      name: 'regeln.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from('%PDF-1.4\n6 Loecher Bestball\n%%EOF'),
-    });
+  await card.locator('[data-rules-file]').setInputFiles({
+    name: 'regeln.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\n6 Loecher Bestball\n%%EOF'),
+  });
   await expect(toast(page, 'Spielregeln hochgeladen')).toBeVisible();
   await expect(card.getByRole('link', { name: 'Spielregeln ansehen' })).toBeVisible();
 
   // the member page shows the button; the file comes back inline, also without a login (guests)
   await page.goto('/events/5');
   await expect(page.locator('[data-rules]')).toHaveAttribute('href', '/api/events/5/rules');
+  // registering asks to read the rules first and links them in the dialog
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('bitte lies sie vor dem Anmelden');
+  await expect(dialog.getByRole('link', { name: 'Spielregeln ansehen' })).toHaveAttribute(
+    'href',
+    '/api/events/5/rules',
+  );
+  await dialog.getByRole('button', { name: 'Abbrechen' }).click();
   const pdf = await request.get('/api/events/5/rules', { headers: { Cookie: '' } });
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()['content-type']).toBe('application/pdf');
@@ -261,13 +268,11 @@ test('rules PDF: the admin uploads it, members and guests open it from the tourn
 
   // not a PDF: explained in a dialog
   await page.goto('/events/5/admin');
-  await card
-    .locator('[data-rules-file]')
-    .setInputFiles({
-      name: 'regeln.docx',
-      mimeType: 'application/octet-stream',
-      buffer: Buffer.from('PK word'),
-    });
+  await card.locator('[data-rules-file]').setInputFiles({
+    name: 'regeln.docx',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from('PK word'),
+  });
   await expect(page.getByRole('alertdialog')).toContainText('Bitte eine PDF-Datei auswählen.');
   await page.getByRole('button', { name: 'Verstanden' }).click();
 

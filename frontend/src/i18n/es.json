@@ -267,7 +267,8 @@
         "rules_removed": "Reglas quitadas",
         "rules_not_pdf": "Por favor, elija un archivo PDF.",
         "rules_upload_failed": "No se pudo subir el archivo. Se admite un PDF de como máximo :max MB.",
-        "rules_none": "Este torneo no tiene reglas."
+        "rules_none": "Este torneo no tiene reglas.",
+        "rules_before_register": "Este torneo tiene reglas especiales – por favor, léalas antes de inscribirse."
     },
     "users": {
         "title": "Usuarios",

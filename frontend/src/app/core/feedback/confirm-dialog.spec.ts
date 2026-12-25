@@ -93,6 +93,33 @@ describe('ConfirmDialog', () => {
     button('Abbrechen').click();
   });
 
+  it('a document to read first: a link in a new tab, the dialog stays open', async () => {
+    const fixture = TestBed.createComponent(ConfirmDialog);
+    const confirm = TestBed.inject(ConfirmService);
+    await fixture.whenStable();
+
+    void confirm.ask('Anmelden?', { link: { href: '/api/events/3/rules', label: 'Spielregeln ansehen' } });
+    await fixture.whenStable();
+
+    const link = document.querySelector<HTMLAnchorElement>('[data-dialog-link]')!;
+    expect(link.textContent?.trim()).toBe('Spielregeln ansehen');
+    expect(link.getAttribute('href')).toBe('/api/events/3/rules');
+    expect(link.getAttribute('target')).toBe('_blank');
+    button('Abbrechen').click();
+  });
+
+  it('without a document no link', async () => {
+    const fixture = TestBed.createComponent(ConfirmDialog);
+    const confirm = TestBed.inject(ConfirmService);
+    await fixture.whenStable();
+
+    void confirm.ask('Sicher?');
+    await fixture.whenStable();
+
+    expect(document.querySelector('[data-dialog-link]')).toBeNull();
+    button('Abbrechen').click();
+  });
+
   it('blank lines in a message show as paragraphs', async () => {
     const fixture = TestBed.createComponent(ConfirmDialog);
     const confirm = TestBed.inject(ConfirmService);

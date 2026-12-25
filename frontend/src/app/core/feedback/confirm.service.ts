@@ -17,6 +17,8 @@ export interface ConfirmRequest {
   cancelLabel?: string;
   /** Big icon above the title: the hourglass for "you only get on the waitlist". */
   icon?: 'waitlist';
+  /** A document to read before answering (e.g. the tournament's rules PDF): opens in a new tab, the dialog stays. */
+  link?: { href: string; label: string };
 }
 
 /**
@@ -31,10 +33,11 @@ export class ConfirmService {
   private resolve: ((value: string | null) => void) | null = null;
 
   /** Yes/no question; the confirm button uses the "actions.confirm" label. */
-  async ask(message: string, options: { danger?: boolean; confirmLabel?: string } = {}): Promise<boolean> {
+  async ask(message: string, options: { danger?: boolean; confirmLabel?: string; link?: ConfirmRequest['link'] } = {}): Promise<boolean> {
     const answer = await this.choose({
       message,
       actions: [{ value: 'confirm', label: options.confirmLabel ?? '', danger: options.danger }],
+      link: options.link,
     });
     return answer === 'confirm';
   }

@@ -380,7 +380,7 @@ export class EventDetailPage {
       this.flow.register(
         d.event.id,
         this.comment(),
-        { available: d.event.available, isLocked: d.event.isLocked, capacity: d.event.capacity },
+        { available: d.event.available, isLocked: d.event.isLocked, capacity: d.event.capacity, rulesUrl: this.facts(d).rulesUrl },
         cart,
         this.wantBirdie() && d.event.birdiePar !== null,
       ),

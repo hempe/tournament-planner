@@ -48,6 +48,8 @@ describe('RegistrationFlow', () => {
     });
     TestBed.inject(I18n).use('de', {
       events: {
+        rules_before_register: 'Bitte zuerst die Spielregeln lesen.',
+        rules_open: 'Spielregeln ansehen',
         waitlist_title: 'Turnier ist voll',
         waitlist_message: 'Alle :capacity Plätze sind vergeben.',
         waitlist_message_plain: 'Alle Plätze sind vergeben.',
@@ -92,6 +94,18 @@ describe('RegistrationFlow', () => {
       await flow.register(3, 'hi', { available: 2, isLocked: false, capacity: 80 });
 
       expect(confirm.ask).toHaveBeenLastCalledWith('REGISTER?');
+    });
+
+    it('with a rules PDF: the question asks to read it first and links it (also on the waitlist)', async () => {
+      api.post.mockResolvedValue(detail());
+      const link = { href: '/api/events/3/rules', label: 'Spielregeln ansehen' };
+
+      await flow.register(3, 'hi', { available: 2, isLocked: false, capacity: 80, rulesUrl: '/api/events/3/rules' });
+      expect(confirm.ask).toHaveBeenLastCalledWith('REGISTER?\n\nBitte zuerst die Spielregeln lesen.', { link });
+
+      confirm.choose.mockResolvedValue(null);
+      await flow.register(3, 'hi', { available: 0, isLocked: false, capacity: 80, rulesUrl: '/api/events/3/rules' });
+      expect(confirm.choose).toHaveBeenLastCalledWith(expect.objectContaining({ link, message: expect.stringContaining('Bitte zuerst die Spielregeln lesen.') }));
     });
 
     it('cancelling the waitlist dialog sends nothing', async () => {

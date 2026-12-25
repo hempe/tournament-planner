@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiClient } from '../../core/api/api-client';
 import { EventDetailDto, SocialEventSummaryDto, eventsApi, socialEventsApi } from '../../core/api/generated';
-import { ConfirmService } from '../../core/feedback/confirm.service';
+import { ConfirmRequest, ConfirmService } from '../../core/feedback/confirm.service';
 import { Notify } from '../../core/feedback/notify';
 import { I18n } from '../../core/i18n/i18n';
 
@@ -21,17 +21,26 @@ export class RegistrationFlow {
 
   /**
    * With `cart` the member asks for one of the limited carts; if none is left they are registered without. With
-   * `birdiePool` they join the tournament's birdie pool.
+   * `birdiePool` they join the tournament's birdie pool. With `event.rulesUrl` (a rules PDF is uploaded) the confirmation
+   * asks to read it first and links it.
    */
   async register(
     eventId: number,
     comment: string,
-    event?: { available: number; isLocked: boolean; capacity?: number },
+    event?: { available: number; isLocked: boolean; capacity?: number; rulesUrl?: string | null },
     cart = false,
     birdiePool = false,
   ): Promise<EventDetailDto | null> {
     const full = event !== undefined && event.available <= 0;
-    if (!(await (full ? this.confirmWaitlist(event.capacity) : this.confirm.ask(this.i18n.t('events.register_confirm'))))) {
+    const rulesUrl = event?.rulesUrl ?? null;
+    const link = rulesUrl ? { href: rulesUrl, label: this.i18n.t('events.rules_open') } : undefined;
+    const withRules = (message: string) => (rulesUrl ? `${message}\n\n${this.i18n.t('events.rules_before_register')}` : message);
+    const confirmed = full
+      ? await this.confirmWaitlist(event.capacity, withRules, link)
+      : link
+        ? await this.confirm.ask(withRules(this.i18n.t('events.register_confirm')), { link })
+        : await this.confirm.ask(this.i18n.t('events.register_confirm'));
+    if (!confirmed) {
       return null;
     }
     const detail = await eventsApi(this.api).register(eventId, { comment, cart, birdiePool });
@@ -57,12 +66,17 @@ export class RegistrationFlow {
   }
 
   /** Full tournament: its own dialog (hourglass, amber button "Auf die Warteliste"), not the green "Bestätigen". */
-  private async confirmWaitlist(capacity: number | undefined): Promise<boolean> {
+  private async confirmWaitlist(
+    capacity: number | undefined,
+    withRules: (message: string) => string,
+    link: ConfirmRequest['link'],
+  ): Promise<boolean> {
     const answer = await this.confirm.choose({
       icon: 'waitlist',
       title: this.i18n.t('events.waitlist_title'),
-      message: this.i18n.t(capacity ? 'events.waitlist_message' : 'events.waitlist_message_plain', { capacity: capacity ?? 0 }),
+      message: withRules(this.i18n.t(capacity ? 'events.waitlist_message' : 'events.waitlist_message_plain', { capacity: capacity ?? 0 })),
       actions: [{ value: 'join', label: this.i18n.t('events.waitlist_join'), warning: true }],
+      ...(link ? { link } : {}),
     });
     return answer === 'join';
   }

@@ -171,7 +171,8 @@ export class EventCard {
     const e = this.event();
     this.busy.set(true);
     try {
-      if (await this.flow.register(e.id, '', { available: e.available, isLocked: e.isLocked, capacity: e.capacity })) {
+      const rulesUrl = e.hasRules ? `/api/events/${e.id}/rules` : null;
+      if (await this.flow.register(e.id, '', { available: e.available, isLocked: e.isLocked, capacity: e.capacity, rulesUrl })) {
         this.registered.emit();
       }
     } finally {

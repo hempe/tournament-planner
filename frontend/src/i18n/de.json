@@ -267,7 +267,8 @@
         "rules_removed": "Spielregeln entfernt",
         "rules_not_pdf": "Bitte eine PDF-Datei auswählen.",
         "rules_upload_failed": "Die Datei konnte nicht hochgeladen werden. Erlaubt ist eine PDF mit höchstens :max MB.",
-        "rules_none": "Für dieses Turnier gibt es keine Spielregeln."
+        "rules_none": "Für dieses Turnier gibt es keine Spielregeln.",
+        "rules_before_register": "Für dieses Turnier gibt es besondere Spielregeln – bitte lies sie vor dem Anmelden."
     },
     "users": {
         "title": "Benutzer",

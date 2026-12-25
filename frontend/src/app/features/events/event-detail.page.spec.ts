@@ -154,6 +154,16 @@ describe('EventDetailPage', () => {
     expect(link.getAttribute('target')).toBe('_blank');
   });
 
+  it('rules PDF: registering asks to read it first (the flow gets the link)', async () => {
+    api.get.mockResolvedValue(detail({}, { hasRules: true }));
+    const { fixture, button } = await render();
+
+    button('Anmelden')!.click();
+    await fixture.whenStable();
+
+    expect(flow.register).toHaveBeenCalledWith(3, '', expect.objectContaining({ rulesUrl: '/api/events/3/rules' }), false, false);
+  });
+
   it('no rules PDF: no button', async () => {
     const { el } = await render();
 
@@ -183,7 +193,7 @@ describe('EventDetailPage', () => {
       button('Anmelden')!.click();
       await fixture.whenStable();
 
-      expect(flow.register).toHaveBeenCalledWith(3, '', { available: 8, isLocked: false, capacity: 10 }, false, true);
+      expect(flow.register).toHaveBeenCalledWith(3, '', { available: 8, isLocked: false, capacity: 10, rulesUrl: null }, false, true);
     });
 
     it('registered: the own state as a line, joining and leaving until the lock', async () => {
@@ -231,7 +241,7 @@ describe('EventDetailPage', () => {
       button('Anmelden')!.click();
       await fixture.whenStable();
 
-      expect(flow.register).toHaveBeenCalledWith(3, '', { available: 8, isLocked: false, capacity: 10 }, true, false);
+      expect(flow.register).toHaveBeenCalledWith(3, '', { available: 8, isLocked: false, capacity: 10, rulesUrl: null }, true, false);
     });
 
     it('shows the free carts also when the tournament has no description, prices or deadline', async () => {
@@ -365,7 +375,7 @@ describe('EventDetailPage', () => {
     button('Anmelden')!.click();
     await fixture.whenStable();
 
-    expect(flow.register).toHaveBeenCalledWith(3, 'Bin dabei', { available: 8, isLocked: false, capacity: 10 }, false, false);
+    expect(flow.register).toHaveBeenCalledWith(3, 'Bin dabei', { available: 8, isLocked: false, capacity: 10, rulesUrl: null }, false, false);
     expect(button('Turnier abmelden')).toBeUndefined();
     expect(el.querySelector('[data-registration] h2')).toBeNull();
   });

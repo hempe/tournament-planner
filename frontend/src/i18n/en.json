@@ -267,7 +267,8 @@
         "rules_removed": "Rules removed",
         "rules_not_pdf": "Please choose a PDF file.",
         "rules_upload_failed": "The file could not be uploaded. A PDF of at most :max MB is allowed.",
-        "rules_none": "There are no rules for this tournament."
+        "rules_none": "There are no rules for this tournament.",
+        "rules_before_register": "This tournament has special rules – please read them before registering."
     },
     "users": {
         "title": "Users",

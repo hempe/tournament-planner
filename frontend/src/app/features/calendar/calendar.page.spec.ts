@@ -219,7 +219,7 @@ describe('CalendarPage', () => {
     card('Offen').querySelector<HTMLButtonElement>('button')!.click();
     await fixture.whenStable();
 
-    expect(flow.register).toHaveBeenCalledWith(3, '', { available: 5, isLocked: false, capacity: 10 });
+    expect(flow.register).toHaveBeenCalledWith(3, '', { available: 5, isLocked: false, capacity: 10, rulesUrl: null });
     expect(monthCalls()).toBe(calls + 1);
     // registered / locked tournaments offer no quick register
     expect(card('Registriert').querySelector('button')).toBeNull();
@@ -231,6 +231,18 @@ describe('CalendarPage', () => {
     expect(card('Offen').className).toContain('bg-primary');
     expect(card('Gesperrt').getAttribute('data-state')).toBe('closed');
     expect(card('Gesperrt').className).toContain('bg-muted');
+  });
+
+  it('member: quick register of a tournament with a rules PDF hands the link to the confirmation', async () => {
+    loggedIn.set(true);
+    flow.register.mockResolvedValue({});
+    api.get.mockResolvedValue(calendar({ events: [ev(3, 'Offen', { available: 5, hasRules: true })] }));
+    const { fixture, card } = await render();
+
+    card('Offen').querySelector<HTMLButtonElement>('button')!.click();
+    await fixture.whenStable();
+
+    expect(flow.register).toHaveBeenCalledWith(3, '', expect.objectContaining({ rulesUrl: '/api/events/3/rules' }));
   });
 
   it('admin, month view: every day cell gets a plus link to the create page with the date prefilled', async () => {
