@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, model } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { provideIcons } from '@ng-icons/core';
-import { phosphorChairFill, phosphorForkKnifeFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorBowlSteamFill, phosphorChairFill, phosphorForkKnifeFill } from '@ng-icons/phosphor-icons/fill';
 import { HlmLabelImports } from '@ui/label';
 import { IconField } from '../../shared/forms/icon-field';
 import { hlm } from '@ui/utils';
@@ -12,17 +12,31 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 import { tableOptionLabel } from './table-option';
 
 /**
- * Menu and table selects (admin registrations inline, members' guests with `labelled`).
+ * Starter, main course and table selects (admin registrations inline, members' guests with `labelled`). The starter
+ * only when the social event offers starters (then it is required, like the main course).
  * Values are ids as strings, '' = none / no preference. Full tables are disabled except `ownTableId`.
  * `labelled` shows visible labels above the selects (members: never a bare "Kein Wunsch" without "Tisch").
  */
 @Component({
   selector: 'app-social-choice-fields',
   imports: [HlmLabelImports, NgTemplateOutlet, TranslatePipe, IconField],
-  providers: [provideIcons({ phosphorChairFill, phosphorForkKnifeFill })],
+  providers: [provideIcons({ phosphorBowlSteamFill, phosphorChairFill, phosphorForkKnifeFill })],
   host: { class: 'contents' },
   template: `
     <!-- Member screens (labelled): label above, a grey leading icon inside the select; admin rows: bare selects -->
+    @if (starters().length > 0) {
+      <div [class]="fieldClasses()">
+        @if (labelled()) {
+          <label hlmLabel [for]="idPrefix() + '-starter'">{{ 'social_events.starter' | t }} *</label>
+          <app-icon-field icon="phosphorBowlSteamFill"><ng-container *ngTemplateOutlet="starterSelect" /></app-icon-field>
+        } @else {
+          <ng-container *ngTemplateOutlet="starterSelect" />
+        }
+        @if (starterError(); as message) {
+          <p [id]="idPrefix() + '-starter-error'" class="text-sm text-destructive">{{ message }}</p>
+        }
+      </div>
+    }
     @if (menus().length > 0) {
       <div [class]="fieldClasses()">
         @if (labelled()) {
@@ -46,6 +60,22 @@ import { tableOptionLabel } from './table-option';
         }
       </div>
     }
+    <ng-template #starterSelect>
+      <select
+        [id]="idPrefix() + '-starter'"
+        [class]="selectClasses()"
+        [attr.aria-label]="labelled() ? null : ('social_events.starter' | t)"
+        [attr.aria-invalid]="starterError() ? true : null"
+        [attr.aria-describedby]="starterError() ? idPrefix() + '-starter-error' : null"
+        [value]="starterId()"
+        (change)="starterId.set($any($event.target).value)"
+      >
+        <option value="">{{ 'social_events.select_starter' | t }}</option>
+        @for (m of starters(); track m.id) {
+          <option [value]="m.id" [selected]="String(m.id) === starterId()">{{ m.name }}</option>
+        }
+      </select>
+    </ng-template>
     <ng-template #menuSelect>
       <select
         [id]="idPrefix() + '-menu'"
@@ -82,17 +112,21 @@ import { tableOptionLabel } from './table-option';
 })
 export class SocialChoiceFields {
   readonly menus = input.required<readonly MenuDto[]>();
+  /** Starters (Vorspeisen); none: no starter select. */
+  readonly starters = input<readonly MenuDto[]>([]);
   readonly tables = input.required<readonly TableDto[]>();
   /** The registration's current table: selectable even when full. */
   readonly ownTableId = input<number | null>(null);
   /** Prefix for the select ids (`<prefix>-menu`, `<prefix>-table`). */
   readonly idPrefix = input.required<string>();
   readonly menuId = model('');
+  readonly starterId = model('');
   readonly tableId = model('');
   /** Visible "Menü *" / "Tisch" labels above the selects (member screens); otherwise aria-labels only. */
   readonly labelled = input(false);
   /** Shown under the menu select (e.g. "Das Feld Menü ist erforderlich."). */
   readonly menuError = input<string | null>(null);
+  readonly starterError = input<string | null>(null);
 
   private readonly i18n = inject(I18n);
   protected readonly fieldClasses = computed(() => (this.labelled() ? 'flex flex-col gap-2 sm:flex-1' : 'contents'));

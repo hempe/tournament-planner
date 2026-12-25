@@ -40,7 +40,7 @@ test('registering for a tournament with a dinner offers the dinner and registers
   await confirmDialog(page, 'Ja, anmelden');
   await expect(page).toHaveURL(/\/social-events\/1\?from=event$/);
 
-  await page.getByLabel('Menü').selectOption({ label: 'Fisch' });
+  await page.getByLabel('Hauptgang').selectOption({ label: 'Fisch' });
   await selectTable(page.getByLabel('Tisch', { exact: true }), 2);
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);
@@ -82,8 +82,8 @@ test('changing the table of an existing dinner registration keeps the registrati
   const card = page.locator('[data-registration]');
   await expect(card).toContainText('Tisch 1');
 
-  await card.getByRole('button', { name: 'Menü / Tisch ändern' }).click();
-  await expect(card.getByLabel('Menü')).toHaveValue('3');
+  await card.getByRole('button', { name: 'Essen / Tisch ändern' }).click();
+  await expect(card.getByLabel('Hauptgang')).toHaveValue('3');
   await card.getByLabel('Tisch', { exact: true }).selectOption({ label: 'Kein Wunsch' });
   await card.getByRole('button', { name: 'Speichern' }).click();
   await expect(toast(page, 'Änderung gespeichert')).toBeVisible();
@@ -105,7 +105,7 @@ test('a member brings a guest to the dinner, removes them, and unregistering rem
     const form = card.locator('[data-guest-form]');
     await form.getByLabel('Vorname').fill('Maria');
     await form.getByLabel('Nachname').fill('Muster');
-    await form.getByLabel('Menü').selectOption({ label: 'Pasta' });
+    await form.getByLabel('Hauptgang').selectOption({ label: 'Pasta' });
     await form.getByRole('button', { name: 'Gast hinzufügen' }).click();
     await expect(card.locator('[data-my-guests]')).toContainText('Maria Muster');
   };
@@ -233,7 +233,7 @@ test('"Zurück" while changing menu/table closes the form and stays on the dinne
 }) => {
   await page.goto('/social-events/2');
   const card = page.locator('[data-registration]');
-  await card.getByRole('button', { name: 'Menü / Tisch ändern' }).click();
+  await card.getByRole('button', { name: 'Essen / Tisch ändern' }).click();
   await expect(card.getByRole('button', { name: 'Speichern' })).toBeVisible();
 
   // while the form is open, "Zurück" is a button that closes it
@@ -272,4 +272,20 @@ test.describe('club start list / results (El Faro)', () => {
     );
     await expect(notice.locator('[data-club-file]')).toHaveCount(0);
   });
+});
+
+test('a dinner with starters: the member picks starter and main course, both show in the own line', async ({
+  page,
+}) => {
+  await page.goto('/social-events/3');
+  await page.getByLabel('Vorspeise').selectOption({ label: 'Salat' });
+  await page.getByLabel('Hauptgang').selectOption({ label: 'Fisch' });
+  await selectTable(page.getByLabel('Tisch', { exact: true }), 1);
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await confirmDialog(page);
+  await expect(page.locator('[data-my-choice]')).toHaveText('Salat · Fisch · Tisch 1');
+  // the table section lists the member under "Tisch 1"
+  await expect(page.locator('[data-table-group]').filter({ hasText: 'Tisch 1' })).toContainText(
+    '1 von 6 Plätzen',
+  );
 });

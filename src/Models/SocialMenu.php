@@ -10,5 +10,7 @@ final class SocialMenu
         public readonly int $id,
         public readonly int $socialEventId,
         public readonly string $name,
+        /** 'main' (Hauptgang) or 'starter' (Vorspeise) */
+        public readonly string $course = 'main',
     ) {}
 }

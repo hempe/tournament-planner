@@ -79,7 +79,7 @@ final class SocialEventsController
             return $choice;
         }
 
-        DB::$socialEvents->register($id, $userId, $choice->menuId, $choice->tableId);
+        DB::$socialEvents->register($id, $userId, $choice->menuId, $choice->tableId, $choice->starterId);
 
         return Response::json($this->detail($id, $userId));
     }
@@ -110,7 +110,7 @@ final class SocialEventsController
             return $choice;
         }
 
-        DB::$socialEvents->updateRegistration($current->id, $choice->menuId, $choice->tableId);
+        DB::$socialEvents->updateRegistration($current->id, $choice->menuId, $choice->tableId, $choice->starterId);
 
         return Response::json($this->detail($id, $userId));
     }
@@ -152,6 +152,7 @@ final class SocialEventsController
             $choice->menuId,
             $choice->tableId,
             $userId,
+            $choice->starterId,
         );
 
         return Response::json($this->detail($id, $userId));
@@ -208,7 +209,7 @@ final class SocialEventsController
             return $choice;
         }
 
-        DB::$socialEvents->updateRegistration($guest->id, $choice->menuId, $choice->tableId);
+        DB::$socialEvents->updateRegistration($guest->id, $choice->menuId, $choice->tableId, $choice->starterId);
 
         return Response::json($this->detail($id, $userId));
     }
@@ -277,6 +278,7 @@ final class SocialEventsController
             $socialEvent->description,
             array_map(MenuDto::fromMenu(...), DB::$socialEvents->menus($id)),
             array_map(TableDto::fromTable(...), DB::$socialEvents->tables($id)),
+            array_map(MenuDto::fromMenu(...), DB::$socialEvents->starters($id)),
         ));
     }
 
@@ -311,6 +313,9 @@ final class SocialEventsController
         if ($hasMenus) {
             $rules[] = new ValidationRule('menuId', ['required', 'integer']);
         }
+        if (DB::$socialEvents->starters($id) !== []) {
+            $rules[] = new ValidationRule('starterId', ['required', 'integer']);
+        }
         $validation = $request->validate($rules);
         if (!$validation->isValid) {
             return Response::apiError('validation.failed', HttpStatus::UNPROCESSABLE_ENTITY, $validation->fieldErrors());
@@ -332,6 +337,7 @@ final class SocialEventsController
             $request->getString('email'),
             $choice->menuId,
             $choice->tableId,
+            starterId: $choice->starterId,
         );
 
         return Response::noContent();
@@ -364,6 +370,7 @@ final class SocialEventsController
             $mine === null ? null : SocialRegistrationDto::fromRegistration($mine),
             array_map(SocialParticipantDto::fromRegistration(...), DB::$socialEvents->registrations($id)),
             array_map(SocialGuestDto::fromRegistration(...), DB::$socialEvents->guestsOf($id, $userId)),
+            array_map(MenuDto::fromMenu(...), DB::$socialEvents->starters($id)),
         );
     }
 }

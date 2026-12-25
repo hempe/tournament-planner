@@ -140,6 +140,7 @@ Menu options for a social event (comma-separated list parsed on create/update).
 | `id`          | INT          | PK, AUTO_INCREMENT                       | Primary key              |
 | `socialEventId` | INT        | NOT NULL, FK → `social_events.id` CASCADE | Parent social event      |
 | `name`        | VARCHAR(255) | NOT NULL                                 | Menu option name         |
+| `course`      | VARCHAR(10)  | NOT NULL, DEFAULT 'main'                 | 'main' (Hauptgang) or 'starter' (Vorspeise) |
 
 ---
 
@@ -169,7 +170,8 @@ Registrations for a social event (members or guests).
 | `lastName`    | VARCHAR(255) | NULL                                         | Guest last name                          |
 | `email`       | VARCHAR(255) | NULL                                         | Guest email                              |
 | `tableId`     | INT          | NULL, FK → `social_tables.id` SET NULL       | Selected table (NULL = libero/no preference) |
-| `menuId`      | INT          | NOT NULL, FK → `social_menus.id`             | Selected menu option (required)          |
+| `menuId`      | INT          | NULL, FK → `social_menus.id`                 | Selected main course (required when the event has menus) |
+| `starterId`   | INT          | NULL, FK → `social_menus.id`                 | Selected starter (required when the event has starters) |
 | `timestamp`   | DATETIME     | NOT NULL, DEFAULT CURRENT_TIMESTAMP          | Registration timestamp                   |
 
 ---

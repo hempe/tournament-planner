@@ -25,7 +25,7 @@ import { RegistrationStatus } from '../../shared/ui/registration-status';
 import { YouChip } from '../../shared/ui/you-chip';
 import { InfoList } from '../../shared/ui/info-list';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill, phosphorUserFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorBowlSteamFill, phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill, phosphorUserFill } from '@ng-icons/phosphor-icons/fill';
 import { IconField } from '../../shared/forms/icon-field';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
@@ -34,7 +34,7 @@ import { tableOptionLabel } from './table-option';
 
 @Component({
   selector: 'app-social-event-detail-page',
-  providers: [provideIcons({ phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill, phosphorUserFill })],
+  providers: [provideIcons({ phosphorBowlSteamFill, phosphorCalendarFill, phosphorChairFill, phosphorForkKnifeFill, phosphorInfoFill, phosphorUserFill })],
   imports: [Description, LoadError, 
     FormField,
     RouterLink,
@@ -101,7 +101,7 @@ import { tableOptionLabel } from './table-option';
               } @else {
                 <!-- Own menu and table in one line under the status, the same format as the guests below -->
                 <app-registration-status state="registered" tone="social">
-                  <p data-my-choice class="text-muted-foreground">{{ choiceLine(d.myRegistration.menuName, d.myRegistration.tableNumber) }}</p>
+                  <p data-my-choice class="text-muted-foreground">{{ choiceLine(d.myRegistration.starterName, d.myRegistration.menuName, d.myRegistration.tableNumber) }}</p>
                 </app-registration-status>
               }
             </div>
@@ -124,7 +124,7 @@ import { tableOptionLabel } from './table-option';
                             <span class="font-medium">{{ g.name }}</span>
                             @if (editingGuest() !== g.id) {
                               <span class="text-muted-foreground">
-                                {{ choiceLine(g.menuName, g.tableNumber) }}
+                                {{ choiceLine(g.starterName, g.menuName, g.tableNumber) }}
                               </span>
                             }
                           </div>
@@ -145,10 +145,13 @@ import { tableOptionLabel } from './table-option';
                               <app-social-choice-fields
                                 idPrefix="edit-guest"
                                 [labelled]="true"
+                                [starters]="d.starters"
                                 [menus]="d.menus"
                                 [tables]="d.tables"
                                 [ownTableId]="g.tableId"
+                                [starterError]="editGuestStarterError()"
                                 [menuError]="editGuestMenuError()"
+                                [(starterId)]="editGuestStarterId"
                                 [(menuId)]="editGuestMenuId"
                                 [(tableId)]="editGuestTableId"
                               />
@@ -209,9 +212,12 @@ import { tableOptionLabel } from './table-option';
                     <app-social-choice-fields
                       idPrefix="guest"
                       [labelled]="true"
+                      [starters]="d.starters"
                       [menus]="d.menus"
                       [tables]="d.tables"
+                      [starterError]="guestStarterError()"
                       [menuError]="guestMenuError()"
+                      [(starterId)]="guestStarterId"
                       [(menuId)]="guestMenuId"
                       [(tableId)]="guestTableId"
                     />
@@ -266,7 +272,23 @@ import { tableOptionLabel } from './table-option';
               <p class="text-muted-foreground">{{ 'social_events.full' | t }}</p>
             } @else {
               <form class="flex flex-col gap-3 sm:flex-row sm:items-start" novalidate (submit)="$event.preventDefault(); editing() ? save() : register()">
-                <!-- Leading icons inside the fields (grey hints, labels stay above) -->
+                <!-- Leading icons inside the fields (grey hints, labels stay above); the starter only when offered -->
+                @if (d.starters.length > 0) {
+                  <div class="flex flex-col gap-2 sm:flex-1">
+                    <label hlmLabel for="starter">{{ 'social_events.starter' | t }} *</label>
+                    <app-icon-field icon="phosphorBowlSteamFill">
+                      <select id="starter" [class]="selectClasses" [formField]="registerForm.starterId">
+                        <option value="">{{ 'social_events.select_starter' | t }}</option>
+                        @for (m of d.starters; track m.id) {
+                          <option [value]="m.id">{{ m.name }}</option>
+                        }
+                      </select>
+                    </app-icon-field>
+                    @if (starterError(); as message) {
+                      <p id="starter-error" class="text-sm text-destructive">{{ message }}</p>
+                    }
+                  </div>
+                }
                 @if (d.menus.length > 0) {
                   <div class="flex flex-col gap-2 sm:flex-1">
                     <label hlmLabel for="menu">{{ 'social_events.menu' | t }} *</label>
@@ -431,15 +453,18 @@ export class SocialEventDetailPage {
   /** Registration id of the own guest whose menu/table is being changed, and the draft. */
   protected readonly editingGuest = signal<number | null>(null);
   protected readonly editGuestMenuId = signal('');
+  protected readonly editGuestStarterId = signal('');
   protected readonly editGuestTableId = signal('');
   protected readonly guestFirstName = signal('');
   protected readonly guestLastName = signal('');
   protected readonly guestMenuId = signal('');
+  protected readonly guestStarterId = signal('');
   protected readonly guestTableId = signal('');
   /** Set by the first click on "Gast hinzufügen" / "Speichern": from then on missing fields are named. */
   private readonly guestTried = signal(false);
   private readonly editGuestTried = signal(false);
   private readonly menuMissing = (menuId: string) => (this.current()?.menus.length ?? 0) > 0 && menuId === '';
+  private readonly starterMissing = (starterId: string) => (this.current()?.starters.length ?? 0) > 0 && starterId === '';
   private required(key: string): string {
     return this.i18n.t('validation.required', { field: this.i18n.t(key) });
   }
@@ -452,6 +477,12 @@ export class SocialEventDetailPage {
   protected readonly guestMenuError = computed(() =>
     this.guestTried() && this.menuMissing(this.guestMenuId()) ? this.required('social_events.menu') : null,
   );
+  protected readonly guestStarterError = computed(() =>
+    this.guestTried() && this.starterMissing(this.guestStarterId()) ? this.required('social_events.starter') : null,
+  );
+  protected readonly editGuestStarterError = computed(() =>
+    this.editGuestTried() && this.starterMissing(this.editGuestStarterId()) ? this.required('social_events.starter') : null,
+  );
   protected readonly editGuestMenuError = computed(() =>
     this.editGuestTried() && this.menuMissing(this.editGuestMenuId()) ? this.required('social_events.menu') : null,
   );
@@ -459,8 +490,9 @@ export class SocialEventDetailPage {
   protected readonly ownTableId = computed(() => (this.editing() ? (this.current()?.myRegistration?.tableId ?? null) : null));
   private readonly serverErrors = signal<Record<string, string>>({});
 
-  protected readonly model = signal({ menuId: '', tableId: '' });
+  protected readonly model = signal({ starterId: '', menuId: '', tableId: '' });
   protected readonly registerForm = form(this.model, (path) => {
+    required(path.starterId, { when: () => (this.current()?.starters.length ?? 0) > 0 });
     required(path.menuId, { when: () => (this.current()?.menus.length ?? 0) > 0 });
   });
 
@@ -472,6 +504,13 @@ export class SocialEventDetailPage {
     }
     return this.serverErrors()['menuId'] ?? null;
   });
+  protected readonly starterError = computed(() => {
+    const field = this.registerForm.starterId();
+    if (field.touched() && field.invalid()) {
+      return this.required('social_events.starter');
+    }
+    return this.serverErrors()['starterId'] ?? null;
+  });
   protected readonly tableError = computed(() => this.serverErrors()['tableId'] ?? null);
 
   protected formatDate(value: string): string {
@@ -482,10 +521,13 @@ export class SocialEventDetailPage {
     return formatDateTime(value, this.i18n.locale());
   }
 
-  /** "Vegetarisch · Tisch 1" – menu first, then the table ("Kein Wunsch" without one); the same for you and your guests. */
-  protected choiceLine(menuName: string | null | undefined, tableNumber: number | null): string {
+  /**
+   * "Suppe · Vegetarisch · Tisch 1" – starter and main course first, then the table ("Kein Wunsch" without one); the same
+   * for you and your guests.
+   */
+  protected choiceLine(starterName: string | null | undefined, menuName: string | null | undefined, tableNumber: number | null): string {
     const table = tableNumber === null ? this.i18n.t('social_events.libero') : this.tableLabel(tableNumber);
-    return menuName ? `${menuName} · ${table}` : table;
+    return [starterName, menuName, table].filter((part) => !!part).join(' · ');
   }
 
   protected tableLabel(number: number): string {
@@ -508,16 +550,20 @@ export class SocialEventDetailPage {
     return this.fromTournament(d) ? null : { month: d.event.date.slice(0, 7) };
   }
 
-  /** "Menü / Tisch ändern", "Menü ändern" or "Tisch ändern" – null when there is nothing to choose. */
+  /** "Essen / Tisch ändern", "Essen ändern" or "Tisch ändern" – null when there is nothing to choose. */
   protected changeKey(d: SocialEventDetailDto): string | null {
-    const menus = d.menus.length > 0;
+    const menus = d.menus.length > 0 || d.starters.length > 0;
     const tables = d.tables.length > 0;
     return menus && tables ? 'social_events.change_choice' : menus ? 'social_events.change_menu' : tables ? 'social_events.change_table' : null;
   }
 
   protected startEditing(mine: SocialRegistrationDto): void {
     this.serverErrors.set({});
-    this.model.set({ menuId: mine.menuId === null ? '' : String(mine.menuId), tableId: mine.tableId === null ? '' : String(mine.tableId) });
+    this.model.set({
+      starterId: mine.starterId === null ? '' : String(mine.starterId),
+      menuId: mine.menuId === null ? '' : String(mine.menuId),
+      tableId: mine.tableId === null ? '' : String(mine.tableId),
+    });
     this.registerForm().reset();
     this.editing.set(true);
   }
@@ -525,7 +571,7 @@ export class SocialEventDetailPage {
   protected cancelEditing(): void {
     this.editing.set(false);
     this.serverErrors.set({});
-    this.model.set({ menuId: '', tableId: '' });
+    this.model.set({ starterId: '', menuId: '', tableId: '' });
   }
 
   protected register(): Promise<void> {
@@ -549,14 +595,15 @@ export class SocialEventDetailPage {
 
   /** Validates, sends the menu/table choice and shows the returned detail; 422 field errors go under the selects. */
   private async send(
-    call: (body: { menuId: number | null; tableId: number | null }) => Promise<SocialEventDetailDto | null>,
+    call: (body: { starterId: number | null; menuId: number | null; tableId: number | null }) => Promise<SocialEventDetailDto | null>,
   ): Promise<void> {
     this.serverErrors.set({});
     await submit(this.registerForm, async () => {
-      const { menuId, tableId } = this.model();
+      const { starterId, menuId, tableId } = this.model();
       this.busy.set(true);
       try {
         const fresh = await call({
+          starterId: starterId === '' ? null : Number(starterId),
           menuId: menuId === '' ? null : Number(menuId),
           tableId: tableId === '' ? null : Number(tableId),
         });
@@ -583,6 +630,7 @@ export class SocialEventDetailPage {
     this.guestFirstName.set('');
     this.guestLastName.set('');
     this.guestMenuId.set('');
+    this.guestStarterId.set('');
     this.guestTableId.set('');
     this.guestTried.set(false);
     this.addingGuest.set(true);
@@ -590,9 +638,10 @@ export class SocialEventDetailPage {
 
   protected async addGuest(): Promise<void> {
     this.guestTried.set(true);
-    if (this.guestFirstNameError() || this.guestLastNameError() || this.guestMenuError()) {
+    if (this.guestFirstNameError() || this.guestLastNameError() || this.guestStarterError() || this.guestMenuError()) {
       return;
     }
+    const starterId = this.guestStarterId();
     const menuId = this.guestMenuId();
     const tableId = this.guestTableId();
     this.busy.set(true);
@@ -600,6 +649,7 @@ export class SocialEventDetailPage {
       const fresh = await socialEventsApi(this.api).addOwnGuest(this.id(), {
         firstName: this.guestFirstName().trim(),
         lastName: this.guestLastName().trim(),
+        starterId: starterId === '' ? null : Number(starterId),
         menuId: menuId === '' ? null : Number(menuId),
         tableId: tableId === '' ? null : Number(tableId),
       });
@@ -613,6 +663,7 @@ export class SocialEventDetailPage {
 
   protected startEditingGuest(guest: SocialGuestDto): void {
     this.editGuestMenuId.set(guest.menuId === null ? '' : String(guest.menuId));
+    this.editGuestStarterId.set(guest.starterId === null ? '' : String(guest.starterId));
     this.editGuestTableId.set(guest.tableId === null ? '' : String(guest.tableId));
     this.editGuestTried.set(false);
     this.editingGuest.set(guest.id);
@@ -620,14 +671,16 @@ export class SocialEventDetailPage {
 
   protected async saveGuest(guest: SocialGuestDto): Promise<void> {
     this.editGuestTried.set(true);
-    if (this.editGuestMenuError()) {
+    if (this.editGuestStarterError() || this.editGuestMenuError()) {
       return;
     }
+    const starterId = this.editGuestStarterId();
     const menuId = this.editGuestMenuId();
     const tableId = this.editGuestTableId();
     this.busy.set(true);
     try {
       const fresh = await socialEventsApi(this.api).changeOwnGuest(this.id(), guest.id, {
+        starterId: starterId === '' ? null : Number(starterId),
         menuId: menuId === '' ? null : Number(menuId),
         tableId: tableId === '' ? null : Number(tableId),
       });

@@ -24,9 +24,12 @@ INSERT INTO event_users (userId, eventId, comment, state, timestamp) VALUES (3, 
 
 INSERT INTO social_events (id, tournamentId, name, date, description, locked, timestamp) VALUES
  (1, 4, 'E2E Abendessen',  '2099-06-22', 'Gemeinsames Essen', 0, NOW()),
- (2, 6, 'E2E Abendessen 2','2099-07-06', NULL, 0, NOW());
+ (2, 6, 'E2E Abendessen 2','2099-07-06', NULL, 0, NOW()),
+ (3, NULL, 'E2E Dinner mit Vorspeise', '2099-09-10', NULL, 0, NOW());
 INSERT INTO social_menus (id, socialEventId, name) VALUES (1, 1, 'Fleisch'), (2, 1, 'Fisch'), (3, 2, 'Pasta');
-INSERT INTO social_tables (id, socialEventId, number, capacity) VALUES (1, 1, 1, 4), (2, 1, 2, 4), (3, 2, 1, 4);
+-- dinner 3 offers starters (Vorspeisen) besides its main course
+INSERT INTO social_menus (id, socialEventId, name, course) VALUES (4, 3, 'Suppe', 'starter'), (5, 3, 'Salat', 'starter'), (6, 3, 'Fisch', 'main');
+INSERT INTO social_tables (id, socialEventId, number, capacity) VALUES (1, 1, 1, 4), (2, 1, 2, 4), (3, 2, 1, 4), (4, 3, 1, 6);
 
 -- "member" is already registered for tournament 6 and its dinner (unregister-both flow)
 INSERT INTO event_users (userId, eventId, comment, state, timestamp) VALUES (2, 6, '', 1, NOW());

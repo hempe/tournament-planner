@@ -130,7 +130,7 @@ rejected on locked events unless the caller is an admin; email and handicap are 
 | Method | Path | Access | Body | Returns | Errors |
 |---|---|---|---|---|---|
 | GET | `/{id}` | user | – | `SocialEventDetailDto` | 404 `social_events.not_found` |
-| POST | `/{id}/registrations` | user | `SocialRegisterRequest` | `SocialEventDetailDto` | 404; 409 `social_events.locked_message`, `social_events.event_full`, `social_events.table_full`; 422 `validation.failed` with `fields.menuId` / `fields.tableId` = `social_events.invalid_menu` / `invalid_table` |
+| POST | `/{id}/registrations` | user | `SocialRegisterRequest` | `SocialEventDetailDto` | 404; 409 `social_events.locked_message`, `social_events.event_full`, `social_events.table_full`; 422 `validation.failed` with `fields.starterId` / `fields.menuId` / `fields.tableId` = `social_events.invalid_starter` / `invalid_menu` / `invalid_table` |
 | PATCH | `/{id}/registrations/me` | user | `SocialRegisterRequest` | `SocialEventDetailDto` | change own menu/table in place; 404, 404 `social_events.not_registered`; 409 `social_events.locked_message`, `social_events.table_full` (own current table never counts as full; no event-full check); 422 as for POST |
 | DELETE | `/{id}/registrations/me` | user | – | `SocialEventDetailDto` | also removes the guests the member brought; 404; 409 `social_events.locked_message` |
 | POST | `/{id}/registrations/me/guests` | user, `guests` feature | `SocialMemberGuestRequest` | `SocialEventDetailDto` | registered member brings a guest (no email; linked via `guestOfUserId`, listed in `myGuests`); 404, 404 `social_events.not_registered`; 409 `locked_message`, `event_full`, `table_full`; 422 names / menu / table |
@@ -140,7 +140,10 @@ rejected on locked events unless the caller is an admin; email and handicap are 
 | POST | `/{id}/guests` | public | `SocialGuestRequest` | `204` | 404; 409 locked (non-admins), full event, full table; 422 validation / invalid menu / invalid table |
 
 Registering when already registered returns the current detail (idempotent). Events without menus
-ignore `menuId`.
+ignore `menuId`. Starters (Vorspeisen, `starters` in the detail and guest-info DTOs): when a social event offers any, every
+registration needs a `starterId` (members, their guests, guests on their own, admins) – 422 `social_events.invalid_starter`
+(guest form: `validation.failed` with `fields.starterId`); events without starters ignore it. Registrations carry
+`starterId` / `starterName` next to the main course (`menuId` / `menuName`).
 
 ## Admin endpoints
 
@@ -184,7 +187,7 @@ generator skips it; the UI links to the URL directly.
 | Route | Body | Returns | Notes / errors |
 |---|---|---|---|
 | `POST /` | `SocialEventRequest` | `SocialEventAdminDto` | name and date required; 422; `tournamentId` optional |
-| `GET /{id}/admin` | – | `SocialEventAdminDto` | 404 `social_events.not_found`; `menus` / `tables` are the comma-separated edit strings; `availableUsers` = members not yet registered |
+| `GET /{id}/admin` | – | `SocialEventAdminDto` | 404 `social_events.not_found`; `menus` / `starters` / `tables` are the comma-separated edit strings (`starterOptions` like `menuOptions`); removing a starter someone chose: 409 `social_events.starter_in_use`; `availableUsers` = members not yet registered |
 | `PUT /{id}` | `SocialEventRequest` | `SocialEventAdminDto` | `tournamentId` ignored; 409 with `params` for `social_events.menu_in_use`, `table_in_use`, `table_capacity_too_low` |
 | `DELETE /{id}` | – | 204 | 404 |
 | `PUT /{id}/lock`, `DELETE /{id}/lock` | – | `SocialEventAdminDto` | lock / unlock |

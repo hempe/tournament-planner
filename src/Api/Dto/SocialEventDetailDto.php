@@ -18,6 +18,8 @@ final readonly class SocialEventDetailDto
         #[ArrayOf(SocialParticipantDto::class)] public array $participants,
         /** Guests the logged-in member brought. */
         #[ArrayOf(SocialGuestDto::class)] public array $myGuests,
+        /** Starters (Vorspeisen); empty when the social event offers none. */
+        #[ArrayOf(MenuDto::class)] public array $starters,
     ) {
     }
 }

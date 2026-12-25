@@ -93,7 +93,10 @@ never disabled: a click on an incomplete guest names the missing fields. Guests 
 with labelled "Gast ändern" / "Gast abmelden" buttons; while a guest is edited (labelled selects, "Speichern" /
 "Abbrechen") the other actions are hidden. The unregister dialog names the guests that leave with the member.
 Every change on this page (register, change, guest add/change/remove, unregister) confirms with a toast.
-`app-social-choice-fields` with `[labelled]="true"` shows visible "Menü *" / "Tisch" labels and a menu error.
+`app-social-choice-fields` with `[labelled]="true"` shows visible "Vorspeise *" / "Hauptgang *" / "Tisch" labels and
+their errors. Starters (Vorspeisen): the admin lists them in the dinner form like the main courses (empty = no choice);
+when a dinner offers starters, the starter select comes first and is required everywhere (own registration, own guests,
+guest form, admin); the detail line reads "Suppe · Vegetarisch · Tisch 1" and "Essen / Tisch ändern" changes both.
 
 Participant lists: the tournament page shows "x von y Plätzen belegt" (plus "n auf der Warteliste") under the heading; the dinner page shows one framed section per table (tinted header "Tisch 1" with "9 von 10 Plätzen" as a pill, the names below; "Kein Wunsch" last; two columns from `sm`). Table selects say "Tisch 1 – 2 Plätze frei" / "Tisch 2 – voll" / "Tisch 3 – dein Platz" (`social-events/table-option.ts`); E2E picks tables with `selectTable(select, number)`.
 

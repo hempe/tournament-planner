@@ -22,10 +22,12 @@ function dto(over: Partial<SocialEventAdminDto> = {}, eventOver: Partial<SocialE
       { id: 2, number: 2, capacity: 8, available: 0 },
     ],
     registrations: [
-      { id: 21, name: 'Anna Muster', email: null, isGuest: false, menuId: 1, menuName: 'Fleisch', tableId: 1, tableNumber: 1, guestOf: null },
-      { id: 22, name: 'Gus Guest', email: 'gus@example.com', isGuest: true, menuId: null, menuName: null, tableId: null, tableNumber: null, guestOf: null },
+      { id: 21, name: 'Anna Muster', email: null, isGuest: false, menuId: 1, menuName: 'Fleisch', tableId: 1, tableNumber: 1, guestOf: null, starterId: null, starterName: null },
+      { id: 22, name: 'Gus Guest', email: 'gus@example.com', isGuest: true, menuId: null, menuName: null, tableId: null, tableNumber: null, guestOf: null, starterId: null, starterName: null },
     ],
     availableUsers: [{ id: 30, displayName: 'Egon Beispiel' }],
+    starters: '',
+    starterOptions: [],
     ...over,
   };
 }
@@ -156,7 +158,7 @@ describe('SocialEventAdminPage', () => {
 
     expect(api.put).toHaveBeenCalledWith(
       '/social-events/4',
-      { name: 'Neues Dinner', date: '2099-06-01', tournamentId: 3, description: 'Beschreibung X', registrationClose: '2099-05-30T12:00', menus: 'Fleisch, Fisch', tables: '10, 8' },
+      { name: 'Neues Dinner', date: '2099-06-01', tournamentId: 3, description: 'Beschreibung X', registrationClose: '2099-05-30T12:00', menus: 'Fleisch, Fisch', tables: '10, 8', starters: '', },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('events.update_success');
@@ -258,9 +260,31 @@ describe('SocialEventAdminPage', () => {
       await click(register);
 
       expect(confirm.ask).toHaveBeenCalledWith('Egon Beispiel anmelden?');
-      expect(api.post).toHaveBeenCalledWith('/social-events/4/registrations/30', { menuId: 2, tableId: 1 }, undefined);
+      expect(api.post).toHaveBeenCalledWith('/social-events/4/registrations/30', { starterId: null, menuId: 2, tableId: 1 }, undefined);
       expect(notify.success).toHaveBeenCalledWith('events.registration_success');
       expect(addMember().textContent).toContain('Alle Mitglieder sind bereits angemeldet.');
+    });
+
+    it('dinner with starters: "Anmelden" stays off until a starter is chosen too; the list shows the starter', async () => {
+      const starterOptions = [{ id: 5, name: 'Suppe' }];
+      api.get.mockResolvedValue(
+        dto({ starters: 'Suppe', starterOptions, registrations: [{ ...dto().registrations[0], starterId: 5, starterName: 'Suppe' }] }),
+      );
+      api.post.mockResolvedValue(dto({ availableUsers: [] }));
+      const { fixture, el, buttonIn, click, choose, addMember, pick } = await render();
+
+      expect(el.textContent?.replace(/\s+/g, ' ')).toContain('Tisch 1 · Suppe · Fleisch');
+      await pick('egon');
+      const register = buttonIn(addMember(), 'Anmelden');
+      choose('add-menu', '2');
+      await fixture.whenStable();
+      expect(register.disabled).toBe(true);
+
+      choose('add-starter', '5');
+      await fixture.whenStable();
+      expect(register.disabled).toBe(false);
+      await click(register);
+      expect(api.post).toHaveBeenCalledWith('/social-events/4/registrations/30', { starterId: 5, menuId: 2, tableId: null }, undefined);
     });
 
     it('without menus the member can be registered right away; libero sends tableId null', async () => {
@@ -272,7 +296,7 @@ describe('SocialEventAdminPage', () => {
       expect(el.querySelector('#add-menu')).toBeNull();
       await click(buttonIn(addMember(), 'Anmelden'));
 
-      expect(api.post).toHaveBeenCalledWith('/social-events/4/registrations/30', { menuId: null, tableId: null }, undefined);
+      expect(api.post).toHaveBeenCalledWith('/social-events/4/registrations/30', { starterId: null, menuId: null, tableId: null }, undefined);
     });
 
     it('does not register when the confirmation is cancelled', async () => {
@@ -317,7 +341,7 @@ describe('SocialEventAdminPage', () => {
       await fixture.whenStable();
       await click(buttonIn(guestRow(), 'Speichern'));
 
-      expect(api.patch).toHaveBeenCalledWith('/social-events/4/registrations/22', { menuId: 2, tableId: 1 }, undefined);
+      expect(api.patch).toHaveBeenCalledWith('/social-events/4/registrations/22', { starterId: null, menuId: 2, tableId: 1 }, undefined);
       expect(notify.success).toHaveBeenCalledWith('events.update_success');
       expect(el.querySelector('[data-edit-choice]')).toBeNull();
       expect(guestRow().textContent).toContain('Fisch');
@@ -351,7 +375,7 @@ describe('SocialEventAdminPage', () => {
     });
   });
   it('a guest brought by a member shows who brought them; removing the member names their guests', async () => {
-    const maria = { id: 23, name: 'Maria Muster', email: null, isGuest: true, menuId: 1, menuName: 'Fleisch', tableId: null, tableNumber: null, guestOf: 'Anna Muster' };
+    const maria = { id: 23, name: 'Maria Muster', email: null, isGuest: true, menuId: 1, menuName: 'Fleisch', tableId: null, tableNumber: null, guestOf: 'Anna Muster', starterId: null, starterName: null };
     api.get.mockResolvedValue(dto({ registrations: [...dto().registrations, maria] }));
     api.delete.mockResolvedValue(dto({ registrations: [dto().registrations[1]] }));
     const { el, click } = await render();

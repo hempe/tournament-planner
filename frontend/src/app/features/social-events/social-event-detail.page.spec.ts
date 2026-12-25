@@ -27,6 +27,7 @@ function detail(over: Partial<SocialEventDetailDto> = {}, eventOver: Partial<Soc
     myRegistration: null,
     participants: [{ name: 'Anna', tableNumber: 1 }, { name: 'Ben', tableNumber: null }],
     myGuests: [],
+    starters: [],
     ...over,
   };
 }
@@ -34,7 +35,7 @@ function detail(over: Partial<SocialEventDetailDto> = {}, eventOver: Partial<Soc
 /** Own registration; ids follow the fixture (Fleisch = 1, Fisch = 2, table n = 10 + n). */
 function mine(menuName: string | null, tableNumber: number | null): NonNullable<SocialEventDetailDto['myRegistration']> {
   const menuId = menuName === null ? null : menuName === 'Fleisch' ? 1 : 2;
-  return { menuId, menuName, tableId: tableNumber === null ? null : 10 + tableNumber, tableNumber };
+  return { menuId, menuName, tableId: tableNumber === null ? null : 10 + tableNumber, tableNumber, starterId: null, starterName: null };
 }
 
 describe('SocialEventDetailPage', () => {
@@ -74,7 +75,7 @@ describe('SocialEventDetailPage', () => {
         registered: 'Angemeldet', menu: 'Menü', table: 'Tisch', table_number: 'Tisch :number', libero: 'Kein Wunsch',
         unregister: 'Anlass abmelden', unregister_confirm: 'Wirklich abmelden?', register: 'Anmelden',
         register_confirm: 'Anmelden?', locked_message: 'Anmeldung geschlossen.', full: 'Ausgebucht',
-        select_menu: 'Menü auswählen', participants: 'Teilnehmer', edit: 'Bearbeiten', description: 'Beschreibung',
+        select_menu: 'Menü auswählen', starter: 'Vorspeise', select_starter: 'Vorspeise auswählen', participants: 'Teilnehmer', edit: 'Bearbeiten', description: 'Beschreibung',
         registration_close: 'Anmeldeschluss', not_found: 'Anlass nicht gefunden', invalid_menu: 'Ungültige Menüauswahl.',
         name: 'Name', change: 'Ändern', seats_taken: ':taken von :capacity Plätzen',
         table_option_free: 'Tisch :number – 1 Platz frei|Tisch :number – :count Plätze frei', table_option_full: 'Tisch :number – voll', table_option_own: 'Tisch :number – dein Platz', save: 'Speichern', invalid_table: 'Ungültige Tischauswahl.',
@@ -230,9 +231,35 @@ describe('SocialEventDetailPage', () => {
     await submit();
 
     expect(confirm.ask).toHaveBeenCalledWith('Anmelden?');
-    expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { menuId: 2, tableId: 11 }, undefined);
+    expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { starterId: null, menuId: 2, tableId: 11 }, undefined);
     expect(notify.success).toHaveBeenCalledWith('social_events.register_success');
     expect(el.textContent).toContain('Tisch 1');
+  });
+
+  it('dinner with starters: the starter is required, sent with the main course and shown in the own line', async () => {
+    const starters = [{ id: 5, name: 'Suppe' }, { id: 6, name: 'Salat' }];
+    api.get.mockResolvedValue(detail({ starters }));
+    api.post.mockResolvedValue(
+      detail({ starters, myRegistration: { ...mine('Fisch', 1), starterId: 5, starterName: 'Suppe' } }, { userRegistered: true }),
+    );
+    const { el, choose, submit } = await render();
+
+    expect(el.querySelector('label[for="starter"]')?.textContent).toContain('Vorspeise *');
+    choose('menu', '2');
+    await submit();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(el.querySelector('#starter-error')).not.toBeNull();
+
+    choose('starter', '5');
+    await submit();
+    expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { starterId: 5, menuId: 2, tableId: null }, undefined);
+    expect(el.querySelector('[data-my-choice]')?.textContent?.trim()).toBe('Suppe · Fisch · Tisch 1');
+  });
+
+  it('dinner without starters: no starter select', async () => {
+    const { el } = await render();
+
+    expect(el.querySelector('#starter')).toBeNull();
   });
 
   it('sends tableId null for libero', async () => {
@@ -242,7 +269,7 @@ describe('SocialEventDetailPage', () => {
     choose('menu', '1');
     await submit();
 
-    expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { menuId: 1, tableId: null }, undefined);
+    expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { starterId: null, menuId: 1, tableId: null }, undefined);
   });
 
   it('does not register when the confirmation is declined', async () => {
@@ -263,7 +290,7 @@ describe('SocialEventDetailPage', () => {
     expect(el.querySelector('#menu')).toBeNull();
     await submit();
 
-    expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { menuId: null, tableId: null }, undefined);
+    expect(api.post).toHaveBeenCalledWith('/social-events/9/registrations', { starterId: null, menuId: null, tableId: null }, undefined);
   });
 
   it('shows a 422 menu field error under the menu select', async () => {
@@ -385,7 +412,7 @@ describe('SocialEventDetailPage', () => {
       await submit();
 
       expect(confirm.ask).not.toHaveBeenCalled();
-      expect(api.patch).toHaveBeenCalledWith('/social-events/9/registrations/me', { menuId: 1, tableId: 11 }, undefined);
+      expect(api.patch).toHaveBeenCalledWith('/social-events/9/registrations/me', { starterId: null, menuId: 1, tableId: 11 }, undefined);
       expect(notify.success).toHaveBeenCalledWith('social_events.change_saved');
       expect(el.querySelector('form')).toBeNull();
       expect(el.textContent).toContain('Fleisch');
@@ -446,9 +473,43 @@ describe('SocialEventDetailPage', () => {
   describe('guests of the member', () => {
     const registered = (over: Partial<SocialEventDetailDto> = {}, eventOver: Partial<SocialEventDetailDto['event']> = {}) =>
       detail({ myRegistration: mine('Fisch', 1), ...over }, { userRegistered: true, ...eventOver });
-    const maria = { id: 41, name: 'Maria Muster', menuId: 1, menuName: 'Fleisch', tableId: 12, tableNumber: 2 };
+    const maria = { id: 41, name: 'Maria Muster', menuId: 1, menuName: 'Fleisch', tableId: 12, tableNumber: 2, starterId: null, starterName: null };
 
     afterEach(() => setTestFlavor(null));
+
+    it('a guest needs a starter too when the dinner offers starters', async () => {
+      const starters = [{ id: 5, name: 'Suppe' }];
+      api.get.mockResolvedValue(registered({ starters }));
+      api.post.mockResolvedValue(registered({ starters, myGuests: [{ ...maria, starterId: 5, starterName: 'Suppe' }] }));
+      const { fixture, el, button } = await render();
+      const set = (id: string, value: string, event = 'input') => {
+        const field = el.querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+        field.value = value;
+        field.dispatchEvent(new Event(event));
+      };
+
+      button('Gast hinzufügen')!.click();
+      await fixture.whenStable();
+      set('guest-first-name', 'Maria');
+      set('guest-last-name', 'Muster');
+      set('guest-menu', '1', 'change');
+      const save = () => el.querySelector<HTMLElement>('[data-guest-form]')!.querySelector<HTMLButtonElement>('button')!;
+      save().click();
+      await fixture.whenStable();
+      expect(api.post).not.toHaveBeenCalled();
+      expect(el.querySelector('#guest-starter-error')).not.toBeNull();
+
+      set('guest-starter', '5', 'change');
+      await fixture.whenStable();
+      save().click();
+      await fixture.whenStable();
+      expect(api.post).toHaveBeenCalledWith(
+        '/social-events/9/registrations/me/guests',
+        { firstName: 'Maria', lastName: 'Muster', starterId: 5, menuId: 1, tableId: null },
+        undefined,
+      );
+      expect(el.querySelector('[data-guest]')?.textContent).toContain('Suppe · Fleisch · Tisch 2');
+    });
 
     it('adds a guest with name, menu and table and shows it under "Deine Gäste"', async () => {
       api.get.mockResolvedValue(registered());
@@ -480,7 +541,7 @@ describe('SocialEventDetailPage', () => {
 
       expect(api.post).toHaveBeenCalledWith(
         '/social-events/9/registrations/me/guests',
-        { firstName: 'Maria', lastName: 'Muster', menuId: 1, tableId: null },
+        { firstName: 'Maria', lastName: 'Muster', starterId: null, menuId: 1, tableId: null },
         undefined,
       );
       expect(el.querySelector('[data-guest-form]')).toBeNull();
@@ -548,7 +609,7 @@ describe('SocialEventDetailPage', () => {
       Array.from(el.querySelectorAll<HTMLButtonElement>('[data-edit-guest] button')).find((b) => b.textContent?.trim() === 'Speichern')!.click();
       await fixture.whenStable();
 
-      expect(api.patch).toHaveBeenCalledWith('/social-events/9/registrations/me/guests/41', { menuId: 2, tableId: null }, undefined);
+      expect(api.patch).toHaveBeenCalledWith('/social-events/9/registrations/me/guests/41', { starterId: null, menuId: 2, tableId: null }, undefined);
       expect(notify.success).toHaveBeenCalledWith('social_events.guest_change_saved', { name: 'Maria Muster' });
       expect(el.querySelector('[data-edit-guest]')).toBeNull();
       expect(el.querySelector('[data-my-guests]')?.textContent).toContain('Fisch');

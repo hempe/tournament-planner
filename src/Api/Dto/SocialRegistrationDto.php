@@ -13,11 +13,13 @@ final readonly class SocialRegistrationDto
         public ?string $menuName,
         public ?int $tableId,
         public ?int $tableNumber,
+        public ?int $starterId,
+        public ?string $starterName,
     ) {
     }
 
     public static function fromRegistration(SocialRegistration $r): self
     {
-        return new self($r->menuId, $r->menuName, $r->tableId, $r->tableNumber);
+        return new self($r->menuId, $r->menuName, $r->tableId, $r->tableNumber, $r->starterId, $r->starterName);
     }
 }

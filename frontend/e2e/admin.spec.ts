@@ -189,7 +189,7 @@ test('add a member to a dinner with menu and table, then change a registration',
   const add = page.locator('[data-add-member]');
   await add.getByLabel('Mitglied suchen').fill('olga');
   await add.locator('[data-match]').first().click();
-  await add.getByLabel('Menü').selectOption({ label: 'Fisch' });
+  await add.getByLabel('Hauptgang').selectOption({ label: 'Fisch' });
   await selectTable(add.getByLabel('Tisch', { exact: true }), 2);
   await add.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await confirmDialog(page);

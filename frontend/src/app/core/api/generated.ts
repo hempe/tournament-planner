@@ -36,6 +36,8 @@ export interface AdminSocialRegistrationDto {
   tableId: number | null;
   tableNumber: number | null;
   guestOf: string | null;
+  starterId: number | null;
+  starterName: string | null;
 }
 
 export interface AdminUserDto {
@@ -293,6 +295,8 @@ export interface SocialEventAdminDto {
   tableOptions: TableDto[];
   registrations: AdminSocialRegistrationDto[];
   availableUsers: UserOptionDto[];
+  starters: string;
+  starterOptions: MenuDto[];
 }
 
 export interface SocialEventDetailDto {
@@ -304,6 +308,7 @@ export interface SocialEventDetailDto {
   myRegistration: SocialRegistrationDto | null;
   participants: SocialParticipantDto[];
   myGuests: SocialGuestDto[];
+  starters: MenuDto[];
 }
 
 export interface SocialEventRequest {
@@ -314,6 +319,7 @@ export interface SocialEventRequest {
   registrationClose: string | null;
   menus: string;
   tables: string;
+  starters: string;
 }
 
 export interface SocialEventSummaryDto {
@@ -335,6 +341,8 @@ export interface SocialGuestDto {
   menuName: string | null;
   tableId: number | null;
   tableNumber: number | null;
+  starterId: number | null;
+  starterName: string | null;
 }
 
 export interface SocialGuestInfoDto {
@@ -342,6 +350,7 @@ export interface SocialGuestInfoDto {
   description: string | null;
   menus: MenuDto[];
   tables: TableDto[];
+  starters: MenuDto[];
 }
 
 export interface SocialGuestRequest {
@@ -351,6 +360,7 @@ export interface SocialGuestRequest {
   menuId: number | null;
   tableId: number | null;
   website: string | null;
+  starterId: number | null;
 }
 
 export interface SocialMemberGuestRequest {
@@ -358,6 +368,7 @@ export interface SocialMemberGuestRequest {
   lastName: string;
   menuId: number | null;
   tableId: number | null;
+  starterId: number | null;
 }
 
 export interface SocialParticipantDto {
@@ -368,6 +379,7 @@ export interface SocialParticipantDto {
 export interface SocialRegisterRequest {
   menuId: number | null;
   tableId: number | null;
+  starterId: number | null;
 }
 
 export interface SocialRegistrationDto {
@@ -375,6 +387,8 @@ export interface SocialRegistrationDto {
   menuName: string | null;
   tableId: number | null;
   tableNumber: number | null;
+  starterId: number | null;
+  starterName: string | null;
 }
 
 export interface TableDto {

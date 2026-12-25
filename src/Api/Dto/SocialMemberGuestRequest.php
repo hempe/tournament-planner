@@ -12,6 +12,8 @@ final readonly class SocialMemberGuestRequest
         public string $lastName,
         public ?int $menuId,
         public ?int $tableId,
+        /** Required when the social event offers starters. */
+        public ?int $starterId = null,
     ) {
     }
 }

@@ -89,6 +89,10 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    > existing tournament "Vorgabewirksam"). **Required:** without them every tournament page fails.
    > Check: `SHOW COLUMNS FROM events LIKE 'handicap_relevant';` returns one row.
 >
+   > New columns (2026-12-25): `social_menus.course` ('main' / 'starter', default 'main' = every existing menu stays a main
+   > course) and `social_registrations.starterId` (Vorspeise, with a foreign key). **Required:** without them every dinner
+   > page fails. Check: `SHOW COLUMNS FROM social_registrations LIKE 'starterId';` returns one row.
+   >
    > **Then the tournament data cleanup (2026-12-03):** run `database/migrations/2026-12-03-tournament-cleanup.sql`
    > (after `init.sql`). It moves start times, courses and "Vorgabewirksam" out of the descriptions into the new
    > fields, sets the prices to "35 € + Greenfee" style and the names to normal case. It matches by name, so it can

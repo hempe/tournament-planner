@@ -16,6 +16,7 @@ export interface SocialEventFormValue {
   registrationClose: string | null;
   menus: string;
   tables: string;
+  starters: string;
 }
 
 interface FormModel {
@@ -25,6 +26,7 @@ interface FormModel {
   registrationClose: string;
   menus: string;
   tables: string;
+  starters: string;
 }
 
 /** Presentational form shared by the social event create and administration pages. Emits `save` with the request body. */
@@ -55,6 +57,13 @@ interface FormModel {
         <textarea hlmInput id="description" rows="4" class="h-auto" aria-describedby="description-hint" [formField]="socialForm.description"></textarea>
         <p data-description-hint id="description-hint" class="text-sm text-muted-foreground">{{ 'events.description_hint' | t }}</p>
         <app-field-error field="description" label="social_events.description" [error]="error()" />
+      </div>
+      <!-- Starters before the main courses (menu order); empty = no starter to choose -->
+      <div class="flex flex-col gap-2">
+        <label hlmLabel for="starters">{{ 'social_events.starters' | t }}</label>
+        <input hlmInput id="starters" [formField]="socialForm.starters" aria-describedby="starters-hint" />
+        <p id="starters-hint" class="text-xs text-muted-foreground">{{ 'social_events.starters_hint' | t }}</p>
+        <app-field-error field="starters" label="social_events.starters" [error]="error()" />
       </div>
       <div class="flex flex-col gap-2">
         <label hlmLabel for="menus">{{ 'social_events.menus' | t }}</label>
@@ -93,6 +102,7 @@ export class SocialEventForm {
       registrationClose: i.registrationClose?.slice(0, 16) ?? '',
       menus: i.menus ?? '',
       tables: i.tables ?? '',
+      starters: i.starters ?? '',
     };
   });
 
@@ -112,6 +122,7 @@ export class SocialEventForm {
         registrationClose: m.registrationClose || null,
         menus: m.menus,
         tables: m.tables,
+        starters: m.starters,
       });
       return undefined;
     });

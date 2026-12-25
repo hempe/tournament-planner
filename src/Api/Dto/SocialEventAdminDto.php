@@ -10,6 +10,7 @@ final readonly class SocialEventAdminDto
 {
     /**
      * @param MenuDto[] $menuOptions
+     * @param MenuDto[] $starterOptions
      * @param TableDto[] $tableOptions
      * @param AdminSocialRegistrationDto[] $registrations
      * @param UserOptionDto[] $availableUsers members not yet registered
@@ -24,6 +25,9 @@ final readonly class SocialEventAdminDto
         #[ArrayOf(TableDto::class)] public array $tableOptions,
         #[ArrayOf(AdminSocialRegistrationDto::class)] public array $registrations,
         #[ArrayOf(UserOptionDto::class)] public array $availableUsers,
+        /** Starters comma-separated (for the form) and as options (for the registration editor). */
+        public string $starters,
+        #[ArrayOf(MenuDto::class)] public array $starterOptions,
     ) {
     }
 }

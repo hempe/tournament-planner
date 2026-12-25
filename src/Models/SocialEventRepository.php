@@ -105,6 +105,7 @@ final class SocialEventRepository extends BaseRepository
         ?string $registrationClose = null,
         string $menus = '',
         string $tables = '',
+        string $starters = '',
     ): int {
         $now = (new DateTime())->format('Y-m-d H:i:s');
         $this->executeUpdateQuery(
@@ -119,6 +120,7 @@ final class SocialEventRepository extends BaseRepository
         }
 
         $this->setMenus($id, $menus);
+        $this->setMenus($id, $starters, 'starter');
         $this->setTables($id, $tables);
 
         return $id;
@@ -132,6 +134,7 @@ final class SocialEventRepository extends BaseRepository
         ?string $registrationClose = null,
         string $menus = '',
         string $tables = '',
+        string $starters = '',
     ): void {
         $this->executeUpdateQuery(
             "UPDATE social_events SET name = ?, date = ?, description = ?, registration_close = ? WHERE id = ?",
@@ -139,6 +142,7 @@ final class SocialEventRepository extends BaseRepository
             [$name, $date, $description, $registrationClose, $id]
         );
         $this->setMenus($id, $menus);
+        $this->setMenus($id, $starters, 'starter');
         $this->setTables($id, $tables);
     }
 
@@ -185,15 +189,25 @@ final class SocialEventRepository extends BaseRepository
         );
     }
 
-    /** @return SocialMenu[] */
-    public function menus(int $socialEventId): array
+    /**
+     * Main dishes (or with $course 'starter' the starters) of the social event, in the admin's order.
+     *
+     * @return SocialMenu[]
+     */
+    public function menus(int $socialEventId, string $course = 'main'): array
     {
         return $this->fetchMappedRows(
-            "SELECT id, socialEventId, name FROM social_menus WHERE socialEventId = ? ORDER BY id",
-            'i',
-            [$socialEventId],
-            fn($row) => new SocialMenu((int) $row['id'], (int) $row['socialEventId'], $row['name'])
+            "SELECT id, socialEventId, name, course FROM social_menus WHERE socialEventId = ? AND course = ? ORDER BY id",
+            'is',
+            [$socialEventId, $course],
+            fn($row) => new SocialMenu((int) $row['id'], (int) $row['socialEventId'], $row['name'], $row['course'])
         );
+    }
+
+    /** @return SocialMenu[] */
+    public function starters(int $socialEventId): array
+    {
+        return $this->menus($socialEventId, 'starter');
     }
 
     /** @return SocialTable[] */
@@ -222,12 +236,14 @@ final class SocialEventRepository extends BaseRepository
             "SELECT sr.id, sr.socialEventId, sr.userId, sr.firstName, sr.lastName, sr.email,
                 sr.tableId, st.number AS tableNumber,
                 sr.menuId, sm.name AS menuName,
+                sr.starterId, ss.name AS starterName,
                 sr.timestamp, sr.guestOfUserId,
                 u.first_name AS userFirstName, u.last_name AS userLastName, u.username,
                 h.first_name AS hostFirstName, h.last_name AS hostLastName, h.username AS hostUsername
              FROM social_registrations sr
              LEFT JOIN social_tables st ON sr.tableId = st.id
              LEFT JOIN social_menus sm ON sr.menuId = sm.id
+             LEFT JOIN social_menus ss ON sr.starterId = ss.id
              LEFT JOIN users u ON sr.userId = u.id
              LEFT JOIN users h ON sr.guestOfUserId = h.id
              WHERE sr.socialEventId = ?
@@ -250,6 +266,8 @@ final class SocialEventRepository extends BaseRepository
                 isset($row['guestOfUserId'])
                     ? ($row['hostFirstName'] !== null ? trim($row['hostFirstName'] . ' ' . $row['hostLastName']) : $row['hostUsername'])
                     : null,
+                isset($row['starterId']) ? (int) $row['starterId'] : null,
+                $row['starterName'] ?? null,
             )
         );
     }
@@ -273,11 +291,13 @@ final class SocialEventRepository extends BaseRepository
             "SELECT sr.id, sr.socialEventId, sr.userId, sr.firstName, sr.lastName, sr.email,
                 sr.tableId, st.number AS tableNumber,
                 sr.menuId, sm.name AS menuName,
+                sr.starterId, ss.name AS starterName,
                 sr.timestamp,
                 u.first_name AS userFirstName, u.last_name AS userLastName, u.username
              FROM social_registrations sr
              LEFT JOIN social_tables st ON sr.tableId = st.id
              LEFT JOIN social_menus sm ON sr.menuId = sm.id
+             LEFT JOIN social_menus ss ON sr.starterId = ss.id
              LEFT JOIN users u ON sr.userId = u.id
              WHERE sr.socialEventId = ? AND sr.userId = ?",
             'ii',
@@ -294,26 +314,28 @@ final class SocialEventRepository extends BaseRepository
                 isset($row['menuId']) ? (int) $row['menuId'] : null,
                 $row['menuName'] ?? null,
                 $row['timestamp'],
+                starterId: isset($row['starterId']) ? (int) $row['starterId'] : null,
+                starterName: $row['starterName'] ?? null,
             )
         );
         return $rows[0] ?? null;
     }
 
-    public function register(int $socialEventId, int $userId, ?int $menuId, ?int $tableId): void
+    public function register(int $socialEventId, int $userId, ?int $menuId, ?int $tableId, ?int $starterId = null): void
     {
         $this->executeUpdateQuery(
-            "INSERT INTO social_registrations (socialEventId, userId, menuId, tableId) VALUES (?, ?, ?, ?)",
-            'iiii',
-            [$socialEventId, $userId, $menuId, $tableId]
+            "INSERT INTO social_registrations (socialEventId, userId, menuId, tableId, starterId) VALUES (?, ?, ?, ?, ?)",
+            'iiiii',
+            [$socialEventId, $userId, $menuId, $tableId, $starterId]
         );
     }
 
-    public function updateRegistration(int $registrationId, ?int $menuId, ?int $tableId): void
+    public function updateRegistration(int $registrationId, ?int $menuId, ?int $tableId, ?int $starterId = null): void
     {
         $this->executeUpdateQuery(
-            "UPDATE social_registrations SET menuId = ?, tableId = ? WHERE id = ?",
-            'iii',
-            [$menuId, $tableId, $registrationId]
+            "UPDATE social_registrations SET menuId = ?, tableId = ?, starterId = ? WHERE id = ?",
+            'iiii',
+            [$menuId, $tableId, $starterId, $registrationId]
         );
     }
 
@@ -343,11 +365,12 @@ final class SocialEventRepository extends BaseRepository
         ?int $menuId,
         ?int $tableId,
         ?int $guestOfUserId = null,
+        ?int $starterId = null,
     ): void {
         $this->executeUpdateQuery(
-            "INSERT INTO social_registrations (socialEventId, firstName, lastName, email, menuId, tableId, guestOfUserId) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            'isssiii',
-            [$socialEventId, $firstName, $lastName, $email, $menuId, $tableId, $guestOfUserId]
+            "INSERT INTO social_registrations (socialEventId, firstName, lastName, email, menuId, tableId, guestOfUserId, starterId) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            'isssiiii',
+            [$socialEventId, $firstName, $lastName, $email, $menuId, $tableId, $guestOfUserId, $starterId]
         );
     }
 
@@ -411,12 +434,12 @@ final class SocialEventRepository extends BaseRepository
         return $available <= 0;
     }
 
-    public function menuBelongsToEvent(int $menuId, int $socialEventId): bool
+    public function menuBelongsToEvent(int $menuId, int $socialEventId, string $course = 'main'): bool
     {
         return (bool) $this->fetchSingleValue(
-            "SELECT COUNT(*) FROM social_menus WHERE id = ? AND socialEventId = ?",
-            'ii',
-            [$menuId, $socialEventId]
+            "SELECT COUNT(*) FROM social_menus WHERE id = ? AND socialEventId = ? AND course = ?",
+            'iis',
+            [$menuId, $socialEventId, $course]
         );
     }
 
@@ -435,32 +458,39 @@ final class SocialEventRepository extends BaseRepository
         return implode(', ', array_map(fn($m) => $m->name, $menus));
     }
 
+    public function getStartersAsString(int $socialEventId): string
+    {
+        return implode(', ', array_map(fn($m) => $m->name, $this->starters($socialEventId)));
+    }
+
     public function getTablesAsString(int $socialEventId): string
     {
         $tables = $this->tables($socialEventId);
         return implode(', ', array_map(fn($t) => (string) $t->capacity, $tables));
     }
 
-    private function setMenus(int $socialEventId, string $menus): void
+    /** Main dishes ($course 'main') or starters ('starter') from the admin's comma-separated list. */
+    private function setMenus(int $socialEventId, string $menus, string $course = 'main'): void
     {
         $newNames = array_values(array_filter(array_map('trim', explode(',', $menus))));
+        $column = $course === 'starter' ? 'starterId' : 'menuId';
 
         $existing = $this->fetchMappedRows(
-            "SELECT id, name FROM social_menus WHERE socialEventId = ?",
-            'i',
-            [$socialEventId],
+            "SELECT id, name FROM social_menus WHERE socialEventId = ? AND course = ?",
+            'is',
+            [$socialEventId, $course],
             fn($row) => ['id' => (int) $row['id'], 'name' => $row['name']]
         );
 
         $toDelete = array_filter($existing, fn($m) => !in_array($m['name'], $newNames, true));
         foreach ($toDelete as $menu) {
             $count = (int) $this->fetchSingleValue(
-                "SELECT COUNT(*) FROM social_registrations WHERE menuId = ?",
+                "SELECT COUNT(*) FROM social_registrations WHERE $column = ?",
                 'i',
                 [$menu['id']]
             );
             if ($count > 0) {
-                throw new UserFacingException('social_events.menu_in_use', ['menu' => $menu['name'], 'count' => $count]);
+                throw new UserFacingException($course === 'starter' ? 'social_events.starter_in_use' : 'social_events.menu_in_use', ['menu' => $menu['name'], 'count' => $count]);
             }
             $this->executeUpdateQuery("DELETE FROM social_menus WHERE id = ?", 'i', [$menu['id']]);
         }
@@ -469,9 +499,9 @@ final class SocialEventRepository extends BaseRepository
         foreach ($newNames as $name) {
             if (!in_array($name, $existingNames, true)) {
                 $this->executeUpdateQuery(
-                    "INSERT INTO social_menus (socialEventId, name) VALUES (?, ?)",
-                    'is',
-                    [$socialEventId, $name]
+                    "INSERT INTO social_menus (socialEventId, name, course) VALUES (?, ?, ?)",
+                    'iss',
+                    [$socialEventId, $name, $course]
                 );
             }
         }

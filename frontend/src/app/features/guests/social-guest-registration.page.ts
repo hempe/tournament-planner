@@ -66,6 +66,20 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
                   <p id="email-error" class="text-sm text-destructive">{{ message }}</p>
                 }
               </div>
+              @if (d.starters.length > 0) {
+                <div class="flex flex-col gap-2">
+                  <label hlmLabel for="starter">{{ 'social_events.starter' | t }} *</label>
+                  <select id="starter" [class]="selectClasses" [formField]="guestForm.starterId">
+                    <option value="">{{ 'social_events.select_starter' | t }}</option>
+                    @for (m of d.starters; track m.id) {
+                      <option [value]="m.id">{{ m.name }}</option>
+                    }
+                  </select>
+                  @if (fieldError('starterId', guestForm.starterId(), 'social_events.starter'); as message) {
+                    <p id="starterId-error" class="text-sm text-destructive">{{ message }}</p>
+                  }
+                </div>
+              }
               @if (d.menus.length > 0) {
                 <div class="flex flex-col gap-2">
                   <label hlmLabel for="menu">{{ 'social_events.menu' | t }} *</label>
@@ -139,12 +153,13 @@ export class SocialGuestRegistrationPage {
   private readonly current = computed(() => (this.info.hasValue() ? this.info.value() : undefined));
   protected readonly busy = signal(false);
   protected readonly serverErrors = signal<Record<string, string>>({});
-  protected readonly model = signal({ firstName: '', lastName: '', email: '', menuId: '', tableId: '', website: '' });
+  protected readonly model = signal({ firstName: '', lastName: '', email: '', starterId: '', menuId: '', tableId: '', website: '' });
   protected readonly guestForm = form(this.model, (path) => {
     required(path.firstName);
     required(path.lastName);
     required(path.email, { when: () => !this.session.isAdmin() });
     required(path.menuId, { when: () => (this.current()?.menus.length ?? 0) > 0 });
+    required(path.starterId, { when: () => (this.current()?.starters.length ?? 0) > 0 });
   });
 
   protected readonly backLink = computed(() => (this.session.isAdmin() ? `/social-events/${this.id()}/admin` : '/'));
@@ -171,6 +186,7 @@ export class SocialGuestRegistrationPage {
           firstName: m.firstName,
           lastName: m.lastName,
           email: m.email || null,
+          starterId: m.starterId === '' ? null : Number(m.starterId),
           menuId: m.menuId === '' ? null : Number(m.menuId),
           tableId: m.tableId === '' ? null : Number(m.tableId),
           website: m.website,

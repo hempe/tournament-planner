@@ -61,6 +61,7 @@ final class SocialEventAdminController
                 EventAdminController::dateTime($request->getString('registrationClose')) ?: null,
                 $request->getString('menus'),
                 $request->getString('tables'),
+                $request->getString('starters'),
             );
         } catch (UserFacingException $e) {
             return Response::apiError($e->key, HttpStatus::CONFLICT, [], $e->params);
@@ -96,6 +97,7 @@ final class SocialEventAdminController
                     EventAdminController::dateTime($request->getString('registrationClose')) ?: null,
                     $request->getString('menus'),
                     $request->getString('tables'),
+                    $request->getString('starters'),
                 );
             } catch (UserFacingException $e) {
                 return Response::apiError($e->key, HttpStatus::CONFLICT, [], $e->params);
@@ -154,7 +156,7 @@ final class SocialEventAdminController
                 return $choice;
             }
 
-            DB::$socialEvents->register($id, $userId, $choice->menuId, $choice->tableId);
+            DB::$socialEvents->register($id, $userId, $choice->menuId, $choice->tableId, $choice->starterId);
 
             return Response::json($this->detail($id));
         });
@@ -177,7 +179,7 @@ final class SocialEventAdminController
                 return $choice;
             }
 
-            DB::$socialEvents->updateRegistration($registration->id, $choice->menuId, $choice->tableId);
+            DB::$socialEvents->updateRegistration($registration->id, $choice->menuId, $choice->tableId, $choice->starterId);
 
             return Response::json($this->detail($id));
         });
@@ -253,6 +255,8 @@ final class SocialEventAdminController
             array_map(TableDto::fromTable(...), DB::$socialEvents->tables($id)),
             array_map(AdminSocialRegistrationDto::fromRegistration(...), DB::$socialEvents->registrations($id)),
             array_map(UserOptionDto::fromUser(...), DB::$socialEvents->availableUsers($id)),
+            DB::$socialEvents->getStartersAsString($id),
+            array_map(MenuDto::fromMenu(...), DB::$socialEvents->starters($id)),
         );
     }
 }

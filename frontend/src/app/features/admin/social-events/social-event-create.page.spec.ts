@@ -90,7 +90,7 @@ describe('SocialEventCreatePage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/social-events',
-      { name: 'Dinner', date: '2099-06-01', tournamentId: 3, description: 'Text', registrationClose: '2099-05-30T12:00', menus: 'Fleisch, Fisch', tables: '10, 8' },
+      { name: 'Dinner', date: '2099-06-01', tournamentId: 3, description: 'Text', registrationClose: '2099-05-30T12:00', menus: 'Fleisch, Fisch', tables: '10, 8', starters: '', },
       undefined,
     );
     expect(navigate).toHaveBeenCalledWith('/social-events/9/admin');
@@ -104,7 +104,7 @@ describe('SocialEventCreatePage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/social-events',
-      { name: 'Dinner', date: '2099-06-02', tournamentId: null, description: null, registrationClose: null, menus: '', tables: '' },
+      { name: 'Dinner', date: '2099-06-02', tournamentId: null, description: null, registrationClose: null, menus: '', tables: '', starters: '', },
       undefined,
     );
   });

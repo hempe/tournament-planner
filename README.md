@@ -72,7 +72,7 @@ mysql -u root -p < database/init.sql
 ## Features
 
 - Tournament management (create, edit, delete, lock/unlock, CSV export, bulk create)
-- Social events linked to tournaments (menu + table selection, changeable until locked, no waitlist); members bring guests, change their menu/table and remove them (guests leave with the member); admins add members and change any registration, also after locking
+- Social events linked to tournaments (starter + main course + table selection – starters optional per dinner, then required, changeable until locked, no waitlist); members bring guests, change their menu/table and remove them (guests leave with the member); admins add members and change any registration, also after locking
 - User authentication and admin roles; login with the username or with "first last" / "last first" name;
   "Angemeldet bleiben" (ticked by default) keeps a device logged in for a year
 - Event registration with waitlist support (waitlist listed in the order people move up)
@@ -86,7 +86,7 @@ mysql -u root -p < database/init.sql
 - German/English/Spanish
 - Responsive, installable PWA with an in-app update prompt
 - Health monitoring endpoint (`/health`)
-- Test suites: 569 PHPUnit, 472 Vitest, 97 Playwright E2E tests (87 El Faro + 10 against an Amigos build)
+- Test suites: 576 PHPUnit, 477 Vitest, 99 Playwright E2E tests (89 El Faro + 10 against an Amigos build)
 
 ## Testing
 

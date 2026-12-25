@@ -13,6 +13,7 @@ final readonly class SocialGuestInfoDto
         public ?string $description,
         #[ArrayOf(MenuDto::class)] public array $menus,
         #[ArrayOf(TableDto::class)] public array $tables,
+        #[ArrayOf(MenuDto::class)] public array $starters,
     ) {
     }
 }

@@ -14,6 +14,8 @@ final readonly class SocialGuestRequest
         public ?int $tableId,
         /** Honeypot: hidden in the UI; anything but empty means a bot. */
         public ?string $website = null,
+        /** Required when the social event offers starters. */
+        public ?int $starterId = null,
     ) {
     }
 }

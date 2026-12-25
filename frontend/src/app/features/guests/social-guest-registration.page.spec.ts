@@ -17,6 +17,7 @@ function info(over: Partial<SocialGuestInfoDto> = {}, eventOver: Partial<SocialG
     description: 'Abendessen',
     menus: [{ id: 1, name: 'Fleisch' }, { id: 2, name: 'Fisch' }],
     tables: [{ id: 11, number: 1, capacity: 4, available: 2 }],
+    starters: [],
     ...over,
   };
 }
@@ -123,11 +124,29 @@ describe('SocialGuestRegistrationPage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/social-events/9/guests',
-      { firstName: 'Gus', lastName: 'Guest', email: 'gus@example.com', menuId: 2, tableId: 11, website: '' },
+      { firstName: 'Gus', lastName: 'Guest', email: 'gus@example.com', starterId: null, menuId: 2, tableId: 11, website: '' },
       undefined,
     );
     expect(notify.success).toHaveBeenCalledWith('social_events.guest_register_success');
     expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('dinner with starters: the starter is required and posted', async () => {
+    api.get.mockResolvedValue(info({ starters: [{ id: 5, name: 'Suppe' }] }));
+    const { el, fill, type, submit } = await render();
+
+    fill();
+    await submit();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(el.querySelector('#starterId-error')).not.toBeNull();
+
+    type('starter', '5');
+    await submit();
+    expect(api.post).toHaveBeenCalledWith(
+      '/social-events/9/guests',
+      { firstName: 'Gus', lastName: 'Guest', email: 'gus@example.com', starterId: 5, menuId: 2, tableId: 11, website: '' },
+      undefined,
+    );
   });
 
   it('without menus the menu select is absent and not required', async () => {
@@ -142,7 +161,7 @@ describe('SocialGuestRegistrationPage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/social-events/9/guests',
-      { firstName: 'Gus', lastName: 'Guest', email: 'g@example.com', menuId: null, tableId: null, website: '' },
+      { firstName: 'Gus', lastName: 'Guest', email: 'g@example.com', starterId: null, menuId: null, tableId: null, website: '' },
       undefined,
     );
   });
@@ -179,7 +198,7 @@ describe('SocialGuestRegistrationPage', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/social-events/9/guests',
-      { firstName: 'Gus', lastName: 'Guest', email: null, menuId: null, tableId: null, website: '' },
+      { firstName: 'Gus', lastName: 'Guest', email: null, starterId: null, menuId: null, tableId: null, website: '' },
       undefined,
     );
     expect(navigate).toHaveBeenCalledWith('/social-events/9/admin');

@@ -71,12 +71,14 @@ import { SocialEventForm } from './social-event-form';
             <app-member-picker [users]="d.availableUsers" [(selected)]="selected">
               <app-social-choice-fields
                 idPrefix="add"
+                [starters]="d.starterOptions"
                 [menus]="d.menuOptions"
                 [tables]="d.tableOptions"
+                [(starterId)]="addStarterId"
                 [(menuId)]="addMenuId"
                 [(tableId)]="addTableId"
               />
-              <button hlmBtn type="button" [disabled]="busy() || !choiceComplete(d, addMenuId())" (click)="registerMember(d, selected()!)">
+              <button hlmBtn type="button" [disabled]="busy() || !choiceComplete(d, addMenuId(), addStarterId())" (click)="registerMember(d, selected()!)">
                 {{ 'social_events.register' | t }}
               </button>
             </app-member-picker>
@@ -111,14 +113,16 @@ import { SocialEventForm } from './social-event-form';
                         <div data-edit-choice class="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
                           <app-social-choice-fields
                             idPrefix="edit"
+                            [starters]="d.starterOptions"
                             [menus]="d.menuOptions"
                             [tables]="d.tableOptions"
                             [ownTableId]="r.tableId"
+                            [(starterId)]="editStarterId"
                             [(menuId)]="editMenuId"
                             [(tableId)]="editTableId"
                           />
                           <div class="flex items-center gap-1">
-                            <button hlmBtn size="sm" type="button" [disabled]="busy() || !choiceComplete(d, editMenuId())" (click)="saveChoice(d, r)">
+                            <button hlmBtn size="sm" type="button" [disabled]="busy() || !choiceComplete(d, editMenuId(), editStarterId())" (click)="saveChoice(d, r)">
                               {{ 'social_events.save' | t }}
                             </button>
                             <button hlmBtn variant="outline" size="sm" type="button" (click)="editing.set(null)">
@@ -128,7 +132,7 @@ import { SocialEventForm } from './social-event-form';
                         </div>
                       } @else {
                         <span class="text-sm text-muted-foreground">
-                          {{ r.tableNumber === null ? ('social_events.libero' | t) : ('social_events.table_number' | t: { number: r.tableNumber }) }}@if (r.menuName) { · {{ r.menuName }} }
+                          {{ r.tableNumber === null ? ('social_events.libero' | t) : ('social_events.table_number' | t: { number: r.tableNumber }) }}@if (r.starterName) { · {{ r.starterName }} }@if (r.menuName) { · {{ r.menuName }} }
                         </span>
                       }
                     </div>
@@ -217,11 +221,13 @@ export class SocialEventAdminPage {
   /** "Mitglied hinzufügen": the picked member and their menu/table ('' = none). */
   protected readonly selected = signal<UserOptionDto | null>(null);
   protected readonly addMenuId = signal('');
+  protected readonly addStarterId = signal('');
   protected readonly addTableId = signal('');
 
   /** Registration whose menu/table is being changed, and the draft choice. */
   protected readonly editing = signal<number | null>(null);
   protected readonly editMenuId = signal('');
+  protected readonly editStarterId = signal('');
   protected readonly editTableId = signal('');
   protected readonly formError = signal<ApiError | null>(null);
 
@@ -239,6 +245,7 @@ export class SocialEventAdminPage {
       description: d.description,
       registrationClose: d.registrationClose,
       menus: d.menus,
+      starters: d.starters,
       tables: d.tables,
     };
   });
@@ -295,9 +302,9 @@ export class SocialEventAdminPage {
     }
   }
 
-  /** A menu must be chosen when the event has menus. */
-  protected choiceComplete(d: SocialEventAdminDto, menuId: string): boolean {
-    return d.menuOptions.length === 0 || menuId !== '';
+  /** A main course must be chosen when the event has menus, a starter when it has starters. */
+  protected choiceComplete(d: SocialEventAdminDto, menuId: string, starterId: string): boolean {
+    return (d.menuOptions.length === 0 || menuId !== '') && (d.starterOptions.length === 0 || starterId !== '');
   }
 
   protected async registerMember(d: SocialEventAdminDto, user: UserOptionDto): Promise<void> {
@@ -305,9 +312,10 @@ export class SocialEventAdminPage {
       return;
     }
     await this.run(async () => {
-      const fresh = await socialEventAdminApi(this.api).registerMember(d.event.id, user.id, this.body(this.addMenuId(), this.addTableId()));
+      const fresh = await socialEventAdminApi(this.api).registerMember(d.event.id, user.id, this.body(this.addMenuId(), this.addTableId(), this.addStarterId()));
       this.selected.set(null);
       this.addMenuId.set('');
+      this.addStarterId.set('');
       this.addTableId.set('');
       this.notify.success('events.registration_success');
       return fresh;
@@ -316,21 +324,26 @@ export class SocialEventAdminPage {
 
   protected startEditing(r: AdminSocialRegistrationDto): void {
     this.editMenuId.set(r.menuId === null ? '' : String(r.menuId));
+    this.editStarterId.set(r.starterId === null ? '' : String(r.starterId));
     this.editTableId.set(r.tableId === null ? '' : String(r.tableId));
     this.editing.set(r.id);
   }
 
   protected async saveChoice(d: SocialEventAdminDto, r: AdminSocialRegistrationDto): Promise<void> {
     await this.run(async () => {
-      const fresh = await socialEventAdminApi(this.api).changeRegistration(d.event.id, r.id, this.body(this.editMenuId(), this.editTableId()));
+      const fresh = await socialEventAdminApi(this.api).changeRegistration(d.event.id, r.id, this.body(this.editMenuId(), this.editTableId(), this.editStarterId()));
       this.editing.set(null);
       this.notify.success('events.update_success');
       return fresh;
     });
   }
 
-  private body(menuId: string, tableId: string): SocialRegisterRequest {
-    return { menuId: menuId === '' ? null : Number(menuId), tableId: tableId === '' ? null : Number(tableId) };
+  private body(menuId: string, tableId: string, starterId: string): SocialRegisterRequest {
+    return {
+      starterId: starterId === '' ? null : Number(starterId),
+      menuId: menuId === '' ? null : Number(menuId),
+      tableId: tableId === '' ? null : Number(tableId),
+    };
   }
 
   protected async removeRegistration(d: SocialEventAdminDto, r: AdminSocialRegistrationDto): Promise<void> {

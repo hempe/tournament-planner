@@ -10,8 +10,8 @@ use TP\Core\Response;
 use TP\Models\DB;
 
 /**
- * Menu and table choice for a social-event registration (members, guests, admins), validated once:
- * a menu is required when the event has menus, menu and table must belong to the event,
+ * Starter, menu and table choice for a social-event registration (members, guests, admins), validated once:
+ * a starter is required when the event has starters, a menu when it has menus; all must belong to the event,
  * and neither the event nor the chosen table may be full.
  */
 final class SocialChoice
@@ -19,11 +19,12 @@ final class SocialChoice
     private function __construct(
         public readonly ?int $menuId,
         public readonly ?int $tableId,
+        public readonly ?int $starterId = null,
     ) {
     }
 
     /**
-     * Reads `menuId` / `tableId` from the request and checks them; returns the error response if invalid.
+     * Reads `starterId` / `menuId` / `tableId` from the request and checks them; returns the error response if invalid.
      *
      * @param bool $newPerson false when an existing registration changes — it adds nobody, so the event-full check is skipped
      * @param ?int $currentTableId the registration's current table, which never counts as full for it
@@ -37,7 +38,12 @@ final class SocialChoice
         $hasMenus = DB::$socialEvents->menus($socialEventId) !== [];
         $menuId = $hasMenus ? self::optionalInt($request, 'menuId') : null;
         $tableId = self::optionalInt($request, 'tableId');
+        $hasStarters = DB::$socialEvents->starters($socialEventId) !== [];
+        $starterId = $hasStarters ? self::optionalInt($request, 'starterId') : null;
 
+        if ($hasStarters && ($starterId === null || !DB::$socialEvents->menuBelongsToEvent($starterId, $socialEventId, 'starter'))) {
+            return self::invalidField('starterId', 'social_events.invalid_starter');
+        }
         if ($hasMenus && $menuId === null) {
             return self::invalidField('menuId', 'social_events.invalid_menu');
         }
@@ -54,7 +60,7 @@ final class SocialChoice
             return Response::apiError('social_events.table_full', HttpStatus::CONFLICT);
         }
 
-        return new self($menuId, $tableId);
+        return new self($menuId, $tableId, $starterId);
     }
 
     private static function optionalInt(Request $request, string $key): ?int
