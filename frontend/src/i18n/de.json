@@ -255,7 +255,19 @@
         "birdie_remove": "Aus dem Birdie-Pool",
         "birdie_count": ":count dabei",
         "birdie_bulk_hint": "Die Löcher wechseln von Turnier zu Turnier: Par 3, Par 4, Par 5 – weiter ab dem letzten Turnier mit Birdie-Pool. Einzelne Turniere lassen sich danach anpassen.",
-        "no_birdie_pool": "Dieses Turnier hat keinen Birdie-Pool."
+        "no_birdie_pool": "Dieses Turnier hat keinen Birdie-Pool.",
+        "rules": "Spielregeln (PDF)",
+        "rules_open": "Spielregeln ansehen",
+        "rules_hint": "Für Turniere mit besonderen Spielformen, z.B. 6 Löcher Bestball, 6 Löcher Scramble … – Mitglieder und Gäste sehen den Knopf «Spielregeln ansehen» beim Turnier.",
+        "rules_upload_hint": "PDF auswählen – sie wird sofort hochgeladen.",
+        "rules_replace_hint": "Eine neue PDF auswählen, um die bisherige zu ersetzen.",
+        "rules_remove": "PDF entfernen",
+        "rules_remove_confirm": "Spielregeln (PDF) dieses Turniers entfernen?",
+        "rules_uploaded": "Spielregeln hochgeladen",
+        "rules_removed": "Spielregeln entfernt",
+        "rules_not_pdf": "Bitte eine PDF-Datei auswählen.",
+        "rules_upload_failed": "Die Datei konnte nicht hochgeladen werden. Erlaubt ist eine PDF mit höchstens :max MB.",
+        "rules_none": "Für dieses Turnier gibt es keine Spielregeln."
     },
     "users": {
         "title": "Benutzer",

@@ -89,6 +89,11 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    > existing tournament "Vorgabewirksam"). **Required:** without them every tournament page fails.
    > Check: `SHOW COLUMNS FROM events LIKE 'handicap_relevant';` returns one row.
 >
+   > New folder (2026-12-25): rules PDFs are saved in `storage/uploads/rules/` (created by the app; `storage/` must stay
+   > writable for PHP, as it already is for the rate limits). The upload never contains `storage/`, so new releases
+   > keep the files. **Backups:** the PDFs are files, not database rows – download `storage/uploads/` via FTP together
+   > with the database export. Upload limit: 10 MB, or less if the host's `upload_max_filesize` / `post_max_size` is
+   > lower (the error dialog names the real limit).
    > New columns (2026-12-25): `events.birdie_par`, `event_users.birdie_pool`, `event_guests.birdie_pool` (birdie pool;
    > defaults = no pool, nobody joined). **Required:** without them every tournament page fails.
    > Check: `SHOW COLUMNS FROM events LIKE 'birdie_par';` returns one row.

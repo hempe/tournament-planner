@@ -336,6 +336,39 @@ interface GuestGroup {
           </div>
         </details>
 
+        <!-- Rules PDF for tournaments with special play formats: upload, open, replace, remove -->
+        <section hlmCard data-rules-admin>
+          <div hlmCardHeader>
+            <h2 hlmCardTitle>{{ 'events.rules' | t }}</h2>
+            <p class="text-sm text-muted-foreground">{{ 'events.rules_hint' | t }}</p>
+          </div>
+          <div hlmCardContent class="flex flex-col gap-3">
+            @if (d.event.hasRules) {
+              <a hlmBtn variant="outline" data-rules-open class="w-full sm:w-auto sm:self-start" [href]="'/api/events/' + d.event.id + '/rules'" target="_blank">
+                {{ 'events.rules_open' | t }}
+              </a>
+            }
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <input
+                #rulesInput
+                type="file"
+                accept="application/pdf,.pdf"
+                data-rules-file
+                class="text-base file:mr-3 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-2 file:font-medium"
+                [attr.aria-label]="'events.rules' | t"
+                [disabled]="busy()"
+                (change)="uploadRules($any($event.target).files?.[0] ?? null); rulesInput.value = ''"
+              />
+              @if (d.event.hasRules) {
+                <button hlmBtn variant="destructive" type="button" data-rules-remove class="sm:ml-auto" [disabled]="busy()" (click)="removeRules()">
+                  {{ 'events.rules_remove' | t }}
+                </button>
+              }
+            </div>
+            <p class="text-xs text-muted-foreground">{{ (d.event.hasRules ? 'events.rules_replace_hint' : 'events.rules_upload_hint') | t }}</p>
+          </div>
+        </section>
+
         <!-- Deleting lives here, far from "Sperren" (C3) -->
         <section data-danger-zone class="flex flex-col gap-3 rounded-xl border border-destructive/30 p-4 sm:flex-row sm:items-center">
           <div class="flex-1">
@@ -603,6 +636,37 @@ export class EventAdminPage {
   }
 
   /** Runs a mutation and writes the returned DTO back; 422s go to `onInvalid` when given. */
+  /** Upload (or replace) the rules PDF as soon as a file is picked; errors ("keine PDF", too large) as a dialog. */
+  protected async uploadRules(file: File | null): Promise<void> {
+    if (file === null) {
+      return;
+    }
+    const form = new FormData();
+    form.append('file', file);
+    await this.run(
+      async () => {
+        const fresh = await this.api.post<EventAdminDto>(`/events/${this.id()}/rules`, form);
+        this.notify.success('events.rules_uploaded');
+        return fresh;
+      },
+      (error) => {
+        const field = error.fields['file'];
+        void this.confirm.inform(this.i18n.t('events.rules'), this.i18n.t(field?.key ?? error.error, field?.params ?? {}), this.i18n.t('actions.understood'));
+      },
+    );
+  }
+
+  protected async removeRules(): Promise<void> {
+    if (!(await this.confirm.ask(this.i18n.t('events.rules_remove_confirm'), { danger: true }))) {
+      return;
+    }
+    await this.run(async () => {
+      const fresh = await eventAdminApi(this.api).deleteRules(this.id());
+      this.notify.success('events.rules_removed');
+      return fresh;
+    });
+  }
+
   private async run(action: () => Promise<EventAdminDto>, onInvalid?: (error: ApiError) => void): Promise<void> {
     this.busy.set(true);
     try {

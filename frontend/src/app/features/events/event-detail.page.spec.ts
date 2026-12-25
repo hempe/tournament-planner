@@ -16,7 +16,7 @@ function detail(over: Partial<EventDetailDto> = {}, eventOver: Partial<EventDeta
   return {
     event: {
       id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 1,
-      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...eventOver,
+      available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, ...eventOver,
     },
     description: 'Zeile 1\nZeile 2',
     priceMembers: 'CHF 50',
@@ -143,6 +143,21 @@ describe('EventDetailPage', () => {
     const { el } = await render();
 
     expect(el.querySelectorAll('[data-participants] [data-comment]')).toHaveLength(0);
+  });
+
+  it('rules PDF: a button in the details card when the admin uploaded one', async () => {
+    api.get.mockResolvedValue(detail({}, { hasRules: true }));
+    const { el } = await render();
+
+    const link = el.querySelector('[data-rules]')!;
+    expect(link.getAttribute('href')).toBe('/api/events/3/rules');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('no rules PDF: no button', async () => {
+    const { el } = await render();
+
+    expect(el.querySelector('[data-rules]')).toBeNull();
   });
 
   describe('birdie pool', () => {

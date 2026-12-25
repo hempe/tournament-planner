@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TP\Api\Dto;
 
 use TP\Core\Flavor;
+use TP\Services\RulesFiles;
 use TP\Models\Event;
 
 final readonly class PublicEventDto
@@ -26,6 +27,8 @@ final readonly class PublicEventDto
         public bool $handicapRelevant = true,
         /** Birdie pool holes (3, 4, 5); null = no pool – guests may join it too. */
         public ?int $birdiePar = null,
+        /** A rules PDF is uploaded (GET /api/events/{id}/rules). */
+        public bool $hasRules = false,
     ) {
     }
 
@@ -44,6 +47,7 @@ final readonly class PublicEventDto
             $e->location,
             $e->handicapRelevant,
             Flavor::enabled('birdiePool') ? $e->birdiePar : null,
+            RulesFiles::exists($e->id),
         );
     }
 }

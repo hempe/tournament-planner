@@ -59,7 +59,7 @@ class GuestApiTest extends IntegrationTestCase
         $keys = array_keys($data);
         sort($keys);
         $this->assertSame(
-            ['birdiePar', 'date', 'description', 'handicapRelevant', 'id', 'isLocked', 'location', 'name', 'priceGuests', 'priceMembers', 'registrationClose', 'startTime'],
+            ['birdiePar', 'date', 'description', 'handicapRelevant', 'hasRules', 'id', 'isLocked', 'location', 'name', 'priceGuests', 'priceMembers', 'registrationClose', 'startTime'],
             $keys
         );
         $this->assertSame('Cup', $data['name']);

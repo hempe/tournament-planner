@@ -50,6 +50,7 @@ use TP\Models\DB;
 use TP\Models\Event;
 use TP\Models\User;
 use TP\Services\CartRules;
+use TP\Services\RulesFiles;
 use TP\Services\EventExport;
 use TP\Services\RecurringEvents;
 
@@ -256,7 +257,35 @@ final class EventAdminController
     {
         return $this->withEvent($params, function (int $id) {
             DB::$events->delete($id);
+            RulesFiles::delete($id);
             return Response::noContent();
+        });
+    }
+
+    /**
+     * Upload (or replace) the tournament's rules PDF: multipart field `file`, a PDF of at most RulesFiles::maxMb() MB.
+     * Sent as form data, not JSON – the generated client has no body for it.
+     */
+    #[Post('/{id}/rules')]
+    #[Returns(EventAdminDto::class)]
+    public function uploadRules(Request $request, array $params): Response
+    {
+        return $this->withEvent($params, function (int $id) use ($request) {
+            $error = RulesFiles::store($id, $request->getFile('file'));
+            if ($error !== null) {
+                return $this->invalid(['file' => ['key' => $error, 'params' => ['max' => RulesFiles::maxMb()]]]);
+            }
+            return Response::json($this->detail($id));
+        });
+    }
+
+    #[Delete('/{id}/rules')]
+    #[Returns(EventAdminDto::class)]
+    public function deleteRules(Request $request, array $params): Response
+    {
+        return $this->withEvent($params, function (int $id) {
+            RulesFiles::delete($id);
+            return Response::json($this->detail($id));
         });
     }
 

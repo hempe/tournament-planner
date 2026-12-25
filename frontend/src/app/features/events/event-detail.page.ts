@@ -370,6 +370,7 @@ export class EventDetailPage {
       ...d,
       carts: d.event.carts === null ? null : { available: d.event.cartsAvailable ?? 0, total: d.event.carts },
       birdiePar: d.event.birdiePar,
+      rulesUrl: d.event.hasRules ? `/api/events/${d.event.id}/rules` : null,
     };
   }
 

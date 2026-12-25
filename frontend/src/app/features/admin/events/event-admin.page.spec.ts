@@ -19,7 +19,7 @@ function guest(id: number, firstName: string, male: boolean): AdminGuestDto {
 
 function dto(over: Partial<EventAdminDto> = {}, eventOver: Partial<EventAdminDto['event']> = {}): EventAdminDto {
   return {
-    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...eventOver },
+    event: { id: 3, name: 'Frühlingscup', date: '2099-06-01', capacity: 10, joined: 2, waitlist: 2, available: 8, isLocked: false, manuallyLocked: false, userState: 'none', carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, ...eventOver },
     mixed: false,
     description: 'Beschreibung X',
     priceMembers: 'CHF 50',
@@ -41,7 +41,7 @@ function dto(over: Partial<EventAdminDto> = {}, eventOver: Partial<EventAdminDto
 
 describe('EventAdminPage', () => {
   let api: Record<'get' | 'put' | 'post' | 'patch' | 'delete', ReturnType<typeof vi.fn>>;
-  let confirm: { ask: ReturnType<typeof vi.fn> };
+  let confirm: { ask: ReturnType<typeof vi.fn>; inform: ReturnType<typeof vi.fn> };
   let notify: { success: ReturnType<typeof vi.fn> };
   let navigate: ReturnType<typeof vi.spyOn>;
 
@@ -49,7 +49,7 @@ describe('EventAdminPage', () => {
 
   beforeEach(() => {
     api = { get: vi.fn().mockResolvedValue(dto()), put: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() };
-    confirm = { ask: vi.fn().mockResolvedValue(true) };
+    confirm = { ask: vi.fn().mockResolvedValue(true), inform: vi.fn().mockResolvedValue(undefined) };
     notify = { success: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
@@ -338,6 +338,52 @@ describe('EventAdminPage', () => {
       guestBox.dispatchEvent(new Event('change'));
       await fixture.whenStable();
       expect(api.put).toHaveBeenCalledWith(`/events/3/guests/${dto().guests[0].id}/birdie-pool`, { birdiePool: true }, undefined);
+    });
+  });
+
+  describe('rules PDF', () => {
+    const pick = async (fixture: { whenStable: () => Promise<unknown> }, el: HTMLElement, file: File) => {
+      const input = el.querySelector<HTMLInputElement>('[data-rules-file]')!;
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      input.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+
+    it('uploads the picked PDF as form data at once; then shows it with "entfernen"', async () => {
+      api.post.mockResolvedValue(dto({}, { hasRules: true }));
+      const { fixture, el } = await render();
+      expect(el.querySelector('[data-rules-open]')).toBeNull();
+
+      await pick(fixture, el, new File(['%PDF-1'], 'regeln.pdf', { type: 'application/pdf' }));
+
+      const [path, body] = api.post.mock.calls.at(-1)!;
+      expect(path).toBe('/events/3/rules');
+      expect((body as FormData).get('file')).toBeInstanceOf(File);
+      expect(notify.success).toHaveBeenCalledWith('events.rules_uploaded');
+      expect(el.querySelector('[data-rules-open]')?.getAttribute('href')).toBe('/api/events/3/rules');
+      expect(el.querySelector('[data-rules-remove]')).not.toBeNull();
+    });
+
+    it('a refused file (no PDF, too large) is explained in a dialog, not a toast', async () => {
+      api.post.mockRejectedValue(new ApiError(422, 'validation.failed', { file: { key: 'events.rules_not_pdf', params: { max: 10 } } }));
+      const { fixture, el } = await render();
+
+      await pick(fixture, el, new File(['PK'], 'regeln.docx'));
+
+      expect(confirm.inform).toHaveBeenCalledWith('events.rules', 'events.rules_not_pdf', expect.anything());
+      expect(notify.success).not.toHaveBeenCalled();
+    });
+
+    it('removes after confirming', async () => {
+      api.get.mockResolvedValue(dto({}, { hasRules: true }));
+      api.delete.mockResolvedValue(dto({}, { hasRules: false }));
+      const { el, click } = await render();
+
+      await click(el.querySelector<HTMLButtonElement>('[data-rules-remove]')!);
+
+      expect(confirm.ask).toHaveBeenCalledWith('events.rules_remove_confirm', { danger: true });
+      expect(api.delete).toHaveBeenCalledWith('/events/3/rules', undefined);
+      expect(el.querySelector('[data-rules-open]')).toBeNull();
     });
   });
 

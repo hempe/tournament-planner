@@ -11,7 +11,7 @@ import { GuestRegistrationPage } from './guest-registration.page';
 function info(over: Partial<PublicEventDto> = {}): PublicEventDto {
   return {
     id: 3, name: 'Frühlingscup', date: '2099-06-01', description: 'Beschreibung X', priceMembers: 'CHF 50',
-    priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00:00', isLocked: false, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...over,
+    priceGuests: 'CHF 80', registrationClose: '2099-05-30T12:00:00', isLocked: false, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, ...over,
   };
 }
 
@@ -157,6 +157,13 @@ describe('GuestRegistrationPage', () => {
     await submit();
 
     expect(api.post).toHaveBeenCalledWith('/events/3/guests', expect.objectContaining({ birdiePool: true }), undefined);
+  });
+
+  it('guests see the rules PDF button too', async () => {
+    api.get.mockImplementation((path: string) => Promise.resolve(path.endsWith('/club-files') ? { startlist: false, results: false } : info({ hasRules: true })));
+    const { el } = await render();
+
+    expect(el.querySelector('[data-rules]')?.getAttribute('href')).toBe('/api/events/3/rules');
   });
 
   it('no pool: no checkbox', async () => {

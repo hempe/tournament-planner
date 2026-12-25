@@ -255,7 +255,19 @@
         "birdie_remove": "Quitar del bote",
         "birdie_count": ":count participan",
         "birdie_bulk_hint": "Los hoyos cambian de un torneo a otro: par 3, par 4, par 5 – a partir del último torneo con bote de birdies. Después se puede ajustar cada torneo.",
-        "no_birdie_pool": "Este torneo no tiene bote de birdies."
+        "no_birdie_pool": "Este torneo no tiene bote de birdies.",
+        "rules": "Reglas (PDF)",
+        "rules_open": "Ver las reglas",
+        "rules_hint": "Para torneos con modalidades especiales, p.ej. 6 hoyos mejor bola, 6 hoyos scramble … – socios e invitados ven el botón «Ver las reglas» en el torneo.",
+        "rules_upload_hint": "Elija un PDF – se sube enseguida.",
+        "rules_replace_hint": "Elija un PDF nuevo para reemplazar el actual.",
+        "rules_remove": "Quitar PDF",
+        "rules_remove_confirm": "¿Quitar las reglas (PDF) de este torneo?",
+        "rules_uploaded": "Reglas subidas",
+        "rules_removed": "Reglas quitadas",
+        "rules_not_pdf": "Por favor, elija un archivo PDF.",
+        "rules_upload_failed": "No se pudo subir el archivo. Se admite un PDF de como máximo :max MB.",
+        "rules_none": "Este torneo no tiene reglas."
     },
     "users": {
         "title": "Usuarios",

@@ -10,7 +10,7 @@ import { I18n } from '../../../core/i18n/i18n';
 import { EventListPage } from './event-list.page';
 
 function ev(id: number, name: string, over: Partial<EventSummaryDto> = {}): EventSummaryDto {
-  return { id, name, date: '2099-06-05', capacity: 20, joined: 12, waitlist: 3, available: 8, isLocked: false, userState: 'none', manuallyLocked: false, carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, ...over };
+  return { id, name, date: '2099-06-05', capacity: 20, joined: 12, waitlist: 3, available: 8, isLocked: false, userState: 'none', manuallyLocked: false, carts: null, cartsAvailable: null, description: null, socialEventId: null, startTime: null, location: null, handicapRelevant: true, birdiePar: null, hasRules: false, ...over };
 }
 
 describe('EventListPage', () => {

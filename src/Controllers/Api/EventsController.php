@@ -42,6 +42,7 @@ use TP\Models\EventRegistration;
 use TP\Models\User;
 use TP\Services\CartRules;
 use TP\Services\ClubFiles;
+use TP\Services\RulesFiles;
 
 #[RoutePrefix('/api/events')]
 #[Middleware(CsrfMiddleware::class)]
@@ -109,6 +110,24 @@ final class EventsController
         $event = ClubFiles::enabled() ? DB::$events->get($eventId, (int) User::id()) : null;
 
         return $event === null ? null : ClubFiles::forDate($event->date) + ['date' => $event->date];
+    }
+
+    /** The tournament's rules PDF, shown in the browser ("inline"). Public: guests read it too. */
+    #[Get('/{id}/rules')]
+    public function rules(Request $request, array $params): Response
+    {
+        $eventId = (int) $params['id'];
+        $event = DB::$events->get($eventId, 0);
+        if ($event === null || !RulesFiles::exists($eventId)) {
+            return Response::apiError('events.rules_none', HttpStatus::NOT_FOUND);
+        }
+
+        return Response::ok((string) file_get_contents(RulesFiles::path($eventId)), [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="spielregeln-' . $event->date . '.pdf"',
+            // Replaced files must show at once
+            'Cache-Control' => 'no-cache',
+        ]);
     }
 
     #[Post('/{id}/registrations')]

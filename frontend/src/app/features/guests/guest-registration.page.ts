@@ -18,7 +18,7 @@ import { I18n } from '../../core/i18n/i18n';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { BackLink } from '../../shared/ui/back-link';
 import { Features } from '../../core/flavor/flavor';
-import { EventFacts, hasEventFacts } from '../events/event-facts';
+import { EventFacts, hasEventFacts, EventFactsValue } from '../events/event-facts';
 import { Page } from '../../shared/ui/page';
 import { Hero } from '../../shared/ui/hero';
 import { translateFieldErrors } from '../../shared/forms/field-errors';
@@ -36,7 +36,7 @@ import { SELECT_CLASSES } from '../../shared/forms/select';
 
         @if (hasFacts(e)) {
           <section hlmCard>
-            <app-event-facts [facts]="e" />
+            <app-event-facts [facts]="facts(e)" />
           </section>
         }
 
@@ -173,7 +173,12 @@ export class GuestRegistrationPage {
   private readonly features = inject(Features);
 
   protected hasFacts(e: PublicEventDto): boolean {
-    return hasEventFacts(e, this.features);
+    return hasEventFacts(this.facts(e), this.features);
+  }
+
+  /** The facts card with the rules PDF link (guests read the rules too). */
+  protected facts(e: PublicEventDto): EventFactsValue {
+    return { ...e, rulesUrl: e.hasRules ? `/api/events/${e.id}/rules` : null };
   }
 
   /** Required message once touched, otherwise the server's message for that field. */

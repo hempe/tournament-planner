@@ -3,6 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   phosphorBirdFill,
   phosphorCalendarFill,
+  phosphorFilePdfFill,
   phosphorCarProfileFill,
   phosphorChartLineUpFill,
   phosphorClockFill,
@@ -10,6 +11,7 @@ import {
   phosphorInfoFill,
   phosphorMapPinFill,
 } from '@ng-icons/phosphor-icons/fill';
+import { HlmButtonImports } from '@ui/button';
 import { HlmCardImports } from '@ui/card';
 import { Features } from '../../core/flavor/flavor';
 import { formatDateTime } from '../../core/format/dates';
@@ -31,12 +33,14 @@ export interface EventFactsValue {
   carts?: { available: number; total: number } | null;
   /** Birdie pool holes (3, 4, 5); null / missing = no pool. */
   birdiePar?: number | null;
+  /** The tournament's rules PDF (/api/events/{id}/rules); null / missing = none uploaded. */
+  rulesUrl?: string | null;
 }
 
 /** Whether the card has anything to show (the pages leave it out otherwise). With `eventFacts` the "Vorgabewirksam"
  *  row is always there. */
 export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
-  return features.has('eventFacts') || !!(f.description || f.priceMembers || f.priceGuests || f.registrationClose || f.carts || f.birdiePar);
+  return features.has('eventFacts') || !!(f.description || f.priceMembers || f.priceGuests || f.registrationClose || f.carts || f.birdiePar || f.rulesUrl);
 }
 
 /**
@@ -47,11 +51,12 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
  */
 @Component({
   selector: 'app-event-facts',
-  imports: [NgIcon, HlmCardImports, TranslatePipe, Description, InfoList],
+  imports: [NgIcon, HlmButtonImports, HlmCardImports, TranslatePipe, Description, InfoList],
   providers: [
     provideIcons({
       phosphorBirdFill,
       phosphorCalendarFill,
+      phosphorFilePdfFill,
       phosphorCarProfileFill,
       phosphorChartLineUpFill,
       phosphorClockFill,
@@ -135,6 +140,14 @@ export function hasEventFacts(f: EventFactsValue, features: Features): boolean {
             }
           </dl>
         }
+      }
+      @if (f.rulesUrl; as url) {
+        <!-- Special play formats (e.g. 6 holes best ball, 6 holes scramble …): the admin's PDF, opened in a new tab /
+             the phone's PDF view (our own address, shown inline) -->
+        <a hlmBtn variant="outline" data-rules class="w-full sm:w-auto sm:self-start" [href]="url" target="_blank">
+          <ng-icon name="phosphorFilePdfFill" size="20" aria-hidden="true" class="text-primary" />
+          {{ 'events.rules_open' | t }}
+        </a>
       }
       @if (f.description) {
         <!-- The remark no field covers: info icon instead of a label, below the facts -->

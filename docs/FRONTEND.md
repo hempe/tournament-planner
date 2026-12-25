@@ -105,6 +105,11 @@ and the "Kommentare lesen" role, in normal text size). Roles are set on the user
 card: admin and "Kommentare lesen" each with the current state spelled out and a labelled button (no comment-role
 button for admins); the user list only shows badges.
 
+Rules PDF: the admin page has a "Spielregeln (PDF)" card – picking a file uploads it at once (`FormData`; a refused
+file is explained in a dialog), "Spielregeln ansehen" opens it, "PDF entfernen" after a confirmation. The tournament and
+guest pages show "Spielregeln ansehen" as a button in the details card (`[data-rules]`, new tab / the phone's PDF view)
+when `hasRules`. `ApiClient` sends a `FormData` body as is (no JSON content type, XSRF header as usual).
+
 Birdie pool (`birdiePool` switch, El Faro): a tournament with `event.birdiePar` shows "Birdie-Pool · Par-4-Löcher" in
 the facts (`[data-birdie]`, after "Vorgabewirksam"), an optional "Beim Birdie-Pool mitmachen" checkbox before
 registering (also on the guest form), and once registered a grey line under the status ("Du machst beim Birdie-Pool

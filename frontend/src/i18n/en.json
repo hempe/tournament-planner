@@ -255,7 +255,19 @@
         "birdie_remove": "Remove from birdie pool",
         "birdie_count": ":count in",
         "birdie_bulk_hint": "The holes change from tournament to tournament: par 3, par 4, par 5 – continuing from the last tournament with a birdie pool. Single tournaments can be adjusted afterwards.",
-        "no_birdie_pool": "This tournament has no birdie pool."
+        "no_birdie_pool": "This tournament has no birdie pool.",
+        "rules": "Rules (PDF)",
+        "rules_open": "View the rules",
+        "rules_hint": "For tournaments with special formats, e.g. 6 holes best ball, 6 holes scramble … – members and guests see a \"View the rules\" button on the tournament.",
+        "rules_upload_hint": "Choose a PDF – it is uploaded right away.",
+        "rules_replace_hint": "Choose a new PDF to replace the current one.",
+        "rules_remove": "Remove PDF",
+        "rules_remove_confirm": "Remove the rules (PDF) of this tournament?",
+        "rules_uploaded": "Rules uploaded",
+        "rules_removed": "Rules removed",
+        "rules_not_pdf": "Please choose a PDF file.",
+        "rules_upload_failed": "The file could not be uploaded. A PDF of at most :max MB is allowed.",
+        "rules_none": "There are no rules for this tournament."
     },
     "users": {
         "title": "Users",

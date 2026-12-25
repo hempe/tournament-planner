@@ -107,6 +107,7 @@ Members act only on their own registration (`/registrations/me`).
 | GET | `/{id}` | user | – | `EventDetailDto` | 404 `events.not_found`; the waitlist comes in promotion order (who moves up next), registered members alphabetically; `comment` on participants and guests only for admins and the "Kommentare lesen" role (`users.comment_reader`), else null; `event.carts` / `event.cartsAvailable` (null when the tournament offers no carts), `myRegistration.cart`, `myRegistration.waitlistPosition` (own place on the waitlist, 1 = moves up next; null when registered) |
 | POST | `/{id}/registrations` | user | `RegisterRequest` | `EventDetailDto` | 404, 409 `events.locked_message`; `cart: true` takes a cart if one is left (waitlist too), else the member is registered without one (`myRegistration.cart` false) |
 | PATCH | `/{id}/registrations/me` | user | `CommentRequest` | `EventDetailDto` | 404, 404 `auth.not_registered`, 409 `events.locked_message` |
+| GET | `/{id}/rules` | public | – | PDF | the tournament's rules PDF, `Content-Disposition: inline`, `Cache-Control: no-cache`; 404 `events.rules_none` (no file / no tournament). `EventSummaryDto.hasRules` / `PublicEventDto.hasRules` say whether there is one |
 | PUT | `/{id}/registrations/me/birdie-pool` | user | `BirdiePoolRequest` | `EventDetailDto` | `birdiePool` feature (El Faro): join (`true`) or leave the birdie pool while open; 404, 404 `auth.not_registered`; 409 `events.locked_message`, `events.no_birdie_pool` (the tournament has none) |
 | PUT | `/{id}/registrations/me/cart` | user | `CartRequest` | `EventDetailDto` | take (`cart: true`) or give back a cart while open; 404, 404 `auth.not_registered`; 409 `events.locked_message`, `events.no_carts` (none offered), `events.no_cart_left` |
 | DELETE | `/{id}/registrations/me` | user | – | `EventDetailDto` | 404, 409 `events.locked_message` |
@@ -172,6 +173,8 @@ generator skips it; the UI links to the URL directly.
 | `PUT /{id}` | `EventUpdateRequest` | `EventAdminDto` | 404; 422; the date is not editable |
 | `DELETE /{id}` | – | 204 | 404 |
 | `PUT /{id}/lock`, `DELETE /{id}/lock` | – | `EventAdminDto` | lock / unlock |
+| `POST /{id}/rules` | multipart `file` | `EventAdminDto` | upload or replace the rules PDF (form data, not JSON – the frontend calls `ApiClient.post` with a `FormData`); 422 `fields.file` = `events.rules_not_pdf` / `events.rules_upload_failed` (`params.max` = the real limit in MB: 10 or PHP's `upload_max_filesize` / `post_max_size` if lower); stored as `storage/uploads/rules/<id>.pdf`, removed with the tournament |
+| `DELETE /{id}/rules` | – | `EventAdminDto` | remove the rules PDF |
 | `PUT /{id}/registrations/{userId}/birdie-pool` | `BirdiePoolRequest` | `EventAdminDto` | `birdiePool` feature: admin puts a member into the pool or takes them out, also when locked; 404 `auth.not_registered` |
 | `PUT /{id}/guests/{guestId}/birdie-pool` | `BirdiePoolRequest` | `EventAdminDto` | `birdiePool` feature: the same for a guest; 404 `guests.not_found` |
 | `PUT /{id}/registrations/{userId}/cart` | `CartRequest` | `EventAdminDto` | admin gives or takes back a cart, also when locked; the limit still applies (409 `events.no_cart_left`, `events.no_carts`); 404 `auth.not_registered` |

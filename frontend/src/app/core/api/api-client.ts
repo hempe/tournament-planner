@@ -80,7 +80,9 @@ export class ApiClient {
     retried = false,
   ): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
-    if (body !== undefined) {
+    // FormData (file uploads) sets its own multipart Content-Type with the boundary
+    const isForm = body instanceof FormData;
+    if (body !== undefined && !isForm) {
       headers['Content-Type'] = 'application/json';
     }
     if (method !== 'GET') {
@@ -95,7 +97,7 @@ export class ApiClient {
       response = await fetch(`/api${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
         credentials: 'same-origin',
         signal: options.signal,
       });

@@ -56,6 +56,20 @@ describe('ApiClient', () => {
     expect(headers['X-XSRF-TOKEN']).toBe('tok 123');
   });
 
+  it('POSTs FormData (file uploads) as is: no JSON content type, the XSRF header still set', async () => {
+    fetchMock.mockResolvedValue(json(200, { ok: true }));
+    const form = new FormData();
+    form.append('file', new Blob(['%PDF-1']), 'regeln.pdf');
+
+    await api.post('/events/3/rules', form);
+
+    const { init } = lastCall();
+    const headers = init.headers as Record<string, string>;
+    expect(init.body).toBe(form);
+    expect(headers['Content-Type']).toBeUndefined();
+    expect(headers['X-XSRF-TOKEN']).toBe('tok 123');
+  });
+
   it('returns undefined for 204', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 

@@ -213,6 +213,7 @@ export interface EventSummaryDto {
   location: string | null;
   handicapRelevant: boolean;
   birdiePar: number | null;
+  hasRules: boolean;
 }
 
 export interface EventUpdateRequest {
@@ -286,6 +287,7 @@ export interface PublicEventDto {
   location: string | null;
   handicapRelevant: boolean;
   birdiePar: number | null;
+  hasRules: boolean;
 }
 
 export interface RegisterRequest {
@@ -494,6 +496,10 @@ export function eventAdminApi(api: ApiClient) {
       api.put<EventAdminDto>(`/events/${encodeURIComponent(id)}`, body, options),
     delete: (id: number | string, options?: RequestOptions): Promise<void> =>
       api.delete<void>(`/events/${encodeURIComponent(id)}`, options),
+    uploadRules: (id: number | string, options?: RequestOptions): Promise<EventAdminDto> =>
+      api.post<EventAdminDto>(`/events/${encodeURIComponent(id)}/rules`, undefined, options),
+    deleteRules: (id: number | string, options?: RequestOptions): Promise<EventAdminDto> =>
+      api.delete<EventAdminDto>(`/events/${encodeURIComponent(id)}/rules`, options),
     lock: (id: number | string, options?: RequestOptions): Promise<EventAdminDto> =>
       api.put<EventAdminDto>(`/events/${encodeURIComponent(id)}/lock`, undefined, options),
     unlock: (id: number | string, options?: RequestOptions): Promise<EventAdminDto> =>
@@ -531,6 +537,8 @@ export function eventsApi(api: ApiClient) {
       api.get<ClubFilesDto>(`/events/${encodeURIComponent(id)}/club-files`, options),
     clubFile: (id: number | string, kind: number | string, options?: RequestOptions): Promise<void> =>
       api.get<void>(`/events/${encodeURIComponent(id)}/club-files/${encodeURIComponent(kind)}`, options),
+    rules: (id: number | string, options?: RequestOptions): Promise<void> =>
+      api.get<void>(`/events/${encodeURIComponent(id)}/rules`, options),
     register: (id: number | string, body: RegisterRequest, options?: RequestOptions): Promise<EventDetailDto> =>
       api.post<EventDetailDto>(`/events/${encodeURIComponent(id)}/registrations`, body, options),
     setBirdiePool: (id: number | string, body: BirdiePoolRequest, options?: RequestOptions): Promise<EventDetailDto> =>

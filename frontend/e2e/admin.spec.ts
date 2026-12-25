@@ -34,7 +34,9 @@ test('bulk create with preview', async ({ page }) => {
   await page.getByLabel('Max. Teilnehmer').fill('8');
   await page.getByRole('button', { name: 'Vorschau anzeigen' }).click();
 
-  await expect(page.getByRole('heading', { name: `Vorschau: ${saturdays} Termine werden erstellt` })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: `Vorschau: ${saturdays} Termine werden erstellt` }),
+  ).toBeVisible();
   await expect(page.locator('[data-preview-row]')).toHaveCount(saturdays);
   await page.getByRole('button', { name: 'Alle erstellen' }).click();
 
@@ -56,7 +58,9 @@ test('limit the carts of a tournament in the form', async ({ page }) => {
   await expect(page.getByLabel('Carts')).toHaveValue('8');
 });
 
-test('start, course and "Vorgabewirksam" as fields: the member page shows them as rows', async ({ page }) => {
+test('start, course and "Vorgabewirksam" as fields: the member page shows them as rows', async ({
+  page,
+}) => {
   await page.goto('/events/5/admin');
   await page.getByText('Turnier bearbeiten').click();
   await expect(page.getByLabel('Vorgabewirksam (zählt fürs Handicap)')).toBeChecked();
@@ -107,7 +111,9 @@ test('set the start of several tournaments at once', async ({ page }) => {
   }
 });
 
-test('admins add members also to a locked tournament (members are told to call them)', async ({ page }) => {
+test('admins add members also to a locked tournament (members are told to call them)', async ({
+  page,
+}) => {
   await page.goto('/events/3/admin');
   const add = page.locator('[data-add-member]');
   await add.getByLabel('Mitglied suchen').fill('olga');
@@ -160,7 +166,9 @@ test('export the participants as CSV', async ({ page }) => {
   expect(csv).toContain('"Bringe Schläger mit"');
 });
 
-test('a member with "Kommentare lesen" sees the comments on the tournament page', async ({ page }) => {
+test('a member with "Kommentare lesen" sees the comments on the tournament page', async ({
+  page,
+}) => {
   await page.goto('/users');
   const max = page.locator('[data-user]', { hasText: 'Max Muster' });
   // Roles are labelled buttons on the edit page, not icons in the list
@@ -175,7 +183,9 @@ test('a member with "Kommentare lesen" sees the comments on the tournament page'
   await page.context().clearCookies();
   await login(page, USERS.member);
   await page.goto('/events/2');
-  await expect(page.locator('[data-participants] [data-comment]')).toHaveText('Bringe Schläger mit');
+  await expect(page.locator('[data-participants] [data-comment]')).toHaveText(
+    'Bringe Schläger mit',
+  );
 
   await page.context().clearCookies();
   await login(page, USERS.other);
@@ -184,7 +194,9 @@ test('a member with "Kommentare lesen" sees the comments on the tournament page'
   await expect(page.locator('[data-participants] [data-comment]')).toHaveCount(0);
 });
 
-test('add a member to a dinner with menu and table, then change a registration', async ({ page }) => {
+test('add a member to a dinner with menu and table, then change a registration', async ({
+  page,
+}) => {
   await page.goto('/social-events/1/admin');
   const add = page.locator('[data-add-member]');
   await add.getByLabel('Mitglied suchen').fill('olga');
@@ -220,4 +232,47 @@ test('create a user', async ({ page }) => {
   await expect(toast(page, 'Benutzer erfolgreich erstellt')).toBeVisible();
   await expect(page).toHaveURL(/\/users$/);
   await expect(page.locator('[data-username]', { hasText: 'e2e-neu' })).toBeVisible();
+});
+
+test('rules PDF: the admin uploads it, members and guests open it from the tournament, the admin removes it', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/events/5/admin');
+  const card = page.locator('[data-rules-admin]');
+  await card
+    .locator('[data-rules-file]')
+    .setInputFiles({
+      name: 'regeln.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n6 Loecher Bestball\n%%EOF'),
+    });
+  await expect(toast(page, 'Spielregeln hochgeladen')).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Spielregeln ansehen' })).toBeVisible();
+
+  // the member page shows the button; the file comes back inline, also without a login (guests)
+  await page.goto('/events/5');
+  await expect(page.locator('[data-rules]')).toHaveAttribute('href', '/api/events/5/rules');
+  const pdf = await request.get('/api/events/5/rules', { headers: { Cookie: '' } });
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()['content-type']).toBe('application/pdf');
+  expect(pdf.headers()['content-disposition']).toContain('inline');
+  expect((await pdf.body()).toString()).toContain('6 Loecher Bestball');
+
+  // not a PDF: explained in a dialog
+  await page.goto('/events/5/admin');
+  await card
+    .locator('[data-rules-file]')
+    .setInputFiles({
+      name: 'regeln.docx',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from('PK word'),
+    });
+  await expect(page.getByRole('alertdialog')).toContainText('Bitte eine PDF-Datei auswählen.');
+  await page.getByRole('button', { name: 'Verstanden' }).click();
+
+  await card.getByRole('button', { name: 'PDF entfernen' }).click();
+  await confirmDialog(page);
+  await expect(toast(page, 'Spielregeln entfernt')).toBeVisible();
+  expect((await request.get('/api/events/5/rules')).status()).toBe(404);
 });
