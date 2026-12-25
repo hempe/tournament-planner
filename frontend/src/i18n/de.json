@@ -470,7 +470,7 @@
         "table_option_free": "Tisch :number – 1 Platz frei|Tisch :number – :count Plätze frei",
         "table_option_full": "Tisch :number – voll",
         "table_option_own": "Tisch :number – dein Platz",
-        "table_group": "Tisch :number · :taken von :capacity Plätzen",
+        "seats_taken": ":taken von :capacity Plätzen",
         "unregister_not_possible": "Abmelden nicht mehr möglich",
         "still_registered": "Du bist weiterhin angemeldet.\n\nFür kurzfristige Änderungen bitte anrufen.",
         "edit_event": "Anlass bearbeiten",

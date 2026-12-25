@@ -320,15 +320,21 @@ import { tableOptionLabel } from './table-option';
             @if (d.participants.length === 0) {
               <p class="text-muted-foreground">{{ 'events.no_participants' | t }}</p>
             } @else {
-              <!-- Grouped by table ("Tisch 1 · 9 von 10 Plätzen"), "Kein Wunsch" last; the own row marked with "Du" -->
-              <div class="flex flex-col gap-4">
+              <!-- One framed section per table: a tinted header ("Tisch 1", seats taken as a pill), the names below;
+                   "Kein Wunsch" last; the own row marked with "Du". Two columns on wider screens. -->
+              <div class="grid gap-4 sm:grid-cols-2">
                 @for (g of tableGroups(); track g.key) {
-                  <div data-table-group>
-                    <h3 class="mb-1 text-sm font-medium text-muted-foreground">{{ g.label }}</h3>
-                    <ul>
+                  <div data-table-group class="overflow-hidden rounded-lg border border-border">
+                    <div class="flex items-center justify-between gap-3 border-b border-border bg-[var(--social-light)] px-3 py-2">
+                      <h3 class="pt-[0.2em] text-lg font-semibold">{{ g.title }}</h3>
+                      @if (g.seats) {
+                        <span data-seats class="shrink-0 rounded-full bg-background px-2.5 py-0.5 pt-[0.3em] text-sm text-muted-foreground">{{ g.seats }}</span>
+                      }
+                    </div>
+                    <ul class="divide-y divide-border px-3">
                       @for (name of g.names; track $index) {
                         <li
-                          class="-mx-2 flex items-center gap-2 rounded-md px-2 py-1 data-own:bg-[var(--social-light)] data-own:font-semibold"
+                          class="-mx-3 flex items-center gap-2 px-3 py-2 data-own:bg-[var(--social-light)] data-own:font-semibold"
                           [attr.data-own]="name === ownName() ? '' : null"
                         >
                           <span class="pt-[0.2em]">{{ name }}</span>
@@ -400,18 +406,18 @@ export class SocialEventDetailPage {
     if (!d) {
       return [];
     }
-    const groups: { key: string; label: string; names: string[] }[] = [];
+    const groups: { key: string; title: string; seats: string | null; names: string[] }[] = [];
     for (const table of [...d.tables].sort((x, y) => x.number - y.number)) {
       const names = d.participants.filter((p) => p.tableNumber === table.number).map((p) => p.name);
       if (names.length > 0) {
-        const label = this.i18n.t('social_events.table_group', { number: table.number, taken: table.capacity - table.available, capacity: table.capacity });
-        groups.push({ key: `t${table.id}`, label, names });
+        const seats = this.i18n.t('social_events.seats_taken', { taken: table.capacity - table.available, capacity: table.capacity });
+        groups.push({ key: `t${table.id}`, title: this.tableLabel(table.number), seats, names });
       }
     }
     const known = new Set(d.tables.map((t) => t.number));
     const rest = d.participants.filter((p) => p.tableNumber === null || !known.has(p.tableNumber)).map((p) => p.name);
     if (rest.length > 0) {
-      groups.push({ key: 'libero', label: this.i18n.t('social_events.libero'), names: rest });
+      groups.push({ key: 'libero', title: this.i18n.t('social_events.libero'), seats: null, names: rest });
     }
     return groups;
   });

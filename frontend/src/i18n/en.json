@@ -470,7 +470,7 @@
         "table_option_free": "Table :number – 1 seat free|Table :number – :count seats free",
         "table_option_full": "Table :number – full",
         "table_option_own": "Table :number – your seat",
-        "table_group": "Table :number · :taken of :capacity seats",
+        "seats_taken": ":taken of :capacity seats",
         "unregister_not_possible": "Unregistering no longer possible",
         "still_registered": "You are still registered.\n\nFor last-minute changes, please call.",
         "edit_event": "Edit event",

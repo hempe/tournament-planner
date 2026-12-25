@@ -76,7 +76,7 @@ describe('SocialEventDetailPage', () => {
         register_confirm: 'Anmelden?', locked_message: 'Anmeldung geschlossen.', full: 'Ausgebucht',
         select_menu: 'Menü auswählen', participants: 'Teilnehmer', edit: 'Bearbeiten', description: 'Beschreibung',
         registration_close: 'Anmeldeschluss', not_found: 'Anlass nicht gefunden', invalid_menu: 'Ungültige Menüauswahl.',
-        name: 'Name', change: 'Ändern', table_group: 'Tisch :number · :taken von :capacity Plätzen',
+        name: 'Name', change: 'Ändern', seats_taken: ':taken von :capacity Plätzen',
         table_option_free: 'Tisch :number – 1 Platz frei|Tisch :number – :count Plätze frei', table_option_full: 'Tisch :number – voll', table_option_own: 'Tisch :number – dein Platz', save: 'Speichern', invalid_table: 'Ungültige Tischauswahl.',
         add_guest: 'Gast hinzufügen', your_guests: 'Deine Gäste', remove_guest: 'Gast abmelden', remove_guest_confirm: ':name abmelden?',
         unregister_with_guests_confirm: 'Abmelden? Gäste (:names) auch.', change_guest: 'Gast ändern',
@@ -152,17 +152,18 @@ describe('SocialEventDetailPage', () => {
     expect(el.querySelector('form')).not.toBeNull();
   });
 
-  it('participants: grouped by table with seats taken, "Kein Wunsch" last, own name with a "Du" chip', async () => {
+  it('participants: one section per table (title, seats taken), "Kein Wunsch" last, own name with a "Du" chip', async () => {
     const { el } = await render();
     const groups = Array.from(el.querySelectorAll('[data-participants] [data-table-group]')).map((g) => [
       g.querySelector('h3')?.textContent?.trim(),
+      g.querySelector('[data-seats]')?.textContent?.trim() ?? null,
       Array.from(g.querySelectorAll('li')).map((li) => li.textContent?.replace(/\s+/g, ' ').trim()),
     ]);
 
     expect(el.querySelector('[data-participants] h2')?.textContent).toContain('Teilnehmer (2)');
     expect(groups).toEqual([
-      ['Tisch 1 · 2 von 4 Plätzen', ['AnnaDu']],
-      ['Kein Wunsch', ['Ben']],
+      ['Tisch 1', '2 von 4 Plätzen', ['AnnaDu']],
+      ['Kein Wunsch', null, ['Ben']],
     ]);
     expect(el.querySelector('[data-participants] li[data-own] [data-you]')).not.toBeNull();
   });

@@ -470,7 +470,7 @@
         "table_option_free": "Mesa :number – 1 plaza libre|Mesa :number – :count plazas libres",
         "table_option_full": "Mesa :number – completa",
         "table_option_own": "Mesa :number – tu plaza",
-        "table_group": "Mesa :number · :taken de :capacity plazas",
+        "seats_taken": ":taken de :capacity plazas",
         "unregister_not_possible": "Ya no es posible darse de baja",
         "still_registered": "Sigues inscrito.\n\nPara cambios de última hora, llama por teléfono.",
         "edit_event": "Editar evento",

@@ -95,7 +95,7 @@ with labelled "Gast ändern" / "Gast abmelden" buttons; while a guest is edited 
 Every change on this page (register, change, guest add/change/remove, unregister) confirms with a toast.
 `app-social-choice-fields` with `[labelled]="true"` shows visible "Menü *" / "Tisch" labels and a menu error.
 
-Participant lists: the tournament page shows "x von y Plätzen belegt" (plus "n auf der Warteliste") under the heading; the dinner page groups participants by table ("Tisch 1 · 9 von 10 Plätzen", "Kein Wunsch" last). Table selects say "Tisch 1 – 2 Plätze frei" / "Tisch 2 – voll" / "Tisch 3 – dein Platz" (`social-events/table-option.ts`); E2E picks tables with `selectTable(select, number)`.
+Participant lists: the tournament page shows "x von y Plätzen belegt" (plus "n auf der Warteliste") under the heading; the dinner page shows one framed section per table (tinted header "Tisch 1" with "9 von 10 Plätzen" as a pill, the names below; "Kein Wunsch" last; two columns from `sm`). Table selects say "Tisch 1 – 2 Plätze frei" / "Tisch 2 – voll" / "Tisch 3 – dein Platz" (`social-events/table-option.ts`); E2E picks tables with `selectTable(select, number)`.
 
 On the tournament page the participant list shows each comment under the name when the API sends one (admins
 and the "Kommentare lesen" role, in normal text size). Roles are set on the user edit page in the "Berechtigungen"
