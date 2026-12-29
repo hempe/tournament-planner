@@ -55,3 +55,4 @@ e2e/.dist-amigos/
 
 # Uploaded files (rules PDFs) – runtime data, never in git
 storage/uploads/
+e2e/.build/

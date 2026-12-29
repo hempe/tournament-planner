@@ -30,6 +30,12 @@ RewriteRule ^health$ index.php [QSA,L]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]
 
+# Missing files get a real 404, never index.html: a script, stylesheet or image the browser asks for (e.g. of a version
+# folder that is gone or not uploaded yet) must not come back as an HTML page with status 200. Angular routes have no
+# file extension and nothing under /app/ is a route.
+RewriteRule ^app/ - [R=404,L]
+RewriteRule \.[A-Za-z0-9]{1,8}$ - [R=404,L]
+
 # Stale legacy form posts from pages opened before the switch → reload the same URL
 RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
 RewriteRule ^ %{REQUEST_URI} [R=303,L]

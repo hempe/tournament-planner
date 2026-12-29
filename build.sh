@@ -29,7 +29,9 @@ if [ ! -f "frontend/flavors/$FLAVOR/flavor.json" ]; then
     exit 2
 fi
 
-DIST="dist/$FLAVOR"
+# DIST_ROOT: where the build goes (default dist/, the upload folder; the E2E run uses its own folder under e2e/)
+DIST_ROOT="${DIST_ROOT:-dist}"
+DIST="$DIST_ROOT/$FLAVOR"
 STAGE="$DIST/.stage-frontend"
 FIRST="$DIST/1-upload-first"
 LAST="$DIST/2-upload-last"
@@ -80,7 +82,7 @@ BROWSER="frontend/dist/tournament-planner-ui/browser"
 
 # 4. Stage frontend
 # The whole dist/ – only this build may be there to upload (no other flavour, no stale or test build)
-rm -rf dist
+rm -rf "$DIST_ROOT"
 mkdir -p "$STAGE/app/$VERSION"
 cp "$BROWSER/index.html" "$STAGE/index.html"
 # The flavour's static files (icons, manifest, …) stay at the web root, everything else is versioned

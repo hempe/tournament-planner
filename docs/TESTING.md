@@ -144,7 +144,7 @@ Three layers; run all of them for cross-cutting changes.
 |---|---|---|
 | PHPUnit (API, core, models, security) | `composer test` | 597 tests |
 | Vitest (Angular unit/component tests) | `cd frontend && npm test` | 509 tests in 59 files |
-| Playwright E2E (Apache + MariaDB in Docker) | `cd frontend && npm run e2e` | 105 tests: 95 El Faro (desktop + iPhone 13) + 10 against an Amigos build (desktop + dark-mode iPhone 13) |
+| Playwright E2E (Apache + MariaDB in Docker) | `cd frontend && npm run e2e` | 111 tests: 101 El Faro (desktop + iPhone 13) + 10 against an Amigos build (desktop + dark-mode iPhone 13) |
 
 **Flavours:** PHPUnit and Vitest always run as El Faro; each switch is tested in both states within the same run
 (`Flavor::override(['guests' => false])` in PHPUnit — reset per test by `IntegrationTestCase` — and
@@ -374,7 +374,8 @@ mutating spec resets the database first. `update.spec.ts` (tagged `@slow`) deplo
 site and checks the service-worker update prompt; skip it with `E2E_SKIP_SLOW=1 npm run e2e`. Extra arguments are
 passed to Playwright, e.g. `npm run e2e -- admin.spec.ts`. Requires Docker and `npx playwright install chromium` once. The test builds are kept in
 `e2e/.dist-v1`, `e2e/.dist-v2` and `e2e/.dist-amigos` (`E2E_DIST` tells `e2e/stack.sh` which one to serve), never in
-`dist/` – that folder is for uploads only and is left empty after a run.
+`dist/` – that folder is for uploads only: the run builds with `DIST_ROOT=e2e/.build`, so a release waiting in `dist/`
+(or being uploaded from there) is never touched.
 
 ## Continuous integration (GitHub Actions)
 

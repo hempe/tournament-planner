@@ -20,7 +20,9 @@ Tournament Planner is deployed by hand: build on your machine, upload two folder
 - `/api/*` and `/health` go to `index.php`; real files (`app/<version>/*`, icons, manifest, service worker) are served directly.
 - A non-GET request to any other URL (a form of a page that was open before the switch) gets `303` to the same
   URL; the Angular app then sends the user to the matching page.
-- Everything else serves `index.html` (the Angular routes).
+- A missing file is a real 404: anything under `/app/` and any path with a file extension (`.js`, `.css`, `.png` …) –
+  never `index.html` with status 200 (a script of a deleted or not yet uploaded version folder would break the page).
+- Everything else serves `index.html` (the Angular routes – they have no file extension).
 - With `mod_headers`: `/app/*` is `public, max-age=31536000, immutable`; `index.html`, `ngsw.json`,
   `ngsw-worker.js`, `site.webmanifest` and `version.txt` are `no-cache`.
 - `/health` is public; anonymous callers only get `{"status":"ok"}` (`"error"` when the database is unreachable).
@@ -69,7 +71,7 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    `@ng-icons/phosphor-icons`, added 2026-12-02) need no extra step for a release. For local development after
    pulling, run `npm install` in `frontend/` once, otherwise `./run.sh` and the tests fail on the missing package.
 
-   It first empties the whole `dist/` folder, so only this build is there to upload (no other flavour, no older or
+   It first empties the whole `dist/` folder (`DIST_ROOT=…` builds elsewhere – the E2E run uses that), so only this build is there to upload (no other flavour, no older or
    test build). It checks that `generated.ts` is current, lints PHP with PHP 8.3 (Docker, if available), builds the Angular app
    into a version folder `app/<version>/` (`<version>` = `YYYY-MM-DD-<git hash>-<flavour>`), assembles the PHP backend with
    production-only Composer packages and a pre-built route cache, verifies the structure and prints the upload

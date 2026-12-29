@@ -74,6 +74,31 @@ test('the web manifest is served as in the repo, with icons for every launcher',
   ).toBe(true);
 });
 
+test.describe('missing files are a real 404, never index.html', () => {
+  // e.g. a script of a version folder that was deleted or is not uploaded yet: HTML with 200 breaks the page
+  for (const path of [
+    '/app/old-version/main-ABC123.js',
+    '/app/old-version/styles-ABC123.css',
+    '/app/missing',
+    '/missing-icon.png',
+    '/missing.js',
+  ]) {
+    test(path, async ({ request }) => {
+      const response = await request.get(path);
+      expect(response.status()).toBe(404);
+      expect(await response.text()).not.toContain('<app-root');
+    });
+  }
+
+  test('Angular routes still get the app', async ({ request }) => {
+    for (const path of ['/events/1', '/events/1/admin', '/login']) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(await response.text(), path).toContain('<app-root');
+    }
+  });
+});
+
 test.describe('internal files are never served', () => {
   for (const path of [
     '/src/Core/Config.php',
