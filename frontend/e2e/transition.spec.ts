@@ -17,18 +17,25 @@ test.describe('legacy URLs load the Angular app', () => {
   test('/?date= opens the right month with its events', async ({ page }) => {
     await page.goto('/?date=2099-6-1');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('2099');
-    await expect(page.locator('[data-card]:visible', { hasText: 'E2E Turnier' }).first()).toBeVisible();
+    await expect(
+      page.locator('[data-card]:visible', { hasText: 'E2E Turnier' }).first(),
+    ).toBeVisible();
   });
 });
 
 test('a stale legacy form POST is redirected with 303 to the same URL', async ({ request }) => {
-  const response = await request.post('/events/1/register', { form: { comment: '' }, maxRedirects: 0 });
+  const response = await request.post('/events/1/register', {
+    form: { comment: '' },
+    maxRedirects: 0,
+  });
   expect(response.status()).toBe(303);
   expect(new URL(response.headers()['location'], 'http://x').pathname).toBe('/events/1/register');
 
   const social = await request.post('/social-events/1/unregister', { form: {}, maxRedirects: 0 });
   expect(social.status()).toBe(303);
-  expect(new URL(social.headers()['location'], 'http://x').pathname).toBe('/social-events/1/unregister');
+  expect(new URL(social.headers()['location'], 'http://x').pathname).toBe(
+    '/social-events/1/unregister',
+  );
 });
 
 test('after the 303 the browser lands on the page the form belonged to', async ({ page }) => {
@@ -43,8 +50,12 @@ test('after the 303 the browser lands on the page the form belonged to', async (
   }
 });
 
-test('the web manifest is unchanged', async ({ request }) => {
-  const repoManifest = JSON.parse(readFileSync(join(__dirname, '..', 'flavors', 'elfaro', 'assets', 'site.webmanifest'), 'utf8'));
+test('the web manifest is served as in the repo, with icons for every launcher', async ({
+  request,
+}) => {
+  const repoManifest = JSON.parse(
+    readFileSync(join(__dirname, '..', 'flavors', 'elfaro', 'assets', 'site.webmanifest'), 'utf8'),
+  );
   const response = await request.get('/site.webmanifest');
   expect(response.status()).toBe(200);
   const served = await response.json();
@@ -55,6 +66,12 @@ test('the web manifest is unchanged', async ({ request }) => {
   for (const icon of served.icons as { src: string }[]) {
     expect((await request.get(icon.src)).status()).toBe(200);
   }
+  // Firefox on Android ignores maskable-only icons (blank home-screen icon): a plain "any" icon must be there
+  expect(
+    (served.icons as { purpose?: string }[]).some((icon) =>
+      (icon.purpose ?? 'any').split(' ').includes('any'),
+    ),
+  ).toBe(true);
 });
 
 test.describe('internal files are never served', () => {
@@ -105,7 +122,9 @@ test('the service worker manifest is served and not cached', async ({ request })
   expect(await response.json()).toHaveProperty('assetGroups');
 });
 
-test('caching headers: versioned assets are immutable, index.html is not cached', async ({ request }) => {
+test('caching headers: versioned assets are immutable, index.html is not cached', async ({
+  request,
+}) => {
   const index = await request.get('/index.html');
   expect(index.status()).toBe(200);
   expect(index.headers()['cache-control']).toContain('no-cache');
@@ -125,7 +144,8 @@ test('the font is hosted with the app: no request to Google Fonts', async ({ pag
   const external: string[] = [];
   page.on('request', (request) => {
     const host = new URL(request.url()).hostname;
-    if (host.endsWith('googleapis.com') || host.endsWith('gstatic.com')) external.push(request.url());
+    if (host.endsWith('googleapis.com') || host.endsWith('gstatic.com'))
+      external.push(request.url());
   });
   await page.goto('/');
   await expect(page.locator('app-header')).toBeVisible();
@@ -139,7 +159,12 @@ test('old Amigos links redirect permanently', async ({ request }) => {
   expect(event.status()).toBe(301);
   expect(new URL(event.headers()['location'], 'http://x').pathname).toBe('/events/1');
 
-  for (const path of ['/index.php', '/login.php', '/add-event.php?date=2099-01-01', '/admin/users.php']) {
+  for (const path of [
+    '/index.php',
+    '/login.php',
+    '/add-event.php?date=2099-01-01',
+    '/admin/users.php',
+  ]) {
     const res = await request.get(path, { maxRedirects: 0 });
     expect(res.status(), path).toBe(301);
     expect(new URL(res.headers()['location'], 'http://x').pathname, path).toBe('/');
@@ -149,7 +174,9 @@ test('old Amigos links redirect permanently', async ({ request }) => {
   expect((await request.get('/api/auth/me')).status()).toBe(200);
 });
 
-test('the app knows its own version exactly as the server reports it (no update prompt loop)', async ({ page }) => {
+test('the app knows its own version exactly as the server reports it (no update prompt loop)', async ({
+  page,
+}) => {
   const response = await page.goto('/');
   const api = await page.request.get('/api/auth/me');
   const serverVersion = api.headers()['x-app-version'];

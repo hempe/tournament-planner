@@ -338,6 +338,12 @@ Available names: see `npx ng g @spartan-ng/cli:ui --help` while the CLI is insta
 
 ## PWA and update prompt
 
+Home-screen icons (`flavors/<name>/assets/site.webmanifest`): the crest as `"purpose": "any"` (192/512) plus
+`web-app-manifest-maskable-*.png` (the crest at 80 % on white, inside the safe zone Android's masks never cut) as
+`"maskable"`. Firefox on Android ignores maskable-only icons and installs the app with a blank icon – keep an `any`
+icon (the E2E manifest test checks it). The maskable files were made with
+`magick -size 512x512 xc:white \( web-app-manifest-512x512.png -resize 410x410 \) -gravity center -composite …`.
+
 The production build registers the Angular service worker (`ngsw-worker.js`, `registerWhenStable:30000`;
 disabled in dev mode). `ngsw-config.json`: the `core` group (index, manifest, main/polyfills/styles bundles) is
 prefetched; everything else under `/app/**` and the icons are cached lazily. `/api/**` is never cached, and
