@@ -322,7 +322,7 @@ test.describe('club news banner (El Faro)', () => {
     await page.route('**/api/club-news', (route) => route.fulfill({ json: { latest } }));
     await page.goto('/');
     const banner = page.locator('[data-club-news]');
-    await expect(banner).toContainText('Neu beim Club');
+    await expect(banner).toContainText('News vom Club');
     await expect(banner).toContainText('COPA 2026 / WEIHNACHTSFEIER');
     await expect(banner.locator('[data-club-news-link]')).toHaveAttribute('href', latest.url);
 

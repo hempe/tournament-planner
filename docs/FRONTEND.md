@@ -106,7 +106,7 @@ card: admin and "Kommentare lesen" each with the current state spelled out and a
 button for admins); the user list only shows badges.
 
 Club news (El Faro, flavor.json `newsUrl`): the start page shows the club's newest news post as a banner
-(`features/calendar/club-news-banner.ts`, "Neu beim Club" + title). A tap opens it in the browser (`realBrowserLink`:
+(`features/calendar/club-news-banner.ts`, "News vom Club" + title). A tap opens it in the browser (`realBrowserLink`:
 the real browser in the installed app); it and "×" store the post's address in localStorage (`tp.clubNews.seen`, per
 device, guests too), and the banner comes back only for a newer post. Photos: the tournament form has "Fotos (Link)";
 with a link the tournament and guest pages show "Fotos ansehen" (`[data-photos]`) in the details card, opened like the

@@ -416,7 +416,7 @@
         "no_tournaments": "keine Turniere",
         "tournament_count": "1 Turnier|:count Turniere",
         "participants": ":joined von :capacity",
-        "club_news": "Neu beim Club",
+        "club_news": "News vom Club",
         "club_news_dismiss": "Nicht mehr anzeigen"
     },
     "guests": {

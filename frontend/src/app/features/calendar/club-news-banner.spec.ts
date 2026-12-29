@@ -13,7 +13,7 @@ describe('ClubNewsBanner', () => {
     localStorage.removeItem(NEWS_SEEN_KEY);
     api = { get: vi.fn().mockResolvedValue({ latest: NEWS }) };
     TestBed.configureTestingModule({ providers: [provideTestFlavor(), { provide: ApiClient, useValue: api }] });
-    TestBed.inject(I18n).use('de', { calendar: { club_news: 'Neu beim Club', club_news_dismiss: 'Nicht mehr anzeigen' } });
+    TestBed.inject(I18n).use('de', { calendar: { club_news: 'News vom Club', club_news_dismiss: 'Nicht mehr anzeigen' } });
   });
 
   afterEach(() => {
@@ -33,7 +33,7 @@ describe('ClubNewsBanner', () => {
     const { fixture, el } = await render();
 
     expect(api.get).toHaveBeenCalledWith('/club-news', expect.anything());
-    expect(el.textContent).toContain('Neu beim Club');
+    expect(el.textContent).toContain('News vom Club');
     const link = el.querySelector<HTMLAnchorElement>('[data-club-news-link]')!;
     expect(link.getAttribute('href')).toBe(NEWS.url);
     expect(link.getAttribute('target')).toBe('_blank');
