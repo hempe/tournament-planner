@@ -69,7 +69,8 @@ the version (`YYYY-MM-DD-<hash>-<flavour>`) and `config/flavor.json` show which 
    `@ng-icons/phosphor-icons`, added 2026-12-02) need no extra step for a release. For local development after
    pulling, run `npm install` in `frontend/` once, otherwise `./run.sh` and the tests fail on the missing package.
 
-   It checks that `generated.ts` is current, lints PHP with PHP 8.3 (Docker, if available), builds the Angular app
+   It first empties the whole `dist/` folder, so only this build is there to upload (no other flavour, no older or
+   test build). It checks that `generated.ts` is current, lints PHP with PHP 8.3 (Docker, if available), builds the Angular app
    into a version folder `app/<version>/` (`<version>` = `YYYY-MM-DD-<git hash>-<flavour>`), assembles the PHP backend with
    production-only Composer packages and a pre-built route cache, verifies the structure and prints the upload
    instructions. It also keeps a copy of step 2 in `releases/<version>/` (git-ignored) for rollback.

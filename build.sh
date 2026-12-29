@@ -79,7 +79,8 @@ echo "Building frontend..."
 BROWSER="frontend/dist/tournament-planner-ui/browser"
 
 # 4. Stage frontend
-rm -rf "$DIST"
+# The whole dist/ – only this build may be there to upload (no other flavour, no stale or test build)
+rm -rf dist
 mkdir -p "$STAGE/app/$VERSION"
 cp "$BROWSER/index.html" "$STAGE/index.html"
 # The flavour's static files (icons, manifest, …) stay at the web root, everything else is versioned

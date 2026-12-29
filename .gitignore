@@ -51,6 +51,7 @@ e2e/.site/
 frontend/test-results/
 frontend/playwright-report/
 e2e/.dist-v*/
+e2e/.dist-amigos/
 
 # Uploaded files (rules PDFs) – runtime data, never in git
 storage/uploads/

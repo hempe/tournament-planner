@@ -7,26 +7,24 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-cleanup() { e2e/stack.sh down; rm -rf releases/e2e-1-* releases/e2e-2-* releases/e2e-a-*; }
+# Test builds live under e2e/ only: dist/ is what gets uploaded, so it must never hold a test build
+cleanup() { e2e/stack.sh down; rm -rf dist releases/e2e-1-* releases/e2e-2-* releases/e2e-a-*; }
 trap cleanup EXIT
 
-rm -rf e2e/.dist-v1 e2e/.dist-v2
+rm -rf e2e/.dist-v1 e2e/.dist-v2 e2e/.dist-amigos
 BUILD_VERSION=e2e-1 ./build.sh --dirty --flavor elfaro
 mv dist/elfaro e2e/.dist-v1
 BUILD_VERSION=e2e-2 ./build.sh --dirty --flavor elfaro
 mv dist/elfaro e2e/.dist-v2
-rm -rf dist
-mkdir -p dist
-cp -r e2e/.dist-v1/. dist/
 
-e2e/stack.sh up
+E2E_DIST=e2e/.dist-v1 e2e/stack.sh up
 (cd frontend && npx playwright test "$@")
 
 # Second run: an Amigos build with its own seed (skipped for single-spec runs)
 if [ -z "${E2E_SKIP_AMIGOS:-}" ] && [ $# -eq 0 ]; then
     e2e/stack.sh down
     BUILD_VERSION=e2e-a ./build.sh --dirty --flavor amigos
-    mv dist/amigos dist.e2e-amigos && rm -rf dist && mv dist.e2e-amigos dist
-    E2E_SEED=e2e/seed-amigos.sql e2e/stack.sh up
+    mv dist/amigos e2e/.dist-amigos
+    E2E_DIST=e2e/.dist-amigos E2E_SEED=e2e/seed-amigos.sql e2e/stack.sh up
     (cd frontend && E2E_FLAVOR=amigos E2E_SEED=e2e/seed-amigos.sql npx playwright test)
 fi

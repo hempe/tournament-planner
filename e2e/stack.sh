@@ -1,7 +1,7 @@
 #!/bin/bash
 # Production-like E2E stack without docker compose:
-#   MariaDB 11 + PHP 8.3 / Apache serving the merged dist/ output on http://localhost:${E2E_PORT:-8080}
-#   ./e2e/stack.sh up     assemble e2e/.site from dist/, start db + web, wait until healthy
+#   MariaDB 11 + PHP 8.3 / Apache serving a merged build ($E2E_DIST) on http://localhost:${E2E_PORT:-8080}
+#   ./e2e/stack.sh up     assemble e2e/.site from $E2E_DIST (default e2e/.dist-v1), start db + web, wait until healthy
 #   ./e2e/stack.sh down   remove containers, network and e2e/.site
 #   ./e2e/stack.sh deploy <dist-dir>   merge another build's dist/ into the running site (update spec)
 set -euo pipefail
@@ -33,7 +33,7 @@ down() {
 case "${1:-}" in
 up)
     down
-    merge_dist dist
+    merge_dist "${E2E_DIST:-e2e/.dist-v1}"
     cat > "$SITE/.env" <<ENV
 APP_ENV=production
 CLUB_SITE_OFFLINE=1
